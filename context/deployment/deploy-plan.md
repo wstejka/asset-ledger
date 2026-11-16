@@ -52,7 +52,7 @@ No remote state, existing account entitlement or integration configuration has b
 
 - [x] Owner approves this plan in chat. Approved on 2026-11-16 with "I approve the plan. Let's start with the prerequisites and go through the Cloudflare and Supabase setup step by step." Approval covers the specified provisioning, additive migrations, integration setup and first release; destructive actions and primary-secret rotation remain manual owner operations.
 - [ ] Owner chooses the Cloudflare account and activates Workers Paid if needed. The infrastructure budget assumes approximately USD 5/month for Workers, with Supabase, domain and optional services additional. Confirm live charges before accepting billing.
-- [ ] Owner creates or selects the GitHub repository and approves publishing the current local files. Record repository URL, set `origin`, commit the reviewed baseline and make `master` the remote default and production branch. Reconcile the current local `main` with `master` before the initial push; inspect existing remote branches first and do not force-push or discard work. Verify secret files and generated output are excluded before the initial push.
+- [x] Owner selects GitHub account `wstejka` and requests a new private repository. Created `https://github.com/wstejka/asset-ledger`, renamed the unborn local branch to `master`, configured HTTPS `origin`, and pushed reviewed baseline commit `f89752c` on 2026-11-16. Verified remote visibility `PRIVATE`, default branch `master` and zero active Actions workflows. Local secret files and generated output were excluded; no force-push was used.
 - [ ] Owner creates/selects separate production and non-production Supabase projects in a suitable European region, records project references and explicitly chooses each tier. Check quotas and Free-project pausing; never rely on background traffic to prevent a pause.
 - [ ] Owner records the Cloudflare account ID and workers.dev subdomain. Use `https://asset-ledger.<subdomain>.workers.dev` initially. A custom domain is optional follow-up, with its own DNS and OAuth verification steps.
 - [ ] Owner supplies Google Cloud project access, OAuth application audience/test users and separate production/non-production OAuth clients. Owner completes consent, verification and account setup that requires a browser or legal acceptance.
@@ -413,13 +413,13 @@ npx wrangler tail asset-ledger-jobs --config workers/jobs/wrangler.jsonc --forma
 ## Execution record
 
 - Plan approval: approved by the project owner in chat on 2026-11-16; prerequisite setup started.
-- Repository / production branch: private `https://github.com/wstejka/asset-ledger`, created on 2026-11-16; local branch renamed to `master` and HTTPS origin configured. Initial push/default remote branch verification pending.
+- Repository / production branch: private `https://github.com/wstejka/asset-ledger`, created on 2026-11-16; local `master` tracks `origin/master`. Baseline `f89752c` pushed; remote default `master`, privacy and zero active Actions workflows verified.
 - Cloudflare Builds app/jobs connections, build IDs and tested push SHA: pending.
 - Starter GitHub Actions workflow disabled: complete, preserved under `.github/disabled-workflows/ci.yml`.
 - Cloudflare account / app URL: account `936a9645b96bf09e856bc35ab042e058`, verified CLI login; deployed app URL pending.
 - Supabase production / preview references and tiers: pending.
 - Google OAuth and Access configuration evidence: pending.
-- Last verified SHA / migration set: pending.
+- Last verified baseline SHA / migration set: `f89752c`; no application migrations exist or have been applied to hosted databases.
 - App / jobs version IDs and rollback targets: pending.
 - First completed production run / valuation date: pending.
 - Alert destination / tested delivery: pending.
