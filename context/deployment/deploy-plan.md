@@ -53,7 +53,7 @@ No remote state, existing account entitlement or integration configuration has b
 - [x] Owner approves this plan in chat. Approved on 2026-11-16 with "I approve the plan. Let's start with the prerequisites and go through the Cloudflare and Supabase setup step by step." Approval covers the specified provisioning, additive migrations, integration setup and first release; destructive actions and primary-secret rotation remain manual owner operations.
 - [ ] Owner chooses the Cloudflare account and activates Workers Paid if needed. The infrastructure budget assumes approximately USD 5/month for Workers, with Supabase, domain and optional services additional. Confirm live charges before accepting billing.
 - [x] Owner selects GitHub account `wstejka` and requests a new private repository. Created `https://github.com/wstejka/asset-ledger`, renamed the unborn local branch to `master`, configured HTTPS `origin`, and pushed reviewed baseline commit `f89752c` on 2026-11-16. Verified remote visibility `PRIVATE`, default branch `master` and zero active Actions workflows. Local secret files and generated output were excluded; no force-push was used.
-- [ ] Owner creates/selects separate production and non-production Supabase projects in a suitable European region, records project references and explicitly chooses each tier. Check quotas and Free-project pausing; never rely on background traffic to prevent a pause.
+- [ ] Finish creating separate production and non-production Supabase projects. Owner selected Free for both during setup on 2026-11-16. Created organization `asset-ledger`, ID/slug `tzffjfdhzdsfndepmbib`. Owner dashboard step is pending for `asset-ledger-preview` and `asset-ledger-production` in Frankfurt, with separately saved database passwords. Verify project references, tiers, PostgreSQL versions and API availability after creation. Never rely on background traffic to prevent Free-project pausing.
 - [ ] Owner records the Cloudflare account ID and workers.dev subdomain. Use `https://asset-ledger.<subdomain>.workers.dev` initially. A custom domain is optional follow-up, with its own DNS and OAuth verification steps.
 - [ ] Owner supplies Google Cloud project access, OAuth application audience/test users and separate production/non-production OAuth clients. Owner completes consent, verification and account setup that requires a browser or legal acceptance.
 - [ ] Create deployment credentials using native resource scopes. Verify actual Cloudflare token granularity; do not claim a token is limited to one Worker if only account-level Workers access is supported. Exclude DNS and billing permissions. Use a reviewed Workers Builds deployment token for each production build connection and separate credentials for manual preview uploads; use separate accounts if account-level access would otherwise expose unacceptable production access.
@@ -147,14 +147,25 @@ If startup fails, first check `docker info`, container health, free disk/memory 
 
 ### 4. Create/select and link hosted Supabase projects
 
-- [ ] In the [Supabase dashboard](https://supabase.com/dashboard), choose the correct organization and create/select `asset-ledger-production` and `asset-ledger-preview`. These are proposed display names. Choose a European region, record each project's actual reference, verify database major versions and store each database password in the owner's password manager. Confirm tier, backup/recovery options and spending settings before accepting charges.
+- [x] Select the organization and setup tier. Owner chose Free for both projects; organization `asset-ledger` created and verified by CLI on 2026-11-16, ID/slug `tzffjfdhzdsfndepmbib`. No paid plan was enabled.
+- [ ] In the [Supabase dashboard](https://supabase.com/dashboard), select organization `asset-ledger` and create `asset-ledger-preview` and `asset-ledger-production` on Free in Frankfurt, `eu-central-1`. Owner sets and privately saves a distinct database password for each. Record project references and verify PostgreSQL major versions after creation. Do not enable a paid upgrade without a separate owner billing decision.
 - [ ] For each project, copy its Project URL and publishable/anon key from the project's connection/API key settings into the corresponding secure setup inputs for phase 2. Keep the project reference, database password, user access token and API keys distinct. The first identifies a project, the second authenticates database administration, the third authenticates CLI management operations, and the app key works with user sessions and RLS. Privileged job access is configured separately.
-- [ ] Owner authenticates the Supabase CLI. Follow its browser or interactive token prompt; if a token is requested, generate a personal access token in the account's token settings and enter it privately. Do not pass a literal token as a command-line argument:
+- [x] Owner authenticates the Supabase CLI. Verified on 2026-11-16 as `wstejka`; authenticated account, project and organization queries succeeded. Initial inventory returned no organizations or hosted projects. Do not pass a literal token as a command-line argument:
 
 ```sh
 npx supabase login
 npx supabase projects list
 ```
+
+The default Management API request initially returned a transport error. This environment successfully completed read-only queries with the following per-command settings, without disabling TLS verification:
+
+```sh
+SUPABASE_API_MAX_RETRIES=0 NODE_USE_SYSTEM_CA=1 npx supabase whoami --output-format json --dns-resolver https
+SUPABASE_API_MAX_RETRIES=0 NODE_USE_SYSTEM_CA=1 npx supabase orgs list --output-format json --dns-resolver https
+SUPABASE_API_MAX_RETRIES=0 NODE_USE_SYSTEM_CA=1 npx supabase projects list --output-format json --dns-resolver https
+```
+
+Use the working system-CA/resolver settings for subsequent setup commands in this environment. Retry limits were set to zero for diagnosis; decide bounded retry behavior explicitly before write operations rather than repeating project creation blindly. The successful combined settings do not establish whether DNS, certificate trust or a transient network condition caused the initial failure. [Supabase transport-error troubleshooting](https://supabase.com/kb/troubleshooting/supabase-cli-transport-error-antivirus-firewall-tls-interception).
 
 Confirm both intended project references are visible. A future automated migration runner could use an injected `SUPABASE_ACCESS_TOKEN` instead of interactive login; this plan keeps migrations in the owner-controlled setup/release session. This management credential is never the app's `SUPABASE_KEY`.
 
@@ -417,7 +428,8 @@ npx wrangler tail asset-ledger-jobs --config workers/jobs/wrangler.jsonc --forma
 - Cloudflare Builds app/jobs connections, build IDs and tested push SHA: pending.
 - Starter GitHub Actions workflow disabled: complete, preserved under `.github/disabled-workflows/ci.yml`.
 - Cloudflare account / app URL: account `936a9645b96bf09e856bc35ab042e058`, verified CLI login; deployed app URL pending.
-- Supabase production / preview references and tiers: pending.
+- Supabase organization: `asset-ledger`, ID/slug `tzffjfdhzdsfndepmbib`, created 2026-11-16.
+- Supabase production / preview references and tiers: Free selected for both during setup; dashboard project creation and reference verification pending, target Frankfurt `eu-central-1`.
 - Google OAuth and Access configuration evidence: pending.
 - Last verified baseline SHA / migration set: `f89752c`; no application migrations exist or have been applied to hosted databases.
 - App / jobs version IDs and rollback targets: pending.
@@ -432,8 +444,8 @@ npx wrangler tail asset-ledger-jobs --config workers/jobs/wrangler.jsonc --forma
 - Local production build and all eight starter auth smoke checks passed. Local preview and Supabase remain running for setup. Ignored app secret files have mode 600; raw startup/status credential files were removed.
 - GitHub CLI login verified as `wstejka`; new private repository created at the owner's request. An injected `GITHUB_TOKEN` interferes with CLI authentication, so setup commands use `env -u GITHUB_TOKEN -u GH_TOKEN` to select the owner's keychain credential without changing global token configuration.
 - Cloudflare device login timed out despite reported browser authorization. Standard browser callback login succeeded with OS-keychain storage; `wrangler whoami --json` confirmed account `936a9645b96bf09e856bc35ab042e058`. No Cloudflare Worker, build connection or paid-plan change has been made.
-- Supabase CLI defaults to agent JSON output in this environment, which cannot display interactive login prompts. Use `supabase login --agent=no --output-format text` for the owner's browser login; one-time verification is pending.
+- Supabase CLI defaults to agent JSON output in this environment, which cannot display interactive login prompts. Use `supabase login --agent=no --output-format text` when a new owner browser login is required. Owner completed authentication; verified `whoami` as `wstejka`. Cancelled the obsolete pending login prompt after confirming the stored credential works.
 - Local lint and Astro diagnostics passed with zero errors, warnings or hints. A filename-only credential-pattern scan found no matches among the 61 publishable file candidates; ignored local `.env`/`.dev.vars` files were excluded.
-- Hosted Supabase authentication, project selection/creation, tiers and preview link remain pending. No hosted migrations or Google provider settings were changed.
+- Hosted Supabase CLI authentication is verified as `wstejka`. Initial project and organization inventories were empty. Owner selected Free for both during setup; created organization `asset-ledger`, ID/slug `tzffjfdhzdsfndepmbib`. Owner is creating the two Frankfurt projects in the dashboard so database passwords can go directly into their password manager. Hosted project references/link, migrations and Google provider settings remain pending.
 
 Technical references were checked on 2026-11-16. Recheck version-specific behavior at execution time if the lockfile or platform behavior changes. This document is the deployment checklist and evidence record, not a claim that any remote configuration already exists.
