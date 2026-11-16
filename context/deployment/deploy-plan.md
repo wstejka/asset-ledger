@@ -1,0 +1,439 @@
+---
+project: AssetLedger
+created: 2026-11-16
+status: in-progress
+platform: Cloudflare Workers
+production_branch: master
+deployment_provider: Cloudflare Workers Builds
+approved_at: 2026-11-16
+approved_by: project owner, explicit approval in chat
+first_production_deployment: not-started
+---
+
+# Cloudflare integration and deployment plan
+
+This plan follows [infrastructure.md](../foundation/infrastructure.md), [tech-stack.md](../foundation/tech-stack.md) and [prd.md](../foundation/prd.md). It authorizes no deployment by itself. Review and explicit approval come before implementation and remote mutations. Writing this plan does not activate billing, create resources, configure integrations or deploy code.
+
+Keep the locked Astro/React/TypeScript/Supabase stack and Cloudflare Workers. The user updated the release decision on 2026-11-16: Cloudflare Workers Builds owns automatic deployment after each push to `master`, including merge commits. GitHub hosts the repository; GitHub Actions is out of scope for now. This supersedes the earlier `main`/GitHub Actions decision. Use Workers deployment commands throughout. Do not substitute `wrangler pages deploy`.
+
+## Progress and evidence
+
+Check a task only after its acceptance condition passes. Record the date, commit SHA and evidence under its phase. If blocked, leave it unchecked and add the blocker, owner and next step. Never put secrets, session cookies or portfolio values in evidence.
+
+- [x] Phase 0: inspect local configuration and prepare this plan.
+- [ ] Phase 1: approve the plan and resolve account/repository setup gates.
+- [ ] Prerequisites within phase 1: configure CLIs, start local Supabase and verify hosted-project access.
+- [ ] Phase 2: prepare Worker configurations and environment isolation.
+- [ ] Phase 3: configure Supabase, Google OAuth and private data access.
+- [ ] Phase 4: implement and verify inflation ingestion and the scheduled Worker.
+- [ ] Phase 5: pass local release checks and rehearse an isolated preview.
+- [ ] Phase 6: configure Cloudflare Workers Builds on `master` and release controls.
+- [ ] Phase 7: perform the first production deployment and verify it.
+- [ ] Phase 8: verify a real scheduled run, rehearse recovery and close the handoff.
+
+The first hosted application and a production-ready MVP are separate checkpoints. A restricted infrastructure smoke deployment may precede completed product features, but must show a maintenance page and keep jobs disabled. Do not call it an MVP release until phases 3–8 pass.
+
+## Phase 0: verified starting point
+
+Local inspection on 2026-11-16 found:
+
+- The project is in `asset_ledger/`, on local branch `main`. `git remote -v` returned no remote. Project files are currently untracked; preserve them and review the initial commit before publishing.
+- Node is 26.13.0. The foundation records Astro 7.4.4, Cloudflare adapter 14.4.3 and Wrangler 4.156.0. Preserve `package-lock.json` and recheck installed versions during execution.
+- `astro.config.mjs` uses SSR and the Cloudflare adapter. Its optional server secret schema contains `SUPABASE_URL` and `SUPABASE_KEY`.
+- `wrangler.jsonc` names `10x-astro-starter`, uses `nodejs_compat`, compatibility date `2026-05-08`, and enables observability. It has no environment isolation or scheduled handler.
+- `.github/workflows/ci.yml` checks `master`, with no deployment job. Its smoke job uses local Supabase and a password signup/signin flow. That script creates users and must not run against production.
+- The starter implements password authentication, not Google OAuth. Portfolio migrations, GUS ingestion, calculation implementation and the separate jobs Worker are absent.
+- `src/lib/supabase.ts` applies cookies but does not consume the SSR library's second `setAll` argument containing response headers. Address this before shipping authentication.
+- Local Wrangler help confirmed `deploy`, `versions upload`, `rollback`, `--secrets-file` and scheduled-event testing syntax. Initial Supabase CLI help failed because its startup tried to create `~/.supabase` outside the writable sandbox. During the prerequisites update, setting `SUPABASE_HOME` to a writable temporary directory allowed version and help checks to pass for the installed CLI 2.122.0. Authentication and service startup remain unverified.
+
+No remote state, existing account entitlement or integration configuration has been verified. No build or application test was run while preparing this document.
+
+## Phase 1: approval and owner setup
+
+- [x] Owner approves this plan in chat. Approved on 2026-11-16 with "I approve the plan. Let's start with the prerequisites and go through the Cloudflare and Supabase setup step by step." Approval covers the specified provisioning, additive migrations, integration setup and first release; destructive actions and primary-secret rotation remain manual owner operations.
+- [ ] Owner chooses the Cloudflare account and activates Workers Paid if needed. The infrastructure budget assumes approximately USD 5/month for Workers, with Supabase, domain and optional services additional. Confirm live charges before accepting billing.
+- [ ] Owner creates or selects the GitHub repository and approves publishing the current local files. Record repository URL, set `origin`, commit the reviewed baseline and make `master` the remote default and production branch. Reconcile the current local `main` with `master` before the initial push; inspect existing remote branches first and do not force-push or discard work. Verify secret files and generated output are excluded before the initial push.
+- [ ] Owner creates/selects separate production and non-production Supabase projects in a suitable European region, records project references and explicitly chooses each tier. Check quotas and Free-project pausing; never rely on background traffic to prevent a pause.
+- [ ] Owner records the Cloudflare account ID and workers.dev subdomain. Use `https://asset-ledger.<subdomain>.workers.dev` initially. A custom domain is optional follow-up, with its own DNS and OAuth verification steps.
+- [ ] Owner supplies Google Cloud project access, OAuth application audience/test users and separate production/non-production OAuth clients. Owner completes consent, verification and account setup that requires a browser or legal acceptance.
+- [ ] Create deployment credentials using native resource scopes. Verify actual Cloudflare token granularity; do not claim a token is limited to one Worker if only account-level Workers access is supported. Exclude DNS and billing permissions. Use a reviewed Workers Builds deployment token for each production build connection and separate credentials for manual preview uploads; use separate accounts if account-level access would otherwise expose unacceptable production access.
+- [ ] Record a working owner notification destination for failed releases and missed jobs. Do not introduce another alerting service until its setup, credentials and cost are approved.
+
+Exit evidence: approval reference, repository URL, account ID, project references, tiers, chosen public origin and notification destination. Record identifiers only.
+
+## Prerequisites: CLI and Supabase setup
+
+Complete this checklist within phase 1, after approval and before phase 2 implementation. Commands below are setup instructions, not a record of actions already performed. Run them from `/Users/wojciech.stejka/Documents/repos_priv/asset_ledger` unless stated otherwise. Browser login, installation, account creation and real credential entry are owner steps; the agent can verify versions and configuration afterward.
+
+### 1. Install and verify local tools
+
+- [x] Verify Git and the required Node toolchain. Checked 2026-11-16: Git 2.54.0, Node 26.13.0, npm 11.20.0; `npm ci` passed and installed the locked dependencies. No Node version manager is installed, but the existing Node matches `.nvmrc`, so setup can proceed without installing one. For future version switching, follow the official [nvm installation instructions](https://github.com/nvm-sh/nvm#installing-and-updating), reopen the terminal and confirm `command -v nvm` works. The `nvm` commands below apply only after that optional installation.
+
+```sh
+cd /Users/wojciech.stejka/Documents/repos_priv/asset_ledger
+nvm install
+nvm use
+node --version
+npm ci
+npm ls astro @astrojs/cloudflare wrangler supabase --depth=0
+npx wrangler --version
+npx supabase --version
+git --version
+```
+
+Expected locked tools at plan preparation are Node 26.13.0, Wrangler 4.156.0 and Supabase CLI 2.122.0. Both CLIs are already project dependencies; `npm ci` installs them. Do not run another starter, `supabase init`, or a global/latest CLI installation over this project. Existing `supabase/config.toml` must be preserved. [Supabase CLI installation](https://supabase.com/docs/guides/local-development/cli/getting-started).
+
+- [x] Install and start a Docker-compatible container runtime. Verified 2026-11-16: existing Docker Desktop 4.99.0 and Docker Engine 29.9.3 respond successfully. Initial inspection found no containers or volumes, so no existing local Supabase data needed preservation. [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/) remains the reference if reinstalling. Confirm the server responds, not just the client executable:
+
+```sh
+docker version
+docker info
+```
+
+- [x] Verify GitHub CLI installation. Existing `gh` 2.89.0 verified on 2026-11-16. Use its [official installation instructions](https://github.com/cli/cli#installation) if reinstalling. Do not install Homebrew solely to install the project-local Wrangler or Supabase CLI.
+- [ ] If Supabase reports `EPERM` for `~/.supabase`, use the documented `SUPABASE_HOME` directory override in that terminal. For sandbox-only verification, this writable temporary location was tested with the installed CLI:
+
+```sh
+export SUPABASE_HOME=/private/tmp/asset-ledger-supabase-cli
+mkdir -p "$SUPABASE_HOME"
+chmod 700 "$SUPABASE_HOME"
+npx supabase --version
+```
+
+For normal owner use, prefer the default OS credential store and home location. A temporary CLI directory is disposable and may contain fallback credentials after login; do not commit, share or upload it. Keep the same override for all commands in that setup session. Never change `HOME` to work around permissions. [Supabase login and credential storage](https://supabase.com/docs/reference/cli/supabase-login).
+
+### 2. Authenticate Cloudflare and GitHub
+
+- [x] Owner signs into the intended Cloudflare account in the browser, then performs local CLI login and verifies the resulting account ID. Verified on 2026-11-16 using the standard callback flow and OS keychain; account `936a9645b96bf09e856bc35ab042e058` is the sole available account.
+
+```sh
+npx wrangler login
+npx wrangler whoami
+```
+
+If the browser cannot reach the local OAuth callback, the installed Wrangler also supports `npx wrangler login --device`. If an injected `CLOUDFLARE_API_TOKEN` is already present, verify which credential/account Wrangler actually uses before deploying. Local owner OAuth is separate from the scoped token used by Cloudflare Workers Builds. Do not copy local OAuth credentials into build settings. [Wrangler authentication commands](https://developers.cloudflare.com/workers/wrangler/commands/general/).
+
+- [x] Owner authenticates GitHub CLI and configures HTTPS Git authentication. Browser authentication completed as `wstejka` on 2026-11-16; HTTPS Git protocol configured and authenticated profile verified through the GitHub API. Ignore injected `GITHUB_TOKEN`/`GH_TOKEN` for these owner-session commands.
+
+```sh
+gh auth login --hostname github.com --git-protocol https --web
+gh auth status
+gh auth setup-git
+```
+
+Use the intended repository owner account. For an organization, complete any required SSO authorization. Authentication alone does not create a repository or push files; complete those approved phase 1 steps separately. [GitHub CLI login](https://cli.github.com/manual/gh_auth_login).
+
+### 3. Configure and start local Supabase
+
+Local Supabase runs on the Mac and does not require a hosted Supabase account or `supabase login`. Hosted authentication and project linking are separate tasks below.
+
+- [x] Review `supabase/config.toml` before starting. Set local `project_id` to `asset-ledger` on 2026-11-16 after confirming no containers/volumes existed. This ID identifies local containers, not a hosted project reference.
+- [x] Change local `[auth]` URLs from the starter's port 3000 to the actual app origin. Set `site_url = "http://localhost:4321"` and `additional_redirect_urls = ["http://localhost:4321/auth/callback"]` on 2026-11-16. Keep the browser on `localhost` throughout OAuth. The local Supabase API itself can still use `127.0.0.1:54321`.
+- [ ] Keep the configured PostgreSQL major version, currently 17, aligned with hosted projects. Preserve the local email-confirmation behavior needed by the starter smoke tests; it is separate from production Google-only auth. Do not enable unrelated providers or services to make a check pass.
+- [x] Start the existing local stack. Completed successfully on 2026-11-16; local app smoke confirms the API and auth service are reachable.
+
+```sh
+npx supabase start
+npx supabase status
+```
+
+The first start downloads container images and can take several minutes. Inspect status privately because it may print local API keys and database credentials. Expected defaults are API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323` and database port 54322; use the actual reported addresses if the config differs. No real portfolio data belongs in this stack. [Local Supabase workflow](https://supabase.com/docs/guides/local-development/cli/getting-started).
+
+- [x] Populate ignored `.dev.vars` from `.env.example`. Created `.dev.vars` and `.env` on 2026-11-16 with the local API URL and anon key; confirmed both are ignored and have mode 600. No hosted or privileged credentials were copied into the app inputs. Removed temporary raw startup/status files after extracting local app values.
+- [x] Verify the local app connection and starter auth flow. On 2026-11-16, the production build passed, the local production preview started on port 4321, and all eight `npm run smoke` checks passed against the disposable local database. This verifies starter password auth, not Google OAuth, portfolio RLS or daily jobs. `ASTRO_TELEMETRY_DISABLED=1` avoids a sandbox-only write to Astro's global preferences directory; route Wrangler logs to an allowed local path when running within the sandbox.
+- [ ] Stop local services with `npx supabase stop` when finished. For repeat work, start them again from the same project. `db reset` and `stop --no-backup` can discard local test state; use them only deliberately against disposable local data.
+
+If startup fails, first check `docker info`, container health, free disk/memory and whether another project occupies ports 54320–54327. Stop the conflicting local stack or change this project's ports consistently; do not kill unrelated containers. Keep Studio and database ports on the local machine. A hosted project cannot fix a missing local container engine.
+
+### 4. Create/select and link hosted Supabase projects
+
+- [ ] In the [Supabase dashboard](https://supabase.com/dashboard), choose the correct organization and create/select `asset-ledger-production` and `asset-ledger-preview`. These are proposed display names. Choose a European region, record each project's actual reference, verify database major versions and store each database password in the owner's password manager. Confirm tier, backup/recovery options and spending settings before accepting charges.
+- [ ] For each project, copy its Project URL and publishable/anon key from the project's connection/API key settings into the corresponding secure setup inputs for phase 2. Keep the project reference, database password, user access token and API keys distinct. The first identifies a project, the second authenticates database administration, the third authenticates CLI management operations, and the app key works with user sessions and RLS. Privileged job access is configured separately.
+- [ ] Owner authenticates the Supabase CLI. Follow its browser or interactive token prompt; if a token is requested, generate a personal access token in the account's token settings and enter it privately. Do not pass a literal token as a command-line argument:
+
+```sh
+npx supabase login
+npx supabase projects list
+```
+
+Confirm both intended project references are visible. A future automated migration runner could use an injected `SUPABASE_ACCESS_TOKEN` instead of interactive login; this plan keeps migrations in the owner-controlled setup/release session. This management credential is never the app's `SUPABASE_KEY`.
+
+- [ ] Link preview first. Set the non-secret variable below to the actual preview reference before executing, then verify the target in the CLI output and the ignored `supabase/.temp/project-ref` file:
+
+```sh
+export SUPABASE_PROJECT_REF=replace-with-preview-project-ref
+npx supabase link --project-ref "$SUPABASE_PROJECT_REF"
+```
+
+Enter the database password only through the CLI's secure prompt or protected environment injection. Linking does not create tables, migrate data or configure Google OAuth. A checkout has one active link: before production work, explicitly relink to the production reference and verify it again. Use a separate clean setup session for each environment. Never infer the linked target from the local `project_id`.
+
+- [ ] Run `npx supabase db push --dry-run` only after migrations exist and the target is verified. Apply migrations in phase 3 for preview and phase 7 for production. Do not use `supabase db pull` to replace this project's planned schema unless adopting an existing remote schema is an explicit reviewed change.
+- [ ] Configure hosted Auth settings separately in each project: set the environment's Site URL and exact `/auth/callback` allowlist, enable Google, and paste that environment's Google Client ID/Secret into the provider configuration. Copy Supabase's provider callback to Google Cloud's authorized redirect URI. Follow phase 3 for exact URL distinctions and PKCE implementation. Local `config.toml` edits do not automatically update hosted dashboard settings; do not push all local auth settings to production.
+- [ ] For optional Google login against local Supabase, add `[auth.external.google]` to local `config.toml` with `enabled = true` and client ID/secret references such as `env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)` and `env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)`. Put those values in the ignored CLI `.env` input or securely injected environment, never in TOML. Add `http://127.0.0.1:54321/auth/v1/callback` to the development Google OAuth client and `http://localhost:4321/auth/callback` to local auth redirects. Restart the local stack after configuration changes and verify the pinned CLI loads the secret inputs. Never reuse the production OAuth secret for local testing.
+
+Exit evidence: tool versions, working Docker server, confirmed Cloudflare/GitHub identities, local API/Studio reachability, passing local app connection, hosted references and verified preview link. Record only pass/fail and non-secret identifiers. Leave incomplete prerequisite checkboxes open.
+
+## Phase 2: Worker configuration and secrets
+
+The agent prepares these files after approval:
+
+- [ ] Rename the root app Worker to `asset-ledger`. Keep production as the default top-level configuration. Add named `env.preview` with explicit name `asset-ledger-preview`. Set `workers_dev: true`; disable production Version URLs explicitly and enable `preview_urls` only in preview. Preserve the adapter entrypoint, asset binding, compatibility date and observability until a separately tested change warrants altering them.
+- [ ] Add `workers/jobs/index.ts` and `workers/jobs/wrangler.jsonc` for a plain TypeScript Worker named `asset-ledger-jobs`, plus named preview `asset-ledger-jobs-preview`. Use `main: "index.ts"`, the reviewed compatibility settings, observability, no public HTTP route, `workers_dev: false` and `preview_urls: false`. Start with empty crons and `JOBS_ENABLED: "false"` in both environments.
+- [ ] Explicitly configure every environment's non-inherited variables and bindings. Add non-secret `APP_ENV`, canonical `APP_ORIGIN`, and an expected Supabase project reference. Fail deployment verification when the resolved URL/project differs from that expected reference. Preview must reject production project references, even if credentials were copied accidentally.
+- [ ] Preserve `astro:env/server` and document `SUPABASE_KEY` as the Supabase publishable or legacy anon credential. Make missing production configuration a failed readiness check instead of silently disabling auth. Never place a privileged key in the app Worker.
+- [ ] Use Supabase HTTPS APIs from workerd for the app and jobs. No direct PostgreSQL driver, Hyperdrive, D1, KV or R2 is required. Migration credentials are separate from runtime credentials.
+- [ ] Review automatic adapter bindings before provisioning. The first local build generated `SESSION` KV and `IMAGES` bindings despite neither being declared in the source Wrangler config. Confirm whether the application uses Astro sessions or image processing, and disable unused defaults through supported installed-adapter options or explicitly document required resources and cost. Local build output is not approval to provision extra products.
+- [ ] Extend `.gitignore` to cover `.env.*` except `.env.example`, `.dev.vars*` except documented example files, transient secret JSON and Supabase temporary output. Add value-free examples for app/job configuration. Verify ignores with `git check-ignore` before writing any real local secret files.
+- [ ] Document all new configuration names in `docs/reference/contract-surfaces.md`. Update README and project agent guidance to reflect `master`, the two Worker configurations and the release commands.
+
+Credential placement:
+
+- App Workers receive only their own `SUPABASE_URL` and public/anon `SUPABASE_KEY` as runtime Workers Secrets. User cookies and RLS authorize portfolio operations.
+- Jobs Workers receive their own `SUPABASE_URL` and a narrowly scoped job capability. Prefer a reviewed database role/RPC grant restricted to ingestion, run records and valuation publication. Prove its authentication path under workerd before adopting it. If the MVP requires a Supabase secret/service-role key, name it `SUPABASE_JOB_KEY`, document that it bypasses RLS and grants broader access, and require owner acceptance before provisioning. It must exist only in the jobs environment and a protected setup context.
+- Google client secrets live in the corresponding Supabase provider configuration. They do not belong in the browser bundle, app source or Cloudflare build variables.
+- Cloudflare Workers Builds uses its configured deployment API token. Review the generated token or supply a scoped custom token in Cloudflare build settings. Keep runtime app/job secrets in Workers Settings > Variables & Secrets, separate from Settings > Build > Build Variables and Secrets. Migration credentials, including `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`, stay in the owner-controlled migration session. No production credentials are stored in GitHub Actions secrets or issued to PR builds.
+- Local app secrets use ignored `.dev.vars`; job secrets use ignored `workers/jobs/.dev.vars`. Local integration tests use disposable Supabase values; trusted manual preview tests use isolated preview values. Cloudflare build checks must not require privileged runtime or migration credentials. Application runtime secret values must not be embedded into static assets.
+
+For first creation, use Wrangler's supported `--secrets-file` with a temporary JSON file supplied through a protected setup process, with file permissions restricted to the executing user. JSON avoids dotenv interpolation surprises. Do not paste values into shell arguments or logs. Remove temporary files after the command, including on failure. Keep the required production values in Workers Secrets for subsequent releases. Ordinary secret-put operations can deploy a version; treat them as release mutations, not harmless configuration reads. [Workers Secrets](https://developers.cloudflare.com/workers/configuration/secrets/).
+
+Named app environments must be selected while building. `CLOUDFLARE_ENV=preview npm run build` selects preview; setting the variable only at deploy/preview time does not retarget an existing build. Inspect `.wrangler/deploy/config.json` and its referenced generated config for the expected name and bindings before every upload. [Cloudflare environments](https://developers.cloudflare.com/workers/vite-plugin/reference/cloudflare-environments/).
+
+Exit evidence: reviewed config diff, ignored secret paths, resolved names and project-reference checks for both environments.
+
+## Phase 3: Supabase and Google integration
+
+- [ ] Create timestamped additive migrations in `supabase/migrations/`. Enable RLS and granular operation/role policies on every new table. Use the authenticated user's ID for ownership; deny anonymous access and user-controlled reassignment of ownership. Restrict job run and inflation writes to the job capability.
+- [ ] Test migrations from an empty local database, then apply to preview. Test user A, user B and an anonymous client directly through the Supabase API for read, insert, update and delete. UI redirects alone do not prove isolation. Include job/RPC grants and views in the review.
+- [ ] Implement Google OAuth initiation and `/auth/callback` with PKCE code exchange through the existing per-request SSR client. Validate any return path against a same-origin allowlist, handle denial/expired/replayed codes and preserve the session cookies through the redirect.
+- [ ] Configure Google's authorized redirect URI as `https://<supabase-project-ref>.supabase.co/auth/v1/callback`, copied from that project's provider page. This URI is different from the app's `/auth/callback`. Add the corresponding local Supabase callback only to the development client when testing the local stack. [Google provider setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
+- [ ] Configure production Supabase Site URL to the exact production origin, and Redirect URLs to `<production-origin>/auth/callback`. Configure preview separately with exact approved preview aliases and local callback URLs. Prefer explicit aliases over broad wildcard access; never add preview hosts to production auth configuration. [Supabase redirect configuration](https://supabase.com/docs/guides/auth/redirect-urls).
+- [ ] Keep the browser on the same preview hostname from OAuth start to finish so its PKCE verifier cookie is present. Register each tested PR alias before testing Google sign-in; use a stable preview alias for routine auth verification. Allow the callback through the intended Cloudflare Access policy without exposing unrelated preview hosts.
+- [ ] Apply cookie and cache response headers from the installed `@supabase/ssr` callback API. Use `Cache-Control: private, no-store` on auth and portfolio responses. Verify token refresh, HTTPS cookie attributes, logout and two-user sessions under workerd. Do not cache personalized HTML or `Set-Cookie` at Cloudflare. [SSR session and caching guidance](https://supabase.com/docs/guides/auth/server-side/advanced-guide).
+- [ ] Decide the starter password endpoints' final behavior. The MVP requires Google sign-in; disable unused production signup/password routes and adapt tests rather than enabling email delivery just to satisfy the starter smoke script.
+- [ ] Use validated Supabase user identity for protected server operations, plus RLS. Preserve ability to use the owner's portfolio on different devices; do not add a single-session restriction.
+
+Migration sequence after local validation, in a clean setup context with environment-specific credentials injected securely:
+
+```sh
+npx supabase link --project-ref "$SUPABASE_PROJECT_REF"
+npx supabase db push --dry-run
+npx supabase db push
+```
+
+Before the final command, compare the linked reference with the intended environment, review pending SQL and confirm a recovery path appropriate to the chosen tier. Do not use `db reset` remotely. Use the same reviewed migration set in preview and production, without production seed data. [Supabase CLI](https://supabase.com/docs/reference/cli/supabase-db-push).
+
+Exit evidence: redacted provider URL configuration, successful Google round trip, refreshed/logged-out session checks and passing cross-user RLS cases.
+
+## Phase 4: daily jobs, GUS and calculation safeguards
+
+- [ ] Implement a separate `scheduled` handler. Share calculation/domain modules with the app. The Astro fetch entrypoint cannot run the daily task by adding a cron expression alone.
+- [ ] Fetch the user-selected [GUS monthly table](https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-pot-inflacja-/miesieczne-wskazniki-cen-towarow-i-uslug-konsumpcyjnych-od-1982-roku/). Verify its current downloadable format and redirects from Cloudflare egress. Select only `Analogiczny miesiąc poprzedniego roku = 100`. Keep the final source URL, fetched timestamp, dataset version/hash and publication information when available. Do not substitute month-to-month CPI or assume the page remains parseable.
+- [ ] Validate month coverage for supported purchases from 2014-11-15, uniqueness, numeric precision and index-to-inflation conversion before publication. Handle decimal commas, revised observations, absent months, schema changes, HTML error responses, timeouts and unexpected content types. Preserve the last valid dataset on any error and expose unavailable/incomplete results according to the PRD.
+- [ ] Set explicit fetch timeouts and bounded retries with backoff for transient network errors, 429 and 5xx responses; respect Retry-After where available. Avoid retrying malformed datasets as if they were valid. Record failed attempts and alert the owner when retries exhaust.
+- [ ] Propose production cron `0 2 * * *`, once daily at 02:00 UTC, which is 03:00 or 04:00 in Warsaw. Derive the valuation date from the invocation's scheduled time in `Europe/Warsaw`. Never derive it from the UTC date substring. Preview has no automatic cron. [Cron configuration and propagation](https://developers.cloudflare.com/workers/configuration/cron-triggers/).
+- [ ] Cover the local-midnight gap through stale-date detection on reads and immediate recalculation after add/edit. If the current date cannot be calculated, retain the purchase but mark its interest unavailable and the total incomplete. Do not label yesterday's values as today's.
+- [ ] Persist run ID, scheduled/start/end timestamps, source-check success, dataset version, algorithm version, Warsaw valuation date, counts and completion/failure state. Use database-backed overlap control with expiry, idempotent writes and revision checks so a batch cannot overwrite a more recent purchase edit. Publish complete results transactionally or through a staged version switch. Never present a partial batch as complete.
+- [ ] Test realistic batch sizes in workerd and measure CPU, memory, subrequests and duration. Split work into bounded batches if needed; document resumption/checkpoints and retry behavior. Do not add Queues or another service without updating this plan and reviewing its cost.
+- [ ] Resolve PRD calculation acceptance before enabling production jobs: relevant ROS/EDO/ROD rules, publication-month selection, leap day, anniversary/maturity, deflation, half-grosz rounding, purchase today and missing CPI. Compare capital and interest separately against PKO within 0.1%, with exact 0.00 when PKO is zero.
+- [ ] Configure independent missed-run detection without GitHub Actions. Owner selects a cron/uptime monitoring service and notification destination in phase 1. Give it a status-only HTTPS endpoint or heartbeat that contains no portfolio data and uses a dedicated monitor credential if needed. By 04:30 UTC, it must detect a missing completed daily run/current Warsaw valuation date, and alert the owner. Test a deliberately missing heartbeat and notification delivery. Until this integration is configured, record monitoring as blocked; a second cron in the same Worker is not independent detection of a platform/scheduler outage.
+- [ ] Record the 24-hour freshness limit honestly. Daily polling can approach 24 hours before processing even starts; an outage or missed schedule can exceed it. Preserve daily polling as approved, alert on a missed check and provide a controlled retry. If a strict maximum is required under failures, block full MVP acceptance until the owner approves a more frequent check/recovery mechanism or a revised guarantee. Do not silently claim retries make a once-daily schedule a hard SLA.
+
+Local scheduled-handler test, using only disposable/local Supabase credentials:
+
+```sh
+npx wrangler dev --config workers/jobs/wrangler.jsonc --env preview --test-scheduled --port 8788
+```
+
+In a second terminal:
+
+```sh
+curl --fail 'http://localhost:8788/__scheduled?cron=0+2+*+*+*'
+```
+
+Assert database completion and duplicate-invocation behavior; an HTTP 200 alone is insufficient. Use the same invocation path with controlled times for date-boundary cases. The Astro app continues to use `npm run dev` and `npm run preview`.
+
+Exit evidence: fixture results, PKO comparison, CPU measurements, source retrieval from preview, completed and failed run records, alert delivery and repeat-run safety.
+
+## Phase 5: local validation and isolated preview
+
+- [ ] Use the locked toolchain and run the checks below. Local Supabase requires Docker. Fix failures before proceeding; do not upgrade dependencies merely to follow newer examples.
+
+```sh
+nvm use
+npm ci
+npx wrangler --version
+npx astro sync
+npm run lint
+npx astro check
+```
+
+- [ ] Start disposable local Supabase and configure ignored app/job development secrets. Run `npm run build`, then `npm run preview -- --port 4321`. While that server runs, execute `BASE_URL=http://localhost:4321 npm run smoke`. Keep this existing password-flow smoke confined to local Supabase while adapting it to the final Google-only app. Add targeted OAuth/session, RLS and job verification; the starter smoke does not cover them.
+- [ ] Build preview in a clean workspace, inspect the generated target and dry-run the app bundle. Separately dry-run the job configuration:
+
+```sh
+CLOUDFLARE_ENV=preview npm run build
+npx wrangler deploy --dry-run
+npx wrangler deploy --config workers/jobs/wrangler.jsonc --env preview --dry-run
+```
+
+- [ ] Owner configures Cloudflare Access for the preview Worker and all of its Version URLs before publishing functional preview code. Verify denial from a signed-out browser. If protection requires an existing Worker, bootstrap a maintenance-only version first, configure protection, then upload the candidate.
+- [ ] Bootstrap the preview app and jobs once with their non-production JSON secret files. The proposed filenames below are temporary, ignored inputs populated securely during execution; no such files have been created by this plan.
+
+```sh
+CLOUDFLARE_ENV=preview npm run build
+npx wrangler deploy --secrets-file /private/tmp/asset-ledger-preview-secrets.json
+npx wrangler deploy --config workers/jobs/wrangler.jsonc --env preview --secrets-file /private/tmp/asset-ledger-jobs-preview-secrets.json
+```
+
+- [ ] After setup, upload trusted PR builds as versions of the preview Worker. Example for PR 123, using the preview build above:
+
+```sh
+npx wrangler versions upload --preview-alias pr-123
+```
+
+- [ ] Use the returned URL, not an assumed hostname. Confirm its Supabase reference, Access protection, OAuth redirect, RLS isolation, assets, refresh behavior and failure states. Shared preview DB data must be synthetic; serialize incompatible preview migrations and use separate database projects when testing incompatible branches.
+- [ ] Rehearse preview job execution without a public job endpoint. Use an owner-invoked CLI recovery procedure that temporarily deploys a reviewed preview-only cron, confirms a persisted completion, then restores empty crons. Use a unique recovery run ID and database guard so repeated trigger invocations cannot repeat the work. Guard overlap and tolerate trigger propagation. Keep production recovery a separate protected action. Do not assume a local `__scheduled` URL exists on a deployed Worker.
+
+Version URLs reuse that Worker's resources. The separate preview Worker and Supabase project provide isolation; an alias by itself does not. This plan uses `versions upload`, not Cloudflare's separate Previews product. [Version URLs and Access](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/).
+
+Exit evidence: green local checks, preview version/URL, project-reference assertion, denied anonymous preview access, successful provider round trip and recovery rehearsal.
+
+## Phase 6: Cloudflare-managed deployment after push to master
+
+Cloudflare Workers Builds is the only automatic deployment runner. Each push to `master` triggers a build, including a direct push and a merged PR. A failing build must stop that Worker's deployment. [Cloudflare production branch controls](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/).
+
+- [x] Before publishing the initial repository, disable the starter `.github/workflows/ci.yml` so it does not start GitHub Actions runs. Moved it to `.github/disabled-workflows/ci.yml` on 2026-11-16, preserved local check scripts and updated README/agent guidance. There is no active GitHub Actions workflow directory.
+- [ ] Owner installs the Cloudflare Workers & Pages GitHub App for this repository only and authorizes their GitHub identity. Organization-owned repositories may also require organization approval. The GitHub App provides repository access; `gh auth login` alone does not connect Cloudflare. [GitHub integration setup](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/).
+- [ ] Bootstrap both Workers with jobs disabled as described in phase 7. Then open each Worker's Settings > Build, connect the intended repository, and explicitly select production branch `master`. Keep automatic builds disabled or the Git connection unattached until first-deployment approval and setup checks are complete.
+- [ ] Set the root directory to the directory containing this app's `package.json`. Use `/` if `asset_ledger` is the repository root; use `asset_ledger` only if the repository contains the parent workspace. Verify the actual remote layout. Both Worker connections use this same package root so shared modules and the lockfile are available.
+- [ ] Pin Node 26.13.0 through `.nvmrc` and, if needed, `NODE_VERSION=26.13.0` in build variables. Verify the first build log reports the intended version. Use the repository's pinned Wrangler. [Build image version settings](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/).
+- [ ] Add a proposed `verify:cloudflare` npm script. It must fail on lint errors, Astro/type-check failures, calculation fixture failures and job unit-test failures. Add the meaningful calculation/job tests when implementing phase 4. This script is not present yet and must exist before configuring the commands below. Keep Docker-based local Supabase, RLS and OAuth smoke checks in phase 5; do not assume Workers Builds provides a Docker daemon or call those checks passed from lint/build results.
+- [ ] Configure the `asset-ledger` connection with build command `npm ci && npm run verify:cloudflare && npm run build` and deploy command `npx wrangler deploy`. Leave `CLOUDFLARE_ENV` unset. Verify generated deployment config selects `asset-ledger` and the production Supabase reference before publishing.
+- [ ] Configure the `asset-ledger-jobs` connection with build command `npm ci && npm run verify:cloudflare && npx wrangler deploy --config workers/jobs/wrangler.jsonc --dry-run` and deploy command `npx wrangler deploy --config workers/jobs/wrangler.jsonc`. Verify Cloudflare uses this explicit config and the Worker name matches the connection. The cron remains disabled until phase 7 acceptance.
+- [ ] Review each connection's deployment token and build-only variables. Runtime Supabase secrets stay attached to the corresponding Worker; do not copy the job key, Google secret or database password into build variables. If the Astro build genuinely needs a Supabase URL/public key, use the intended non-privileged pair and inspect the output for unintended embedding. [Workers Builds settings](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/).
+- [ ] Disable automatic preview builds on both production connections. This preserves the reviewed separate preview Worker/Supabase design. Publish trusted previews manually through phase 5 commands for now. Do not accept default `wrangler preview` behavior or use production settings for branch code without a separate review of isolation.
+- [ ] Initially trigger both connections on every `master` push. Add watch-path filtering only after verifying shared modules, migrations, lockfile and configuration changes trigger every affected Worker.
+- [ ] Keep migrations manual and reviewed before pushing code that depends on them. Apply additive migrations to preview and then production using phases 3 and 7. Do not run database migrations independently in both build connections. Record the required migration version and make incompatible application readiness fail clearly.
+- [ ] Treat the two connections as independent releases with no guaranteed order or atomicity. Each may succeed while the other fails. Require app/jobs compatibility across old and new versions, use staged schema/algorithm changes, and compare both deployed SHAs before declaring a release complete. For a change requiring strict ordering, temporarily suspend automatic deployments and perform a reviewed CLI release; do not imply Cloudflare coordinates the two builds.
+- [ ] Review rapid-push behavior in the actual account. Test that an older in-flight build cannot leave production on an older commit; cancel obsolete builds and verify both deployed SHAs after recovery. During rollback, suspend automatic triggers so an in-flight build cannot immediately restore the faulty version, then push a reviewed fix/revert before re-enabling them.
+- [ ] After first-release approval, enable the connections and verify a harmless `master` push starts both builds and updates the recorded commit/version IDs. Verify a feature-branch push does not deploy production and a failing verification script leaves that Worker's previous version active. A manual Cloudflare dashboard deploy alone does not prove push-triggered deployment works.
+
+Use Cloudflare build details/logs as release evidence. Cloudflare's GitHub check runs report build status without using GitHub Actions. Record build IDs, commit SHA, both Worker versions, migration set and post-deploy health. Do not require GHA-specific check names or assume production-branch builds block a merge before that merge occurs.
+
+Exit evidence: GitHub App access, both `master` connections and exact commands, disabled automatic previews/GHA, observed push-triggered deployment, failed-build behavior, deployed SHA comparison and separate local integration-test evidence.
+
+## Phase 7: first production deployment
+
+Run from the project root. Do not run these commands during plan preparation.
+
+- [ ] Confirm approval, phase evidence, production project reference, secret installation method and no concurrent release. Capture existing version IDs if a maintenance deployment already exists. Ensure recovery can proceed without destructive schema changes.
+- [ ] Apply only the reviewed additive migrations to production using the phase 3 sequence. Bootstrap required historical inflation data through the validated ingestion process. Keep incomplete totals explicit until a complete valuation exists.
+- [ ] Produce the production app build with `CLOUDFLARE_ENV` unset and no `.env` file selecting preview. Verify the generated target says `asset-ledger` and points at production. Dry-run both bundles:
+
+```sh
+npm run build
+npx wrangler deploy --dry-run
+npx wrangler deploy --config workers/jobs/wrangler.jsonc --dry-run
+```
+
+- [ ] First deploy the job Worker with `JOBS_ENABLED: "false"` and empty crons, then the app, attaching production secrets during first creation:
+
+```sh
+npx wrangler deploy --config workers/jobs/wrangler.jsonc --secrets-file /private/tmp/asset-ledger-jobs-production-secrets.json
+npx wrangler deploy --secrets-file /private/tmp/asset-ledger-production-secrets.json
+```
+
+- [ ] Remove transient files and verify secret names without printing values. Check the returned app URL, assets, protected routes, runtime config, Google login/logout/refresh and cross-user data denial. Use synthetic owner-approved test purchases only. Never point the current signup smoke script at production.
+- [ ] After product and job acceptance, set the production job's `JOBS_ENABLED` true and `triggers.crons` to `["0 2 * * *"]` in the reviewed configuration. Preview stays disabled. Deploy the trigger change explicitly:
+
+```sh
+npx wrangler deploy --config workers/jobs/wrangler.jsonc
+```
+
+- [ ] Verify the deployed trigger, then observe an actual scheduled completion in phase 8. Changes may take up to 15 minutes to propagate and can miss an invocation during that period. Do not treat waiting 15 minutes as proof the next daily run executed.
+- [ ] After first-release checks pass, enable both Cloudflare Workers Builds connections from phase 6. A push to `master` now starts Cloudflare-managed checks and deployment for each Worker. Verify both builds from a real push before closing setup. The CLI commands above remain available for bootstrap/recovery, not a parallel automatic deployment system.
+
+Optional custom domain: owner configures DNS/domain ownership separately, verifies TLS, updates `APP_ORIGIN`, Supabase Site URL/redirect allowlist and any Google origin configuration, then tests the complete OAuth round trip before switching users. Retain the previous origin as a deliberate temporary recovery path; remove obsolete allowlist entries after acceptance.
+
+Exit evidence: deployment timestamp, SHA, both version IDs, live origin, applied migrations, installed secret names, smoke evidence and configured cron. Status remains `deployed-awaiting-scheduled-verification` until phase 8 completes.
+
+## Phase 8: operations, recovery and handoff
+
+- [ ] Observe one real production scheduled run and its complete persisted result. Compare its Warsaw date, dataset version and values with the app. Verify stale/incomplete display on an injected preview failure, then successful recovery. Do not mark this step complete from configuration or logs alone.
+- [ ] Verify the independent missed-run check and owner notification. Review CPU, errors, Supabase capacity and actual billing after the first representative workload. Record limits and the point at which batching or paid Supabase capacity needs review.
+- [ ] Rehearse code rollback on preview with two known compatible versions. Capture both production Worker IDs for each release. A first deployment has no earlier version; retain a reviewed maintenance build as the initial fallback.
+- [ ] Stop job writes through a reviewed configuration deployment before recovering bad calculation behavior. Already-running work must also check `JOBS_ENABLED` between batches or be blocked by the database run-state mechanism. Identify affected run IDs before changing any data.
+- [ ] Roll back only to a known compatible Worker version. Example production commands, substituting the recorded IDs:
+
+```sh
+npx wrangler rollback <APP_VERSION_ID> --name asset-ledger --yes
+npx wrangler rollback <JOBS_VERSION_ID> --name asset-ledger-jobs --config workers/jobs/wrangler.jsonc --yes
+```
+
+- [ ] Recheck runtime bindings, secrets, routes and trigger configuration separately after rollback. Database migrations and calculated rows need an independent recovery procedure. Restore compatible code first, then use a reviewed corrective migration or idempotent recalculation. Primary-secret rotation, database deletion and project deletion remain owner-operated. [Worker rollback limits](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/).
+- [ ] Capture runtime/build diagnostics using the commands below. Enable retained Workers Logs and document the actual retention on the chosen tier. Log run IDs, dates, durations and safe error categories; redact credentials, auth codes, cookies and financial data.
+
+```sh
+npx wrangler tail asset-ledger --format json
+npx wrangler tail asset-ledger-jobs --config workers/jobs/wrangler.jsonc --format json
+```
+
+- [ ] For build failures, open the affected Worker's Settings > Build and inspect the failing build ID, step and commit. Keep Cloudflare build log URLs alongside the runtime evidence; `gh run view` is not the log source for this deployment runner.
+- [ ] Update this plan's frontmatter to `deployed-verified` only after all required checks pass. Record which services/secrets are wired, unresolved limits, support owner and recovery evidence. Put later scope changes in a new active document; never edit `context/archive/`.
+
+## Integration support steps
+
+### OAuth fails or the login session disappears
+
+- [ ] For `redirect_uri_mismatch`, compare Google's URI character-for-character with the Supabase provider callback, including scheme and project reference. Then separately check Supabase's app callback allowlist. Do not fix one by widening the other.
+- [ ] For a redirect to localhost or the wrong environment, inspect Site URL, `redirectTo`, canonical origin and generated Worker target. Verify the preview project has no production callback entries.
+- [ ] For a missing PKCE verifier, start and finish on the same host/browser, inspect the verifier cookie and confirm Access did not send the callback to a different alias. Retry a fresh login after configuration repair.
+- [ ] For Google access denial, check test-user membership, app audience/publishing status and consent configuration. Use minimal identity scopes. Do not bypass the restriction with another provider or privileged key.
+- [ ] For repeated refresh/logout failures, inspect `Set-Cookie` and cache headers, cookie domain/path and duplicate callbacks. Verify server identity checks and apply the installed SSR library's header contract.
+
+### Supabase or deployment cannot connect
+
+- [ ] If a `master` push starts no Cloudflare build, check that the commit reached the connected remote, production branch is explicitly `master`, automatic builds are enabled, repository access is granted to the Cloudflare GitHub App, and watch-path filters did not exclude the change. Inspect both Worker connections separately. GitHub Actions status does not diagnose this trigger.
+- [ ] If a build starts but targets the wrong Worker, check the selected package root, explicit jobs `--config` path and Astro's generated deployment config. Ensure `CLOUDFLARE_ENV=preview` is absent from production build variables. Fix the configuration before retrying; do not override Worker names blindly.
+- [ ] If only one Worker deploys, compare both build IDs and SHAs, keep compatible code running and retry only the failed connection after diagnosis. Pause both triggers before an ordered recovery or rollback; verify a pending build cannot overwrite that recovery.
+- [ ] For 401/403, confirm the URL and key belong to the same environment and distinguish missing session from denied RLS. Test with anon/user credentials first; never replace the app key with a service-role key to make access pass.
+- [ ] For unavailable/paused Supabase, owner resumes the project and checks its tier/limits. Display a retriable service error and keep private routes protected. Retry bounded transient failures; preserve existing data.
+- [ ] For migration failure, stop deployment, inspect migration history and linked project reference, and compare expected/current schema. Do not reset or use `--include-all` as a generic repair.
+- [ ] For Supabase CLI startup `EPERM` on `~/.supabase`, use the verified `SUPABASE_HOME` override described in prerequisites, or run setup in the owner's writable terminal. Do not repurpose `HOME`, loosen global permissions or assume that a failed help call applied migrations.
+- [ ] For a missing Worker or denied Cloudflare API operation, verify account ID, token permissions and exact environment name. Re-run dry-run checks after fixing the target. Never broaden the token to DNS/billing merely to resolve deployment access.
+
+### CPI, scheduling or calculation is wrong
+
+- [ ] If GUS returns a challenge, timeout or changed HTML/file layout, preserve the last validated data and failed source-check record. Reproduce retrieval from preview/workerd, inspect the official downloadable resource and update parser fixtures before retrying. No silent fallback source.
+- [ ] If the cron never appears, check the deployed jobs config, scheduled export, enabled flag and propagation delay. Confirm that the app Worker was not deployed in place of the jobs Worker.
+- [ ] If no daily completion exists, inspect run state for timeout/overlap, then use the owner-invoked recovery procedure. A retry must use a deliberate Warsaw valuation date and must not overwrite a newer purchase revision. Keep stale-data messaging visible until publication completes.
+- [ ] If CPU or duration fails, reduce batch size and resume from a persisted checkpoint. Compare measured limits with the actual plan. Do not keep retrying the entire portfolio indefinitely.
+- [ ] For wrong dates, incomplete totals or changed results, compare scheduled time, Warsaw date, source month, dataset version, purchase revision and algorithm version. Stop publication if validity cannot be established; repair in preview before production recalculation.
+
+## Execution record
+
+- Plan approval: approved by the project owner in chat on 2026-11-16; prerequisite setup started.
+- Repository / production branch: private `https://github.com/wstejka/asset-ledger`, created on 2026-11-16; local branch renamed to `master` and HTTPS origin configured. Initial push/default remote branch verification pending.
+- Cloudflare Builds app/jobs connections, build IDs and tested push SHA: pending.
+- Starter GitHub Actions workflow disabled: complete, preserved under `.github/disabled-workflows/ci.yml`.
+- Cloudflare account / app URL: account `936a9645b96bf09e856bc35ab042e058`, verified CLI login; deployed app URL pending.
+- Supabase production / preview references and tiers: pending.
+- Google OAuth and Access configuration evidence: pending.
+- Last verified SHA / migration set: pending.
+- App / jobs version IDs and rollback targets: pending.
+- First completed production run / valuation date: pending.
+- Alert destination / tested delivery: pending.
+- Freshness guarantee decision and remaining blockers: pending.
+
+### Prerequisite execution notes, 2026-11-16
+
+- `npm ci` completed with the locked dependency tree. Node 26.13.0, npm 11.20.0, Wrangler 4.156.0, Supabase CLI 2.122.0, Git 2.54.0 and GitHub CLI 2.89.0 verified. A Node version manager is absent; the existing Node matches the project.
+- Docker Desktop 4.99.0 / Engine 29.9.3 verified. Started local Supabase with local project ID `asset-ledger`. API `http://127.0.0.1:54321`, Studio `http://127.0.0.1:54323`. Initial image pulls encountered transient ECR 429/EOF errors, recovered through CLI retries and completed without changing image versions.
+- Local production build and all eight starter auth smoke checks passed. Local preview and Supabase remain running for setup. Ignored app secret files have mode 600; raw startup/status credential files were removed.
+- GitHub CLI login verified as `wstejka`; new private repository created at the owner's request. An injected `GITHUB_TOKEN` interferes with CLI authentication, so setup commands use `env -u GITHUB_TOKEN -u GH_TOKEN` to select the owner's keychain credential without changing global token configuration.
+- Cloudflare device login timed out despite reported browser authorization. Standard browser callback login succeeded with OS-keychain storage; `wrangler whoami --json` confirmed account `936a9645b96bf09e856bc35ab042e058`. No Cloudflare Worker, build connection or paid-plan change has been made.
+- Supabase CLI defaults to agent JSON output in this environment, which cannot display interactive login prompts. Use `supabase login --agent=no --output-format text` for the owner's browser login; one-time verification is pending.
+- Local lint and Astro diagnostics passed with zero errors, warnings or hints. A filename-only credential-pattern scan found no matches among the 61 publishable file candidates; ignored local `.env`/`.dev.vars` files were excluded.
+- Hosted Supabase authentication, project selection/creation, tiers and preview link remain pending. No hosted migrations or Google provider settings were changed.
+
+Technical references were checked on 2026-11-16. Recheck version-specific behavior at execution time if the lockfile or platform behavior changes. This document is the deployment checklist and evidence record, not a claim that any remote configuration already exists.
