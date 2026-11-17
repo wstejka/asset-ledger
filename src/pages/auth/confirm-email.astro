@@ -1,4 +1,7 @@
 ---
+import { APP_ENV } from "astro:env/server";
+
+if (APP_ENV !== "local") return Astro.redirect("/auth/signin");
 import Layout from "@/layouts/Layout.astro";
 
 const isAutoConfirmed = import.meta.env.DEV;

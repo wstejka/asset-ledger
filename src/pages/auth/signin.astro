@@ -1,8 +1,12 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import SignInForm from "@/components/auth/SignInForm";
+import { ServerError } from "@/components/auth/ServerError";
+import { getOAuthErrorMessage } from "@/lib/auth-validation";
+import { APP_ENV } from "astro:env/server";
 
 const error = Astro.url.searchParams.get("error");
+const oauthError = getOAuthErrorMessage(error);
 ---
 
 <Layout title="Sign in">
@@ -11,13 +15,24 @@ const error = Astro.url.searchParams.get("error");
       <h1 class="mb-6 bg-gradient-to-r from-blue-200 to-purple-200 bg-clip-text text-center text-2xl font-bold text-transparent">
         Sign in
       </h1>
-      <SignInForm serverError={error} client:load />
-      <p class="mt-4 text-center text-sm text-blue-100/60">
-        Don't have an account?{" "}
-        <a href="/auth/signup" class="text-purple-300 hover:underline">
-          Sign up
+      <div class="space-y-4">
+        <ServerError message={oauthError} />
+        <a
+          href="/api/auth/google"
+          class="inline-flex w-full items-center justify-center rounded-lg bg-purple-600 px-4 py-3 font-medium text-white hover:bg-purple-500"
+        >
+          Continue with Google
         </a>
-      </p>
+        {APP_ENV === "local" && <SignInForm serverError={error} client:load />}
+        {APP_ENV === "local" && (
+          <p class="text-center text-sm text-blue-100/60">
+            Don't have a local account?{" "}
+            <a href="/auth/signup" class="text-purple-300 hover:underline">
+              Sign up
+            </a>
+          </p>
+        )}
+      </div>
     </div>
   </div>
 </Layout>

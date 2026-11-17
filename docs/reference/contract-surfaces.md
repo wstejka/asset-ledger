@@ -31,3 +31,12 @@ Registry of load-bearing names and contracts.
 - `session: false` and adapter `imageService: "passthrough"` avoid provisioning unused Astro KV sessions and Cloudflare Images. Supabase auth uses its own cookies.
 - `.env` and `.dev.vars` contain local development values and are ignored. Named remote environment secret files are never committed.
 - The adapter copies `.dev.vars` into ignored `dist/server` for local preview. It is not a static asset or bundled module. Publish the generated Worker artifact and `dist/client` through Wrangler, not a whole `dist` archive.
+
+## Authentication
+
+- `GET /api/auth/google` begins Google PKCE on APP_ORIGIN. No query parameters or user-controlled redirect destinations are accepted.
+- `GET /auth/callback` exchanges the code using the request-scoped SSR client and always redirects to `/dashboard` on success. Error messages are fixed strings; raw provider errors are not reflected.
+- Version URL login starts on the stable preview origin before setting PKCE cookies. Per-alias OAuth is not configured.
+- Hosted signin uses Google. Password signin/signup endpoints return 404 outside local mode; signup/confirmation pages redirect to signin.
+- Supabase auth cookies are HttpOnly, SameSite=Lax, path `/`, and Secure outside local mode. SSR responses apply private/no-store plus Supabase refresh response headers.
+- `npm run test:auth` verifies OAuth input and error-message handling. Local smoke additionally checks OAuth failures and the PKCE cookie; Google round-trip testing requires the hosted preview and owner browser.

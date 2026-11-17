@@ -1,16 +1,20 @@
 import type { APIRoute } from "astro";
-import { createClient } from "@/lib/supabase";
+import { APP_ENV } from "astro:env/server";
+import { passwordAuthSchema } from "@/lib/auth-validation";
+
+export const prerender = false;
 
 export const POST: APIRoute = async (context) => {
+  if (APP_ENV !== "local") return new Response("Not found.", { status: 404 });
   const form = await context.request.formData();
-  const email = form.get("email") as string;
-  const password = form.get("password") as string;
+  const parsed = passwordAuthSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return new Response("Invalid sign-in request.", { status: 400 });
 
-  const supabase = createClient(context.request.headers, context.cookies);
+  const supabase = context.locals.supabase;
   if (!supabase) {
     return context.redirect(`/auth/signin?error=${encodeURIComponent("Supabase is not configured")}`);
   }
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
 
   if (error) {
     return context.redirect(`/auth/signin?error=${encodeURIComponent(error.message)}`);

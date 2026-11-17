@@ -1,6 +1,9 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import SignUpForm from "@/components/auth/SignUpForm";
+import { APP_ENV } from "astro:env/server";
+
+if (APP_ENV !== "local") return Astro.redirect("/auth/signin");
 
 const error = Astro.url.searchParams.get("error");
 ---

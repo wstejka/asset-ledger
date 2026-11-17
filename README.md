@@ -142,9 +142,9 @@ Users can then sign in immediately after sign-up without clicking a confirmation
 
 | Route                 | Description                                                             |
 | --------------------- | ----------------------------------------------------------------------- |
-| `/auth/signin`        | Email/password sign-in form                                             |
-| `/auth/signup`        | Email/password sign-up form                                             |
-| `/auth/confirm-email` | Post-signup "check your inbox" page                                     |
+| `/auth/signin`        | Google sign-in; password form only locally                              |
+| `/auth/signup`        | Local-only password sign-up form                                        |
+| `/auth/confirm-email` | Local-only post-signup page                                             |
 | `/dashboard`          | Example protected page (redirects to `/auth/signin` if unauthenticated) |
 
 Route protection is handled in `src/middleware.ts`. Add paths to the `PROTECTED_ROUTES` array there to require authentication.
@@ -200,3 +200,5 @@ GitHub Actions is disabled for now. Its starter workflow is preserved in `.githu
 ## License
 
 MIT
+
+Hosted authentication uses Google through `/api/auth/google` and the PKCE callback `/auth/callback`. Password fixtures are available only locally. Login on a preview Version URL redirects to the stable preview host so cookies survive the round trip. Run `npm run test:auth` for validation tests and `npm run smoke` only against disposable local Supabase.

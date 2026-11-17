@@ -24,7 +24,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
     });
   }
 
-  const supabase = createClient(context.request.headers, context.cookies);
+  const authHeaders = new Headers({
+    "Cache-Control": "private, no-store",
+    Pragma: "no-cache",
+    Expires: "0",
+  });
+  const supabase = createClient(context.request.headers, context.cookies, authHeaders, APP_ENV !== "local");
+  context.locals.supabase = supabase;
 
   if (supabase) {
     const {
@@ -35,11 +41,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
     context.locals.user = null;
   }
 
-  if (PROTECTED_ROUTES.some((route) => context.url.pathname.startsWith(route))) {
-    if (!context.locals.user) {
-      return context.redirect("/auth/signin");
-    }
-  }
-
-  return next();
+  const needsLogin = PROTECTED_ROUTES.some((route) => context.url.pathname.startsWith(route)) && !context.locals.user;
+  const response = needsLogin ? context.redirect("/auth/signin") : await next();
+  authHeaders.forEach((value, name) => {
+    response.headers.set(name, value);
+  });
+  return response;
 });
