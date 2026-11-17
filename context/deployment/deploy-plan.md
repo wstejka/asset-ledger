@@ -522,5 +522,9 @@ Technical references were checked on 2026-11-16 and relevant adapter/build docum
 
 - [x] Owner completes Google login and sees Dashboard with the expected email.
 - [ ] Owner confirms Dashboard reload preserves the authenticated session. This is a page-reload test, not proof of refresh after token expiry.
-- [ ] After Sign out, direct navigation to `/dashboard` redirects to the Google signin page. Owner reported the starter homepage, which matches the current signout destination `/`; direct protected-route verification was requested separately. Do not infer successful session removal solely from the homepage.
+- [x] After Sign out, direct navigation to `/dashboard` redirects to the Google signin page. Owner confirmed the Google signin screen on 2026-11-17. The initial starter homepage was the expected signout destination `/`; protected-route denial was verified separately.
 - Removed the hosted homepage's Sign Up link, which pointed to a local-only password fixture. Hosted signin remains Google-only. Local signup remains available.
+
+- Homepage navigation correction deployed to preview as version `afa6067a-598e-431c-a939-d819e7bbf189`, source commit `edbb228`, on 2026-11-17. Lint, Astro diagnostics, twelve existing automated checks, preview build and generated-target verification passed. Authentication logic and the signout destination remain unchanged. Previous authentication version `40069ffe-61fc-4a38-adbd-9f506212bb01` remains recorded for recovery.
+
+- Post-correction API verification confirms both Supabase secret-text bindings remain present. Anonymous stable and current Version URL requests still redirect to Access. Production and jobs were not deployed.
