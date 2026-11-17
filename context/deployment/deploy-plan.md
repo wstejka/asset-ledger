@@ -517,3 +517,10 @@ Technical references were checked on 2026-11-16 and relevant adapter/build docum
 - Hosted preview authentication deployment: version `40069ffe-61fc-4a38-adbd-9f506212bb01`, source commit `faf80a9`, created `2026-11-17T18:11:42.371962Z`. API metadata confirms only assets, identity vars and secret-text bindings named SUPABASE_URL/SUPABASE_KEY; no privileged app credential or job binding. Temporary JSON input removed. Stable root, signin and callback still return anonymous HTTP 302 to Access. Owner completed the Google round trip and confirmed Dashboard with their expected email. Browser reload/logout checks are pending. Token refresh after expiry has not been tested.
 
 - Version URL protection verified from the API-returned preview suffix: `https://40069ffe-asset-ledger-preview.wstejka-936.workers.dev` returns anonymous HTTP 302 to the same Access organization. Both stable and version hosts are protected after functional deployment.
+
+### Preview browser session checks, 2026-11-17
+
+- [x] Owner completes Google login and sees Dashboard with the expected email.
+- [ ] Owner confirms Dashboard reload preserves the authenticated session. This is a page-reload test, not proof of refresh after token expiry.
+- [ ] After Sign out, direct navigation to `/dashboard` redirects to the Google signin page. Owner reported the starter homepage, which matches the current signout destination `/`; direct protected-route verification was requested separately. Do not infer successful session removal solely from the homepage.
+- Removed the hosted homepage's Sign Up link, which pointed to a local-only password fixture. Hosted signin remains Google-only. Local signup remains available.
