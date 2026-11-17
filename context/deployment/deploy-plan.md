@@ -325,7 +325,7 @@ npx wrangler deploy --config workers/jobs/wrangler.jsonc --env preview --dry-run
 - [x] Bootstrap a maintenance-only preview Worker so Access can be configured before functional code. On 2026-11-17, deployed `workers/maintenance/wrangler.jsonc` to `asset-ledger-preview` with no bindings/secrets and Version URLs disabled. Version `e89880c0-a823-400e-bcb4-0ac73b8c4650`; live HTTPS check returned the exact maintenance response, HTTP 503 and `Cache-Control: no-store`. This is not an application or MVP deployment.
 - [x] Owner completes Zero Trust organization onboarding. Access login redirects independently identify `gentle-mountain-cb73.cloudflareaccess.com`. Owner was instructed to select Zero Trust Free; billing has not been independently queried.
 - [x] Owner configures Worker-level Cloudflare Access on `asset-ledger-preview`, All traffic. Anonymous HTTPS requests return 302 to the account's Access login. Owner confirmed successful authentication and the expected maintenance response on 2026-11-17. Recheck stable and Version URLs after application deployment. [Worker Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/).
-- [x] Deploy the authentication-only preview app behind verified Access. Published commit `faf80a9` as version `40069ffe-61fc-4a38-adbd-9f506212bb01` on 2026-11-17. Runtime secrets are only the preview Supabase URL and publishable key; temporary input removed. Stable home, signin and callback anonymously redirect to Access. Owner Google round-trip passed; browser reload/logout checks requested.
+- [x] Deploy the authentication-only preview app behind verified Access. Published commit `faf80a9` as version `40069ffe-61fc-4a38-adbd-9f506212bb01` on 2026-11-17. Runtime secrets are only the preview Supabase URL and publishable key; temporary input removed. Stable home, signin and callback anonymously redirect to Access. Owner Google round-trip, browser reload persistence and logout/protected-route denial passed on 2026-11-17. Expired-token refresh remains unverified.
 - [ ] Provision the preview jobs Worker after job implementation and privilege review. App and jobs bootstrap commands below remain reference commands; the app step has already run. Do not deploy the disabled job scaffold as evidence of functional jobs.
 
 ```sh
@@ -506,7 +506,7 @@ Technical references were checked on 2026-11-16 and relevant adapter/build docum
 ### Preview authentication preparation, 2026-11-17
 
 - Google initiation and PKCE callback implemented with Zod validation and fixed success/error redirects. Login starts on the canonical app host. Version URL login redirects to the stable preview origin before creating the verifier cookie; per-alias OAuth is not enabled.
-- One SSR Supabase client per request applies cookie and library cache headers. Auth responses use private/no-store; cookies are HttpOnly, SameSite=Lax and Secure outside local mode. Hosted refresh and logout still require browser acceptance.
+- One SSR Supabase client per request applies cookie and library cache headers. Auth responses use private/no-store; cookies are HttpOnly, SameSite=Lax and Secure outside local mode. Owner browser checks passed for reload persistence and logout on 2026-11-17. Refresh after token expiry remains unverified.
 - Preview provider API verification returned Google enabled and an authorization redirect using the distinct preview client and `uuzarnpwhugwbqymxxoz` Supabase callback. This confirms provider configuration, not a completed user login.
 - Lint, Astro diagnostics, eight deployment tests, four OAuth validation tests and fourteen local workerd smoke steps passed. Local smoke includes signup/signin/logout, private responses, denied/malformed/unverifiable callbacks, rejection of injected redirect targets and an HttpOnly PKCE cookie. Use canonical `http://localhost:4321` for local OAuth, matching APP_ORIGIN.
 - Security maintenance exception: updated locked Astro 7.4.4 to exact 7.4.12 within the existing major/minor line before publishing authentication. This includes the [dynamic-tag XSS fix](https://github.com/advisories/GHSA-mh32-jxcr-mh9f). Direct Zod 4.6.7 supports the repository's input-validation convention.
@@ -514,17 +514,24 @@ Technical references were checked on 2026-11-16 and relevant adapter/build docum
 
 - Authentication release checks: production and preview builds, generated-target assertions and both app dry-runs passed. No local/preview runtime key was found in shipped modules or assets. The ignored `dist/server/.dev.vars` remains a local preview input only. No unused KV/Images bindings were added.
 
-- Hosted preview authentication deployment: version `40069ffe-61fc-4a38-adbd-9f506212bb01`, source commit `faf80a9`, created `2026-11-17T18:11:42.371962Z`. API metadata confirms only assets, identity vars and secret-text bindings named SUPABASE_URL/SUPABASE_KEY; no privileged app credential or job binding. Temporary JSON input removed. Stable root, signin and callback still return anonymous HTTP 302 to Access. Owner completed the Google round trip and confirmed Dashboard with their expected email. Browser reload/logout checks are pending. Token refresh after expiry has not been tested.
+- Hosted preview authentication deployment: version `40069ffe-61fc-4a38-adbd-9f506212bb01`, source commit `faf80a9`, created `2026-11-17T18:11:42.371962Z`. API metadata confirms only assets, identity vars and secret-text bindings named SUPABASE_URL/SUPABASE_KEY; no privileged app credential or job binding. Temporary JSON input removed. Stable root, signin and callback still return anonymous HTTP 302 to Access. Owner completed the Google round trip and confirmed Dashboard with their expected email. Owner confirmed browser reload persistence and logout followed by protected-route denial on 2026-11-17. Token refresh after expiry has not been tested.
 
 - Version URL protection verified from the API-returned preview suffix: `https://40069ffe-asset-ledger-preview.wstejka-936.workers.dev` returns anonymous HTTP 302 to the same Access organization. Both stable and version hosts are protected after functional deployment.
 
 ### Preview browser session checks, 2026-11-17
 
 - [x] Owner completes Google login and sees Dashboard with the expected email.
-- [ ] Owner confirms Dashboard reload preserves the authenticated session. This is a page-reload test, not proof of refresh after token expiry.
+- [x] Owner confirms Dashboard reload preserves the authenticated session. Confirmed on 2026-11-17 after signing in again. This is a page-reload test, not proof of refresh after token expiry.
 - [x] After Sign out, direct navigation to `/dashboard` redirects to the Google signin page. Owner confirmed the Google signin screen on 2026-11-17. The initial starter homepage was the expected signout destination `/`; protected-route denial was verified separately.
 - Removed the hosted homepage's Sign Up link, which pointed to a local-only password fixture. Hosted signin remains Google-only. Local signup remains available.
 
 - Homepage navigation correction deployed to preview as version `afa6067a-598e-431c-a939-d819e7bbf189`, source commit `edbb228`, on 2026-11-17. Lint, Astro diagnostics, twelve existing automated checks, preview build and generated-target verification passed. Authentication logic and the signout destination remain unchanged. Previous authentication version `40069ffe-61fc-4a38-adbd-9f506212bb01` remains recorded for recovery.
 
 - Post-correction API verification confirms both Supabase secret-text bindings remain present. Anonymous stable and current Version URL requests still redirect to Access. Production and jobs were not deployed.
+
+### Next setup checkpoint
+
+- [x] Preview browser acceptance: Google login, reload persistence and logout/protected-route denial confirmed by the owner on 2026-11-17.
+- [ ] Complete the remaining phase 3 release checks, including token-expiry refresh, schema/RLS isolation and two-user verification. Basic preview authentication passing does not complete phase 3.
+- [ ] Resolve the recorded dependency exposure before production publication, prepare the production app and reviewed disabled-jobs bootstrap, then configure the phase 6 Cloudflare Builds connections. Repository permission is already granted; do not ask the owner to install the GitHub App again. Preview remains manually deployed under the approved plan.
+- [ ] Enable and prove automatic production deployment from `master` only at the approved first-release checkpoint. No Cloudflare Builds connection or push-triggered deployment has been verified yet. GitHub Actions remains disabled.
