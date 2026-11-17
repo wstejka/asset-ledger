@@ -21,6 +21,8 @@ This file provides guidance to AI Agent when working with code in this repositor
 - `npm run preview` — preview production build
 - `npm run lint` — ESLint with type-checked rules
 - `npm run lint:fix` — auto-fix lint issues
+- `npm run test:rls:local` / `npm run test:rls:preview` — direct API ownership and anonymous-access checks for purchases; synthetic fixtures are cleaned up. Preview is a fixed non-production target.
+- `npm run test:session:local` — real expired-token refresh under workerd; restarts local Supabase temporarily with 60-second tokens and restores 3600 seconds. Requires Docker and free port 4321. Keep it outside Cloudflare Builds.
 - `npm run test:deployment` — environment isolation, public-key configuration guard and disabled-job checks
 - `npm run verify:cloudflare` — lint, Astro diagnostics and the current deployment tests
 - `npm run check:worker-build -- production` or `-- preview` — verify the generated target before an upload

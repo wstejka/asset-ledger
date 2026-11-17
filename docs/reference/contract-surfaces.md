@@ -40,3 +40,10 @@ Registry of load-bearing names and contracts.
 - Hosted signin uses Google. Password signin/signup endpoints return 404 outside local mode; signup/confirmation pages redirect to signin.
 - Supabase auth cookies are HttpOnly, SameSite=Lax, path `/`, and Secure outside local mode. SSR responses apply private/no-store plus Supabase refresh response headers.
 - `npm run test:auth` verifies OAuth input and error-message handling. Local smoke additionally checks OAuth failures and the PKCE cookie; Google round-trip testing requires the hosted preview and owner browser.
+
+## Portfolio storage and isolation checks
+
+- `public.purchases` stores user-owned ROS/EDO/ROD purchases. Rates are percentage points, dates begin at 2014-11-15, and face value remains 100 PLN per bond as specified in the PRD. Valuations and jobs are not implemented by this migration.
+- Migration `20261117190000_create_purchases.sql` enables RLS and defines separate authenticated SELECT/INSERT/UPDATE/DELETE policies using auth.uid(). UPDATE checks both existing and resulting ownership. Anonymous/PUBLIC grants are revoked; authenticated users receive CRUD grants.
+- `scripts/test-rls.mjs` tests both directions of two-user isolation through Supabase REST, forged ownership, upsert takeover, anonymous CRUD denial and intact data after denied writes. Test users are created/deleted by a process-local admin client; row operations use ordinary user clients.
+- `scripts/with-short-local-tokens.mjs` owns temporary local TTL changes and restores them. `scripts/test-session-refresh.mjs` exercises the built app under workerd using separate cookie jars. Neither script accepts a production target.

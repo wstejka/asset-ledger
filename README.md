@@ -112,7 +112,7 @@ npx supabase stop
 
 The local Studio UI is available at `http://localhost:54323`.
 
-No database tables or migrations are required — this project uses Supabase Auth's built-in `auth.users` table only.
+Apply the additive portfolio migration to local Supabase with `npx supabase migration up --local`. The `purchases` table has owner-only RLS; anonymous clients have no table grants. See `supabase/migrations/` and the deployment plan before applying migrations to a hosted project.
 
 ### Using a cloud Supabase project instead
 
@@ -187,7 +187,7 @@ npm run dev            # or: npm run build && npm run preview
 BASE_URL=http://localhost:4321 npm run smoke
 ```
 
-It needs a reachable Supabase instance (local or cloud) with email confirmation disabled.
+It needs disposable local Supabase with email confirmation disabled. The smoke script rejects non-loopback app URLs.
 
 > **Note:** this script exists primarily to guard the development of the starter itself — it is a fast sanity check that dependency upgrades did not break the build, the Cloudflare adapter or the Supabase auth flow. It is **not** a substitute for a real test suite. Once you build your own product on top of this starter, add proper tests (unit, integration, end-to-end) suited to your application.
 
@@ -202,3 +202,11 @@ GitHub Actions is disabled for now. Its starter workflow is preserved in `.githu
 MIT
 
 Hosted authentication uses Google through `/api/auth/google` and the PKCE callback `/auth/callback`. Password fixtures are available only locally. Login on a preview Version URL redirects to the stable preview host so cookies survive the round trip. Run `npm run test:auth` for validation tests and `npm run smoke` only against disposable local Supabase.
+
+## Session and RLS integration checks
+
+- `npm run test:rls:local` checks purchase CRUD as two synthetic users and an anonymous client after local migrations have been applied.
+- `npm run test:rls:preview` runs the same checks against the fixed isolated preview project. It obtains the existing setup credential through the authenticated CLI and uses it only to create/delete its own synthetic users. Purchase operations run with each user's session, never the admin key. The script cannot target production.
+- `npm run test:session:local` requires Docker and a free local app port 4321. It temporarily restarts local Supabase with 60-second access tokens, builds/starts workerd, waits for real JWT expiry and tests concurrent refresh, rotation, identity isolation, cookies/cache headers and failed refresh. It restores the original 3600-second configuration and stops its app in `finally`. No hosted auth settings are changed. If forcibly terminated, restore `jwt_expiry = 3600` in `supabase/config.toml`, then run `npx supabase stop` and `npx supabase start` without `--no-backup` or any database reset.
+
+Integration checks require local Docker or protected preview setup access and are separate from credential-free Cloudflare Builds checks. Fixture identities are named `security-test-<uuid>@example.com` and are removed after each run. If cleanup fails, inspect only those synthetic identities in the stated test project; do not delete the owner's account.
