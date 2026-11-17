@@ -1,9 +1,17 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "10x-astro-starter",
+  "name": "asset-ledger",
+  "account_id": "936a9645b96bf09e856bc35ab042e058",
   "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-05-08",
   "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "APP_ENV": "production",
+    "APP_ORIGIN": "https://asset-ledger.wstejka-936.workers.dev",
+    "EXPECTED_SUPABASE_PROJECT_REF": "kiruoobulahahucgdkgy",
+  },
   "assets": {
     "binding": "ASSETS",
     "directory": "./dist",
@@ -11,5 +19,23 @@
   },
   "observability": {
     "enabled": true,
+  },
+  "env": {
+    "preview": {
+      "name": "asset-ledger-preview",
+      "workers_dev": true,
+      "preview_urls": true,
+      "vars": {
+        "APP_ENV": "preview",
+        "APP_ORIGIN": "https://asset-ledger-preview.wstejka-936.workers.dev",
+        "EXPECTED_SUPABASE_PROJECT_REF": "uuzarnpwhugwbqymxxoz",
+      },
+      "assets": {
+        "binding": "ASSETS",
+        "directory": "./dist",
+        "not_found_handling": "404-page",
+      },
+      "observability": { "enabled": true },
+    },
   },
 }

@@ -1,0 +1,4 @@
+APP_ENV=local
+EXPECTED_SUPABASE_PROJECT_REF=local
+JOBS_ENABLED=false
+# The job credential is intentionally absent until its capability is reviewed.

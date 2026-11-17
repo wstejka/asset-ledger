@@ -10,7 +10,10 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "test:deployment": "node --test scripts/deployment-config.test.mjs",
+    "check:worker-build": "node scripts/check-worker-build.mjs",
+    "verify:cloudflare": "npm run lint && astro check && npm run test:deployment"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

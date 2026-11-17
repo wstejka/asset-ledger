@@ -22,8 +22,8 @@ Check a task only after its acceptance condition passes. Record the date, commit
 
 - [x] Phase 0: inspect local configuration and prepare this plan.
 - [ ] Phase 1: approve the plan and resolve account/repository setup gates.
-- [ ] Prerequisites within phase 1: configure CLIs, start local Supabase and verify hosted-project access.
-- [ ] Phase 2: prepare Worker configurations and environment isolation.
+- [x] Prerequisites within phase 1: configure CLIs, start local Supabase and verify hosted-project access.
+- [x] Phase 2: prepare local Worker configurations and environment isolation. Remote provisioning remains pending.
 - [ ] Phase 3: configure Supabase, Google OAuth and private data access.
 - [ ] Phase 4: implement and verify inflation ingestion and the scheduled Worker.
 - [ ] Phase 5: pass local release checks and rehearse an isolated preview.
@@ -58,7 +58,7 @@ No remote state, existing account entitlement or integration configuration has b
 - [x] Accept actual project regions. On 2026-11-16 the owner confirmed that the dashboard offered a continent selector and accepted automatic placement: production stays in Ireland, `eu-west-1`, and preview stays in Frankfurt, `eu-central-1`. Both satisfy the European-hosting requirement. No relocation or recreation is needed.
 - [x] Initialize and record the Cloudflare `workers.dev` subdomain. Owner supplied `wstejka-936.workers.dev`; authenticated subdomain API returned HTTP 200 and `subdomain: wstejka-936` on 2026-11-16. Planned app origin is `https://asset-ledger.wstejka-936.workers.dev`. The Worker has not been deployed yet. A custom domain remains optional follow-up.
 - [x] Owner creates/selects Google Cloud project. Owner supplied project name `AssetLedger`, project ID `assetledger-514919` and project number `390526905470` on 2026-11-16. These identifiers are owner-confirmed; no Google Cloud API access has been configured for the agent.
-- [ ] Finish separate production/non-production OAuth setup in `assetledger-514919`. Consent and test user are configured. Owner confirmed correction of the production Google client and Supabase URLs and supplied a distinct preview Client ID on 2026-11-17. Current step is configuring that new preview client in Supabase `asset-ledger-preview`, reference `uuzarnpwhugwbqymxxoz`, followed by its Site URL and redirect allowlist. Client secrets go directly into the matching Supabase provider settings.
+- [x] Configure separate production/non-production OAuth clients and provider settings in `assetledger-514919`. Consent and test user are configured. Owner confirmed correction of the production Google client and Supabase URLs and supplied a distinct preview Client ID on 2026-11-17. Owner has confirmed both providers and exact app URL allowlists; live sign-in verification remains in phase 3 after the application callback is implemented. Client secrets go directly into the matching Supabase provider settings.
 - [ ] Create deployment credentials using native resource scopes. Verify actual Cloudflare token granularity; do not claim a token is limited to one Worker if only account-level Workers access is supported. Exclude DNS and billing permissions. Use a reviewed Workers Builds deployment token for each production build connection and separate credentials for manual preview uploads; use separate accounts if account-level access would otherwise expose unacceptable production access.
 - [ ] Record a working owner notification destination for failed releases and missed jobs. Do not introduce another alerting service until its setup, credentials and cost are approved.
 
@@ -90,7 +90,7 @@ Before each Supabase dashboard change, check the project header and reference. P
 - [x] Correct production Supabase Site URL to `https://asset-ledger.wstejka-936.workers.dev` and allow `https://asset-ledger.wstejka-936.workers.dev/auth/callback`. Owner confirmed the corrected production addresses and removal of the mistaken preview callback on 2026-11-17. This is owner-confirmed dashboard configuration; live OAuth verification remains pending.
 - [x] Create a separate `AssetLedger Preview` Web application client in `assetledger-514919`. Owner supplied the new Client ID `390526905470-vnceh4d6j6muh579jut5vt18b8f6edm7.apps.googleusercontent.com` on 2026-11-17. Expected JavaScript origin is `https://asset-ledger-preview.wstejka-936.workers.dev` and Google redirect URI is `https://uuzarnpwhugwbqymxxoz.supabase.co/auth/v1/callback`. Google settings remain owner-configured until verified through a live OAuth round trip.
 - [x] Configure the preview Supabase Google provider with the new preview client's ID and secret. Owner confirmed save in `asset-ledger-preview`, reference `uuzarnpwhugwbqymxxoz`, on 2026-11-17. Instructions specified Google enabled, nonce checks retained and users without an email disallowed. Configuration is owner-confirmed; live OAuth verification remains pending. The secret was entered directly in Supabase.
-- [ ] Configure preview Supabase Site URL to `https://asset-ledger-preview.wstejka-936.workers.dev` and allow `https://asset-ledger-preview.wstejka-936.workers.dev/auth/callback`. The earlier confirmations were for production, so preview URL configuration remains unverified.
+- [x] Configure preview Supabase Site URL to `https://asset-ledger-preview.wstejka-936.workers.dev` and allow `https://asset-ledger-preview.wstejka-936.workers.dev/auth/callback`. Owner confirmed these settings saved in preview `uuzarnpwhugwbqymxxoz` on 2026-11-17. Live OAuth verification remains pending.
 - [ ] Verify actual preview and production OAuth round trips after the callback code and Workers are deployed. Revisit publishing status before opening the MVP to users beyond the approved test audience.
 
 ## Prerequisites: CLI and Supabase setup
@@ -218,16 +218,18 @@ Exit evidence: tool versions, working Docker server, confirmed Cloudflare/GitHub
 
 ## Phase 2: Worker configuration and secrets
 
-The agent prepares these files after approval:
+Local configuration completed on 2026-11-17. Build-token provisioning, preview Access and alert delivery remain release gates. Build tokens depend on the later build connections, so those owner steps are deferred while local preparation proceeds; no remote publishing is performed by this phase.
 
-- [ ] Rename the root app Worker to `asset-ledger`. Keep production as the default top-level configuration. Add named `env.preview` with explicit name `asset-ledger-preview`. Set `workers_dev: true`; disable production Version URLs explicitly and enable `preview_urls` only in preview. Preserve the adapter entrypoint, asset binding, compatibility date and observability until a separately tested change warrants altering them.
-- [ ] Add `workers/jobs/index.ts` and `workers/jobs/wrangler.jsonc` for a plain TypeScript Worker named `asset-ledger-jobs`, plus named preview `asset-ledger-jobs-preview`. Use `main: "index.ts"`, the reviewed compatibility settings, observability, no public HTTP route, `workers_dev: false` and `preview_urls: false`. Start with empty crons and `JOBS_ENABLED: "false"` in both environments.
-- [ ] Explicitly configure every environment's non-inherited variables and bindings. Add non-secret `APP_ENV`, canonical `APP_ORIGIN`, and an expected Supabase project reference. Fail deployment verification when the resolved URL/project differs from that expected reference. Preview must reject production project references, even if credentials were copied accidentally.
-- [ ] Preserve `astro:env/server` and document `SUPABASE_KEY` as the Supabase publishable or legacy anon credential. Make missing production configuration a failed readiness check instead of silently disabling auth. Never place a privileged key in the app Worker.
-- [ ] Use Supabase HTTPS APIs from workerd for the app and jobs. No direct PostgreSQL driver, Hyperdrive, D1, KV or R2 is required. Migration credentials are separate from runtime credentials.
-- [ ] Review automatic adapter bindings before provisioning. The first local build generated `SESSION` KV and `IMAGES` bindings despite neither being declared in the source Wrangler config. Confirm whether the application uses Astro sessions or image processing, and disable unused defaults through supported installed-adapter options or explicitly document required resources and cost. Local build output is not approval to provision extra products.
-- [ ] Extend `.gitignore` to cover `.env.*` except `.env.example`, `.dev.vars*` except documented example files, transient secret JSON and Supabase temporary output. Add value-free examples for app/job configuration. Verify ignores with `git check-ignore` before writing any real local secret files.
-- [ ] Document all new configuration names in `docs/reference/contract-surfaces.md`. Update README and project agent guidance to reflect `master`, the two Worker configurations and the release commands.
+- [x] Configure app Workers `asset-ledger` and named `asset-ledger-preview` in root `wrangler.jsonc`. Production Version URLs are disabled; preview Version URLs are enabled. Account, assets, compatibility date/flag and observability are explicit. Both generated build targets were checked.
+- [x] Add `workers/jobs/index.ts` and its separate `wrangler.jsonc` with targets `asset-ledger-jobs` and `asset-ledger-jobs-preview`. Both have no public route, empty crons and `JOBS_ENABLED=false`. This is a disabled scheduled-handler scaffold, not implemented daily ingestion/calculation; it throws if enabled prematurely.
+- [x] Configure each environment's variables and bindings. Add runtime app environment/origin/project-reference checks and `check:worker-build` validation of generated target/name/account. Reject preview using production URL/ref, production configuration on a preview host and privileged/malformed app keys. Unknown/missing app configuration returns HTTP 503 without exposing credentials.
+- [x] Preserve `astro:env/server` and document `SUPABASE_KEY` as publishable/legacy anon. App runtime configuration is validated before auth handling. Remote secrets are not installed by this local change.
+- [x] Keep the Supabase HTTPS client for the app; no direct PostgreSQL driver, Hyperdrive, D1, KV or R2 was added. The disabled jobs scaffold has no database client/capability yet; HTTPS job access remains phase 4 work.
+- [x] Disable unused adapter defaults through `session: false` and `imageService: "passthrough"`. Generated production and preview configs have no KV namespaces or Images binding. Existing Supabase cookie auth still passes the local smoke.
+- [x] Preserve ignored secret patterns and add value-free `.dev.vars.example` files for the app/jobs. Local app `.env`/`.dev.vars` now explicitly use `APP_ENV=local` and retain local Supabase credentials, mode 600. Local inputs were not retargeted to hosted projects.
+- [x] Document environment names, project references and commands in `docs/reference/contract-surfaces.md`, README and agent guidance. Add deployment guard tests and the build-artifact verification command.
+
+Verification: lint, Astro diagnostics and all eight deployment tests passed. Separate production/preview app builds and all four app/jobs dry-runs passed. Generated preview artifacts fail production target verification as intended. All eight local starter auth smoke checks passed. Local workerd invoked the disabled scheduled entrypoint successfully. No local app key was found in bundled code, static assets or dry-run upload artifacts. Astro copies `.dev.vars` to ignored `dist/server/.dev.vars` for local preview; this input is outside client assets and was restricted to mode 600. Do not publish whole build-directory archives as static assets.
 
 Credential placement:
 
@@ -319,7 +321,8 @@ npx wrangler deploy --dry-run
 npx wrangler deploy --config workers/jobs/wrangler.jsonc --env preview --dry-run
 ```
 
-- [ ] Owner configures Cloudflare Access for the preview Worker and all of its Version URLs before publishing functional preview code. Verify denial from a signed-out browser. If protection requires an existing Worker, bootstrap a maintenance-only version first, configure protection, then upload the candidate.
+- [x] Bootstrap a maintenance-only preview Worker so Access can be configured before functional code. On 2026-11-17, deployed `workers/maintenance/wrangler.jsonc` to `asset-ledger-preview` with no bindings/secrets and Version URLs disabled. Version `e89880c0-a823-400e-bcb4-0ac73b8c4650`; live HTTPS check returned the exact maintenance response, HTTP 503 and `Cache-Control: no-store`. This is not an application or MVP deployment.
+- [ ] Owner configures Worker-level Cloudflare Access on `asset-ledger-preview`, covering All traffic, before publishing functional code. Current dashboard step: Workers & Pages > asset-ledger-preview > Access > Protect this Worker behind Access > All traffic, with Cloudflare account authentication. Complete Zero Trust onboarding first if required. Verify anonymous denial/login and authorized owner access. Worker-level protection must cover both the stable hostname and future Version URLs. [Current Access setup](https://developers.cloudflare.com/workers/configuration/cloudflare-access/).
 - [ ] Bootstrap the preview app and jobs once with their non-production JSON secret files. The proposed filenames below are temporary, ignored inputs populated securely during execution; no such files have been created by this plan.
 
 ```sh
@@ -346,13 +349,14 @@ Exit evidence: green local checks, preview version/URL, project-reference assert
 Cloudflare Workers Builds is the only automatic deployment runner. Each push to `master` triggers a build, including a direct push and a merged PR. A failing build must stop that Worker's deployment. [Cloudflare production branch controls](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/).
 
 - [x] Before publishing the initial repository, disable the starter `.github/workflows/ci.yml` so it does not start GitHub Actions runs. Moved it to `.github/disabled-workflows/ci.yml` on 2026-11-16, preserved local check scripts and updated README/agent guidance. There is no active GitHub Actions workflow directory.
-- [ ] Owner installs the Cloudflare Workers & Pages GitHub App for this repository only and authorizes their GitHub identity. Organization-owned repositories may also require organization approval. The GitHub App provides repository access; `gh auth login` alone does not connect Cloudflare. [GitHub integration setup](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/).
+- [x] Owner installs/configures the Cloudflare Workers & Pages GitHub App for `wstejka/asset-ledger`. Owner confirmed repo access on 2026-11-17 after instructions to use Only select repositories and this repository only. This is owner-confirmed and does not establish a build connection.
+- [ ] Authorize the owner's GitHub identity when connecting the repository from Cloudflare. This is separate from app installation; `gh auth login` alone does not connect Cloudflare. Organization-owned repositories may also require organization approval. [GitHub integration setup](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/).
 - [ ] Bootstrap both Workers with jobs disabled as described in phase 7. Then open each Worker's Settings > Build, connect the intended repository, and explicitly select production branch `master`. Keep automatic builds disabled or the Git connection unattached until first-deployment approval and setup checks are complete.
 - [ ] Set the root directory to the directory containing this app's `package.json`. Use `/` if `asset_ledger` is the repository root; use `asset_ledger` only if the repository contains the parent workspace. Verify the actual remote layout. Both Worker connections use this same package root so shared modules and the lockfile are available.
 - [ ] Pin Node 26.13.0 through `.nvmrc` and, if needed, `NODE_VERSION=26.13.0` in build variables. Verify the first build log reports the intended version. Use the repository's pinned Wrangler. [Build image version settings](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/).
-- [ ] Add a proposed `verify:cloudflare` npm script. It must fail on lint errors, Astro/type-check failures, calculation fixture failures and job unit-test failures. Add the meaningful calculation/job tests when implementing phase 4. This script is not present yet and must exist before configuring the commands below. Keep Docker-based local Supabase, RLS and OAuth smoke checks in phase 5; do not assume Workers Builds provides a Docker daemon or call those checks passed from lint/build results.
-- [ ] Configure the `asset-ledger` connection with build command `npm ci && npm run verify:cloudflare && npm run build` and deploy command `npx wrangler deploy`. Leave `CLOUDFLARE_ENV` unset. Verify generated deployment config selects `asset-ledger` and the production Supabase reference before publishing.
-- [ ] Configure the `asset-ledger-jobs` connection with build command `npm ci && npm run verify:cloudflare && npx wrangler deploy --config workers/jobs/wrangler.jsonc --dry-run` and deploy command `npx wrangler deploy --config workers/jobs/wrangler.jsonc`. Verify Cloudflare uses this explicit config and the Worker name matches the connection. The cron remains disabled until phase 7 acceptance.
+- [ ] Add a proposed `verify:cloudflare` npm script. It must fail on lint errors, Astro/type-check failures, calculation fixture failures and job unit-test failures. Add the meaningful calculation/job tests when implementing phase 4. The initial script now exists and runs lint, Astro diagnostics and deployment-isolation tests. Calculation fixtures and job behavior tests must be added with their phase 4 implementation before a full MVP release. Keep Docker-based local Supabase, RLS and OAuth smoke checks in phase 5; do not assume Workers Builds provides a Docker daemon or call those checks passed from lint/build results.
+- [ ] Configure the `asset-ledger` connection with build command `npm ci && npm run verify:cloudflare && npm run build && npm run check:worker-build -- production` and deploy command `npx wrangler deploy`. Leave `CLOUDFLARE_ENV` unset. Verify generated deployment config selects `asset-ledger` and the production Supabase reference before publishing.
+- [ ] Configure the `asset-ledger-jobs` connection with build command `npm ci && npm run verify:cloudflare && npx wrangler deploy --config workers/jobs/wrangler.jsonc --env "" --dry-run` and deploy command `npx wrangler deploy --config workers/jobs/wrangler.jsonc --env ""`. Verify Cloudflare uses this explicit config and the Worker name matches the connection. The cron remains disabled until phase 7 acceptance.
 - [ ] Review each connection's deployment token and build-only variables. Runtime Supabase secrets stay attached to the corresponding Worker; do not copy the job key, Google secret or database password into build variables. If the Astro build genuinely needs a Supabase URL/public key, use the intended non-privileged pair and inspect the output for unintended embedding. [Workers Builds settings](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/).
 - [ ] Disable automatic preview builds on both production connections. This preserves the reviewed separate preview Worker/Supabase design. Publish trusted previews manually through phase 5 commands for now. Do not accept default `wrangler preview` behavior or use production settings for branch code without a separate review of isolation.
 - [ ] Initially trigger both connections on every `master` push. Add watch-path filtering only after verifying shared modules, migrations, lockfile and configuration changes trigger every affected Worker.
@@ -376,13 +380,13 @@ Run from the project root. Do not run these commands during plan preparation.
 ```sh
 npm run build
 npx wrangler deploy --dry-run
-npx wrangler deploy --config workers/jobs/wrangler.jsonc --dry-run
+npx wrangler deploy --config workers/jobs/wrangler.jsonc --env "" --dry-run
 ```
 
 - [ ] First deploy the job Worker with `JOBS_ENABLED: "false"` and empty crons, then the app, attaching production secrets during first creation:
 
 ```sh
-npx wrangler deploy --config workers/jobs/wrangler.jsonc --secrets-file /private/tmp/asset-ledger-jobs-production-secrets.json
+npx wrangler deploy --config workers/jobs/wrangler.jsonc --env "" --secrets-file /private/tmp/asset-ledger-jobs-production-secrets.json
 npx wrangler deploy --secrets-file /private/tmp/asset-ledger-production-secrets.json
 ```
 
@@ -390,13 +394,13 @@ npx wrangler deploy --secrets-file /private/tmp/asset-ledger-production-secrets.
 - [ ] After product and job acceptance, set the production job's `JOBS_ENABLED` true and `triggers.crons` to `["0 2 * * *"]` in the reviewed configuration. Preview stays disabled. Deploy the trigger change explicitly:
 
 ```sh
-npx wrangler deploy --config workers/jobs/wrangler.jsonc
+npx wrangler deploy --config workers/jobs/wrangler.jsonc --env ""
 ```
 
 - [ ] Verify the deployed trigger, then observe an actual scheduled completion in phase 8. Changes may take up to 15 minutes to propagate and can miss an invocation during that period. Do not treat waiting 15 minutes as proof the next daily run executed.
 - [ ] After first-release checks pass, enable both Cloudflare Workers Builds connections from phase 6. A push to `master` now starts Cloudflare-managed checks and deployment for each Worker. Verify both builds from a real push before closing setup. The CLI commands above remain available for bootstrap/recovery, not a parallel automatic deployment system.
 
-Optional custom domain: owner configures DNS/domain ownership separately, verifies TLS, updates `APP_ORIGIN`, Supabase Site URL/redirect allowlist and any Google origin configuration, then tests the complete OAuth round trip before switching users. Retain the previous origin as a deliberate temporary recovery path; remove obsolete allowlist entries after acceptance.
+Optional custom domain: owner configures DNS/domain ownership separately, verifies TLS, updates the fixed targets in `src/lib/deployment-config.ts` together with `APP_ORIGIN` and the build verification expectations, Supabase Site URL/redirect allowlist and any Google origin configuration, then tests the complete OAuth round trip before switching users. Retain the previous origin as a deliberate temporary recovery path; remove obsolete allowlist entries after acceptance.
 
 Exit evidence: deployment timestamp, SHA, both version IDs, live origin, applied migrations, installed secret names, smoke evidence and configured cron. Status remains `deployed-awaiting-scheduled-verification` until phase 8 completes.
 
@@ -457,7 +461,7 @@ npx wrangler tail asset-ledger-jobs --config workers/jobs/wrangler.jsonc --forma
 
 - Plan approval: approved by the project owner in chat on 2026-11-16; prerequisite setup started.
 - Repository / production branch: private `https://github.com/wstejka/asset-ledger`, created on 2026-11-16; local `master` tracks `origin/master`. Baseline `f89752c` pushed; remote default `master`, privacy and zero active Actions workflows verified.
-- Cloudflare Builds app/jobs connections, build IDs and tested push SHA: pending.
+- Cloudflare GitHub App repo access: confirmed by owner on 2026-11-17. Cloudflare Builds app/jobs connections, build IDs and tested push SHA remain pending.
 - Starter GitHub Actions workflow disabled: complete, preserved under `.github/disabled-workflows/ci.yml`.
 - Cloudflare account / app URL: account `936a9645b96bf09e856bc35ab042e058`, verified CLI login; `wstejka-936.workers.dev` independently verified by the authenticated subdomain API. Planned app URL `https://asset-ledger.wstejka-936.workers.dev`, not deployed yet. Workers Paid USD 5/month activated and confirmed by the owner on 2026-11-16.
 - Supabase organization: `asset-ledger`, ID/slug `tzffjfdhzdsfndepmbib`, created 2026-11-16.
@@ -466,9 +470,10 @@ npx wrangler tail asset-ledger-jobs --config workers/jobs/wrangler.jsonc --forma
 - Supabase tiers: Free for both, confirmed by owner; project inventory does not include billing-tier fields.
 - Google Cloud project: `AssetLedger`, ID `assetledger-514919`, number `390526905470`, confirmed by owner. Consent configured and test user `wstejka@gmail.com` added, confirmed by owner.
 - Production Google OAuth Client ID: `390526905470-rq98vh2kiivf3k64eoilke9f99er08pm.apps.googleusercontent.com`, named `AssetLedger Production`. Owner confirmed the corrected Google origin/redirect URI, production Supabase provider, Site URL and callback allowlist on 2026-11-17. Client ID and secret were retained. Production OAuth is configured according to the owner's confirmations; live sign-in remains unverified until app deployment.
-- Preview Google OAuth Client ID: `390526905470-vnceh4d6j6muh579jut5vt18b8f6edm7.apps.googleusercontent.com`, named `AssetLedger Preview`, supplied by owner on 2026-11-17. Distinct from production. Owner confirmed the matching Google provider saved in preview Supabase `uuzarnpwhugwbqymxxoz`. Preview Site URL/allowlist and live OAuth verification remain pending. No Google client secret has been received or stored by the agent.
+- Preview Google OAuth Client ID: `390526905470-vnceh4d6j6muh579jut5vt18b8f6edm7.apps.googleusercontent.com`, named `AssetLedger Preview`, supplied by owner on 2026-11-17. Distinct from production. Owner confirmed the matching Google provider saved in preview Supabase `uuzarnpwhugwbqymxxoz`. Owner confirmed preview Site URL and exact callback allowlist saved on 2026-11-17. Live OAuth verification remains pending. No Google client secret has been received or stored by the agent.
 - Last verified baseline SHA / migration set: `f89752c`; no application migrations exist or have been applied to hosted databases.
-- App / jobs version IDs and rollback targets: pending.
+- Preview maintenance Worker version: `e89880c0-a823-400e-bcb4-0ac73b8c4650`, deployed 2026-11-17; no runtime secrets/bindings, HTTP 503 verified. Access protection is the current owner step.
+- Functional app / jobs deployment IDs and rollback targets: pending. Production Worker and jobs Workers have not been provisioned.
 - First completed production run / valuation date: pending.
 - Alert destination / tested delivery: pending.
 - Freshness guarantee decision and remaining blockers: pending.
@@ -485,4 +490,12 @@ npx wrangler tail asset-ledger-jobs --config workers/jobs/wrangler.jsonc --forma
 - Local lint and Astro diagnostics passed with zero errors, warnings or hints. A filename-only credential-pattern scan found no matches among the 61 publishable file candidates; ignored local `.env`/`.dev.vars` files were excluded.
 - Hosted Supabase CLI authentication is verified as `wstejka`. Created organization `asset-ledger`, ID/slug `tzffjfdhzdsfndepmbib`. Owner created two projects and confirmed Free. CLI metadata verified both healthy on PostgreSQL 17.12.0.000; preview is Frankfurt and production is Ireland. Owner explicitly accepted both actual regions after continent-based automatic placement. Linked preview and confirmed both the ignored local reference and API `linked` flag. Hosted migrations, direct database verification and Google provider settings remain pending. Local app `.env` and `.dev.vars` still target disposable local Supabase.
 
-Technical references were checked on 2026-11-16. Recheck version-specific behavior at execution time if the lockfile or platform behavior changes. This document is the deployment checklist and evidence record, not a claim that any remote configuration already exists.
+### Local Worker preparation, 2026-11-17
+
+- Prepared both app targets and both disabled job targets locally. Subsequently published only the separate maintenance entrypoint to the preview Worker, with no secrets/bindings, to allow Access setup. No functional app, job, hosted migration or runtime secret was deployed.
+- Added `APP_ENV`/origin/project guards, public-key type checks, HTTP 503 on invalid runtime configuration, generated-artifact target verification and eight passing deployment tests. Lint and Astro diagnostics passed. Both app builds, four dry-runs, the eight-step local auth smoke and a local disabled scheduled-event invocation passed.
+- Removed automatic KV/Images provisioning. App uses Supabase cookies; jobs remain unimplemented and disabled.
+- Local production preview was stopped after testing. Local Supabase was left running. The final default build is production; every real upload must rerun the relevant build/target check in a clean release context.
+- Google provider and Site URL/allowlist setup is owner-confirmed separately for both environments; no live Google sign-in has been tested. Owner confirmed Cloudflare GitHub App access restricted to `wstejka/asset-ledger`. Published and checked maintenance-only preview version `e89880c0-a823-400e-bcb4-0ac73b8c4650`. Next owner step is Worker-level preview Access covering All traffic. Build connections, alert delivery and runtime credentials remain pending.
+
+Technical references were checked on 2026-11-16 and relevant adapter/build documentation rechecked on 2026-11-17. Recheck version-specific behavior at execution time if the lockfile or platform behavior changes. This document is the deployment checklist and evidence record, not a claim that any remote configuration already exists.

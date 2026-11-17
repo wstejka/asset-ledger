@@ -1,0 +1,10 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "asset-ledger-preview",
+  "account_id": "936a9645b96bf09e856bc35ab042e058",
+  "main": "index.ts",
+  "compatibility_date": "2026-05-08",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+}

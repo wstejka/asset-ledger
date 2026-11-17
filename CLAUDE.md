@@ -21,6 +21,9 @@ This file provides guidance to AI Agent when working with code in this repositor
 - `npm run preview` — preview production build
 - `npm run lint` — ESLint with type-checked rules
 - `npm run lint:fix` — auto-fix lint issues
+- `npm run test:deployment` — environment isolation, public-key configuration guard and disabled-job checks
+- `npm run verify:cloudflare` — lint, Astro diagnostics and the current deployment tests
+- `npm run check:worker-build -- production` or `-- preview` — verify the generated target before an upload
 - `npm run format` — Prettier (includes prettier-plugin-astro + prettier-plugin-tailwindcss)
 - `npm run smoke` — dependency-free auth-flow smoke test (`scripts/smoke.mjs`) against a running server, `BASE_URL` env (default `http://localhost:4321`). Run against disposable local Supabase after dependency upgrades. It creates a synthetic user; never run it against production.
 
@@ -47,9 +50,12 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 - Node.js v26.13.0 (see `.nvmrc`)
 - Env vars: `SUPABASE_URL`, `SUPABASE_KEY` (copy `.env.example` to `.env` for Node, or `.dev.vars` for Cloudflare local dev)
 - Local Supabase: `npx supabase start` (requires Docker)
+- Local app identity: `APP_ENV=local`, `APP_ORIGIN=http://localhost:4321`, `EXPECTED_SUPABASE_PROJECT_REF=local`. Copy `.dev.vars.example` and use only the local Supabase public/anon key.
 - Cloudflare local dev: secrets go in `.dev.vars` (gitignored)
 - Deploy: `npx wrangler deploy` (requires Cloudflare account + `wrangler` auth)
 
 ## Deployment
 
 Cloudflare Workers Builds will run checks and deploy after pushes to `master`. Setup and verification are tracked in `context/deployment/deploy-plan.md`; do not assume the remote build connections already exist. Supabase migrations remain a separate reviewed release step. GitHub Actions is disabled for now; the starter workflow is preserved in `.github/disabled-workflows/ci.yml` as a reference.
+
+The app uses root `wrangler.jsonc`; select preview at build time with `CLOUDFLARE_ENV=preview npm run build`. Jobs use the separate `workers/jobs/wrangler.jsonc` and Wrangler `--env preview`. Both job environments have empty crons and `JOBS_ENABLED=false`; their entrypoint is a disabled scaffold. Before remote publication, verify the generated app target and complete the remaining Access/secrets/release gates in the plan. See `docs/reference/contract-surfaces.md` for exact environment names and Supabase references.

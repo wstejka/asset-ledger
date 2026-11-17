@@ -1,3 +1,33 @@
 # Contract surfaces
 
 Registry of load-bearing names and contracts.
+
+## Deployment targets
+
+- Production app: `asset-ledger`, root `wrangler.jsonc`, default environment.
+- Preview app: `asset-ledger-preview`, root `env.preview`, selected with `CLOUDFLARE_ENV=preview` during the Astro build.
+- Production jobs: `asset-ledger-jobs`, `workers/jobs/wrangler.jsonc`, default environment.
+- Preview jobs: `asset-ledger-jobs-preview`, jobs `env.preview`, selected with Wrangler `--env preview`.
+- Temporary preview bootstrap: `workers/maintenance/wrangler.jsonc` targets the same `asset-ledger-preview` Worker with a plain HTTP 503 maintenance response and no bindings. Use it only to establish the Worker before configuring Access; it does not create another Worker or implement the application.
+- Production branch: `master`. Cloudflare Workers Builds is the planned automatic deployment runner; GitHub Actions is disabled.
+
+## Environment configuration
+
+- `APP_ENV`: `local`, `preview` or `production`. A missing/unknown app environment fails with HTTP 503.
+- `APP_ORIGIN`: canonical app origin. Production is `https://asset-ledger.wstejka-936.workers.dev`; preview is `https://asset-ledger-preview.wstejka-936.workers.dev`.
+- `EXPECTED_SUPABASE_PROJECT_REF`: production `kiruoobulahahucgdkgy`; preview `uuzarnpwhugwbqymxxoz`. The app checks these against the fixed deployment targets and `SUPABASE_URL`.
+- `SUPABASE_URL`: server-only runtime value. Local development uses a loopback URL; hosted environments must use their exact Supabase project URL.
+- `SUPABASE_KEY`: server-only publishable or legacy anon key. A secret/service-role key is rejected by the app configuration guard. This is a key-type check; Supabase validates credential authenticity, user sessions and RLS separately.
+- App configuration uses `astro:env/server` runtime-only fields. The `access: "secret"` schema setting keeps values server-side; `APP_ENV`, `APP_ORIGIN` and `EXPECTED_SUPABASE_PROJECT_REF` remain non-secret Workers variables.
+- `JOBS_ENABLED`: jobs-only flag. Both environments stay `"false"` with empty cron lists. The scheduled entrypoint is a disabled scaffold; it throws if enabled before job implementation.
+- Job privileged capability and secrets remain unprovisioned until reviewed. The app never receives job credentials.
+
+## Local verification
+
+- `npm run test:deployment`: environment isolation, public-key guard and disabled-job checks.
+- `npm run verify:cloudflare`: lint, Astro diagnostics and the current deployment tests. Domain calculation/job tests will be added when those features exist.
+- `npm run check:worker-build -- production` or `-- preview`: verify the generated Worker/account/vars/Version URLs match the requested release and no extra KV/Images bindings are provisioned. Run after each separate build, before upload.
+- `npm run smoke`: local-only password auth fixture. It creates a synthetic user in disposable local Supabase.
+- `session: false` and adapter `imageService: "passthrough"` avoid provisioning unused Astro KV sessions and Cloudflare Images. Supabase auth uses its own cookies.
+- `.env` and `.dev.vars` contain local development values and are ignored. Named remote environment secret files are never committed.
+- The adapter copies `.dev.vars` into ignored `dist/server` for local preview. It is not a static asset or bundled module. Publish the generated Worker artifact and `dist/client` through Wrangler, not a whole `dist` archive.

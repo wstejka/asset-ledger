@@ -153,10 +153,17 @@ Route protection is handled in `src/middleware.ts`. Add paths to the `PROTECTED_
 
 This project deploys to [Cloudflare Workers](https://workers.cloudflare.com/).
 
+The application uses the default production target `asset-ledger` and named target `asset-ledger-preview`. For preview, run `CLOUDFLARE_ENV=preview npm run build` before deploying its generated configuration. Inspect `.wrangler/deploy/config.json` and the referenced file before publishing; a deploy flag cannot retarget an existing Astro build.
+
+Runtime app values are `APP_ENV`, `APP_ORIGIN`, `EXPECTED_SUPABASE_PROJECT_REF`, `SUPABASE_URL` and `SUPABASE_KEY`. Use `.dev.vars.example` for local development with disposable Supabase. The app rejects cross-environment project references, privileged keys and missing configuration with HTTP 503. See [configuration contracts](docs/reference/contract-surfaces.md) for exact identities.
+
+Daily jobs have a separate config, `workers/jobs/wrangler.jsonc`. Both job targets are disabled scaffolds with empty cron lists. They do not fetch CPI or calculate portfolios yet. Do not enable them before the job implementation and acceptance checks in [the deployment plan](context/deployment/deploy-plan.md).
+
 1. Build the project:
 
 ```bash
 npm run build
+npm run check:worker-build -- production
 ```
 
 2. Deploy with Wrangler:
@@ -166,6 +173,10 @@ npx wrangler deploy
 ```
 
 Set `SUPABASE_URL` and `SUPABASE_KEY` as secrets in your Cloudflare dashboard or via `npx wrangler secret put`.
+
+The app key must be a Supabase publishable/anon key. Google client secrets belong in Supabase provider settings; job credentials never belong in the app Worker. Use the reviewed first-deploy procedure for initial secret installation, preview Access protection and release verification. No hosted Worker has been provisioned by these local configuration files.
+
+Run `npm run test:deployment` for the environment isolation checks, then lint, Astro diagnostics, build, dry-run and the local integration smoke before a release.
 
 ## Smoke test
 

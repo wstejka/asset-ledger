@@ -9,13 +9,17 @@ import cloudflare from "@astrojs/cloudflare";
 // https://astro.build/config
 export default defineConfig({
   output: "server",
+  session: false,
   integrations: [react(), sitemap()],
   vite: {
     plugins: [tailwindcss()],
   },
-  adapter: cloudflare(),
+  adapter: cloudflare({ imageService: "passthrough" }),
   env: {
     schema: {
+      APP_ENV: envField.string({ context: "server", access: "secret", optional: true }),
+      APP_ORIGIN: envField.string({ context: "server", access: "secret", optional: true }),
+      EXPECTED_SUPABASE_PROJECT_REF: envField.string({ context: "server", access: "secret", optional: true }),
       SUPABASE_URL: envField.string({ context: "server", access: "secret", optional: true }),
       SUPABASE_KEY: envField.string({ context: "server", access: "secret", optional: true }),
     },

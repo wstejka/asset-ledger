@@ -1,0 +1,31 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "asset-ledger-jobs",
+  "account_id": "936a9645b96bf09e856bc35ab042e058",
+  "main": "index.ts",
+  "compatibility_date": "2026-05-08",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": [] },
+  "observability": { "enabled": true },
+  "vars": {
+    "APP_ENV": "production",
+    "EXPECTED_SUPABASE_PROJECT_REF": "kiruoobulahahucgdkgy",
+    "JOBS_ENABLED": "false",
+  },
+  "env": {
+    "preview": {
+      "name": "asset-ledger-jobs-preview",
+      "workers_dev": false,
+      "preview_urls": false,
+      "triggers": { "crons": [] },
+      "observability": { "enabled": true },
+      "vars": {
+        "APP_ENV": "preview",
+        "EXPECTED_SUPABASE_PROJECT_REF": "uuzarnpwhugwbqymxxoz",
+        "JOBS_ENABLED": "false",
+      },
+    },
+  },
+}
