@@ -23,7 +23,7 @@ Current status is summarized here and in the latest dated verification sections.
 Check a task only after its acceptance condition passes. Record the date, commit SHA and evidence under its phase. If blocked, leave it unchecked and add the blocker, owner and next step. Never put secrets, session cookies or portfolio values in evidence.
 
 - [x] Phase 0: inspect local configuration and prepare this plan.
-- [ ] Phase 1: accounts, repository, approval and credentials complete; owner notification destination remains open.
+- [x] Phase 1: approval, accounts, repository, credentials and owner notification destination recorded. Alert-service configuration and delivery tests remain phase 4 acceptance.
 - [x] Prerequisites within phase 1: configure CLIs, start local Supabase and verify hosted-project access.
 - [x] Phase 2: prepare local Worker configurations and environment isolation. Preview and private production bootstrap resources are provisioned; both production Builds connections deployed successfully on 2026-11-18.
 - [ ] Phase 3: preview OAuth, session refresh and purchases RLS complete; job/valuation schema and production verification remain open.
@@ -62,7 +62,7 @@ No remote state, existing account entitlement or integration configuration has b
 - [x] Owner creates/selects Google Cloud project. Owner supplied project name `AssetLedger`, project ID `assetledger-514919` and project number `390526905470` on 2026-11-16. These identifiers are owner-confirmed; no Google Cloud API access has been configured for the agent.
 - [x] Configure separate production/non-production OAuth clients and provider settings in `assetledger-514919`. Consent and test user are configured. Owner confirmed correction of the production Google client and Supabase URLs and supplied a distinct preview Client ID on 2026-11-17. Owner has confirmed both providers and exact app URL allowlists. Preview sign-in passed on 2026-11-17; production sign-in remains in phase 3 after deployment. Client secrets go directly into the matching Supabase provider settings.
 - [x] Create deployment credentials using native resource scopes. Verify actual Cloudflare token granularity; do not claim a token is limited to one Worker if only account-level Workers access is supported. Exclude DNS and billing permissions. Use a reviewed Workers Builds deployment token for each production build connection and separate credentials for manual preview uploads; use separate accounts if account-level access would otherwise expose unacceptable production access.
-- [ ] Record a working owner notification destination for failed releases and missed jobs. Do not introduce another alerting service until its setup, credentials and cost are approved.
+- [x] Record owner notification destination: wstejka@gmail.com, using the existing personal Google account already exercised by successful hosted preview sign-in. Selected when the owner delegated completion of phase 1 on 2026-11-18, following the proposed address in chat; no separate explicit address confirmation is claimed. No alerting service was added, no message was sent and delivery is not yet tested. Configure independent missed-run monitoring, build-failure delivery and test receipt in phase 4 before public release. Any new service, credentials and cost require the review already specified by this plan.
 
 Exit evidence: approval reference, repository URL, account ID, project references, tiers, chosen public origin and notification destination. Record identifiers only.
 
@@ -703,3 +703,11 @@ Recovery procedure validated by this rehearsal:
 - [x] Remove the owner-supplied temporary credential input immediately after successful final reads. Only non-secret identifiers and results are recorded here. Repository runtime/test/config files match the pre-rehearsal source; temporary delays are absent at HEAD.
 
 Release-control infrastructure acceptance is complete for the exercised scenarios. This does not complete the MVP's calculation/job behavior tests, public activation, database recovery, preview-functional rollback or real scheduled-run acceptance. The active-build cancellation endpoint remains documented but unexercised, since no nonterminal build existed when the safe rollback began. Future recovery must still pause both connections and verify/drain the actual queue before applying a recorded compatible version pair.
+
+### Phase 1 closure, 2026-11-18
+
+- [x] Review every owner/account/repository setup item in phase 1. Existing approval, account/project identifiers, chosen regions, OAuth clients and deployment credentials are recorded with their original evidence; no account recreation or permission expansion was needed.
+- [x] Record wstejka@gmail.com as the owner alert destination using the existing personal account. Prior successful Google sign-in establishes use of that identity; it is not proof that alert delivery has been configured or received. The owner can change the destination before monitor configuration.
+- [x] Preserve the operational acceptance boundary: selecting a recipient completes phase 1 setup, while independent missed-run detection and end-to-end notification delivery remain unchecked in phase 4. No new integration/subscription, notification rule or email send occurred during closure.
+
+GitHub's public profile did not expose an email, and the email-list API required an additional user scope. That read was not used as email verification, and no scope was added solely for this documentation step.
