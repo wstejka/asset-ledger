@@ -1,0 +1,240 @@
+---
+project: AssetLedger
+version: 1
+status: draft
+created: 2026-11-18
+updated: 2026-11-18
+prd_version: 1
+main_goal: speed
+top_blocker: time
+milestone_id: usable-bond-portfolio
+milestone_seq: 1
+milestone_status: open
+---
+
+# Roadmap: AssetLedger
+
+> Źródło zakresu: PRD v1 oraz sprawdzony kod i potwierdzony przez użytkownika stan projektu.
+> Dokument rozwijamy w miejscu. Kolejny etap kontynuuje ten plik.
+> Zadania są zapisane w kolejności zależności. Indeks znajduje się w sekcji At a glance.
+
+## Milestone
+
+**M-1: Użytkownik prowadzi prywatny portfel z odsetkami na dziś**. Status: open
+
+- **GitHub milestone:** [M-1](https://github.com/wstejka/asset-ledger/milestone/1)
+
+- **Intent:** Dostarczyć cały uzgodniony zakres pierwszej wersji: prywatny portfel, ręczne zakupy, odsetki na dziś, podsumowanie, edycję i filtrowanie. Kolejność prowadzi najkrótszą drogą do uruchomienia, z zachowaniem wymaganej dokładności i izolacji danych.
+- **Source materials:** `context/foundation/prd.md` v1. Uzupełnienia: `context/foundation/shape-notes.md`, `context/foundation/tech-stack.md`, `context/foundation/infrastructure.md`, `context/foundation/lessons.md` oraz aktualne wyniki i warunki odbioru w `context/deployment/deploy-plan.md`. Późniejsze checkpointy planu wdrożenia mają pierwszeństwo przed jego historycznymi opisami.
+- **Done when:** każde F-NN i S-NN poniżej ma status `done`; działający produkt spełnia kryteria odbioru PRD, a publiczne uruchomienie i rzeczywista aktualizacja automatyczna mają potwierdzone wyniki zgodnie z planem wdrożenia. Rozstrzygnięto pytania blokujące odbiór, bez milczącego osłabienia wymagań.
+- **Scope anchors:** FR-001, FR-002, FR-003, FR-004, FR-005, FR-007, US-01; sekcje Business Logic, Calculation rules, Access Control i Non-Functional Requirements w PRD.
+
+Priorytet `speed` i ograniczenie `time` wybrał użytkownik. Większa uwaga trafia w dane i obliczenia ze względu na wymagany wynik względem PKO; interfejs, obsługa żądań i infrastruktura pozostają możliwie proste. Nie rozszerzamy zakresu o elementy spoza PRD.
+
+## Vision recap
+
+Właściciel portfela polskich obligacji skarbowych rejestruje zakupy w dedykowanym arkuszu Excel. Przy sprawdzaniu wartości i odsetek brakuje mu informacji poza miesięcznymi snapshotami.
+
+Uzgodnione MVP ogranicza się do stanu na dziś: listy zakupów, ich odsetek i podsumowania portfela. Historia wycen, wykres i prognozy są poza pierwszą wersją.
+
+## North star
+
+North star oznacza tutaj najmniejszy działający przebieg od zapisu danych do wyniku widocznego dla użytkownika, który potwierdza przydatność aplikacji.
+
+**S-01: Użytkownik dodaje zakup i widzi go na prywatnej liście z odsetkami na dziś.** To przebieg wybrany przez użytkownika, łączący FR-002 z US-01. Powstaje przed podsumowaniem, edycją i filtrem, aby szybko sprawdzić zapis, prywatność i poprawność wyniku w jednym działającym przebiegu.
+
+## At a glance
+
+| ID | Change ID | Outcome (user can …) | Prerequisites | PRD refs | Status |
+| --- | --- | --- | --- | --- | --- |
+| F-01 | verified-bond-calculation-rules | (foundation) Potwierdzono reguły i przypadki odniesienia potrzebne do pierwszej wyceny. | — | FR-002, FR-003, US-01; Business Logic / Calculation rules; Non-Functional Requirements: dokładność; Open Questions 1–2 | ready |
+| S-01 | add-purchase-with-current-interest | Użytkownik dodaje zakup ROS, EDO lub ROD i po zalogowaniu widzi własną listę z odsetkami na dziś. | F-01 | FR-001, FR-002, FR-003, US-01; Business Logic / Calculation rules; Access Control | blocked |
+| S-02 | current-portfolio-summary | Użytkownik widzi nad listą datę stanu, sumę kapitału i sumę odsetek na dziś, z jawną informacją o niepełnych wynikach. | S-01 | FR-007, US-01; Business Logic | proposed |
+| S-03 | edit-purchase-and-refresh-portfolio | Użytkownik otwiera własny zakup, poprawia dane i po zapisie widzi aktualne odsetki oraz podsumowanie. | S-02 | FR-005, FR-003, FR-007; Access Control; Business Logic | proposed |
+| S-04 | filter-purchases-by-date | Użytkownik zawęża własną listę zakupów według daty zakupu i wraca do pełnej listy. | S-01 | FR-004, FR-003 | proposed |
+| S-05 | automatically-current-portfolio | Użytkownik widzi stan na dziś po automatycznej aktualizacji inflacji i wycen, a przy awarii rozpoznaje nieaktualny lub niepełny wynik. | S-02 | FR-003, FR-007, US-01; Non-Functional Requirements: aktualność inflacji; Business Logic | proposed |
+| S-06 | use-production-portfolio | Użytkownik korzysta z uruchomionej aplikacji i własnego aktualnego portfela przez Google na różnych urządzeniach. | S-03, S-04, S-05 | FR-001, US-01; Access Control; Non-Functional Requirements | blocked |
+
+## Streams
+
+Pomoc w czytaniu równoległych prac. Wiążące pozostają pola Prerequisites; przynależność do strumienia nie dodaje zależności.
+
+| Stream | Theme | Chain | Note |
+| --- | --- | --- | --- |
+| A | Pierwszy wynik i obsługa portfela | `F-01` → `S-01` → `S-02` → `S-03` → `S-06` | S-06 łączy również wyniki B i C; pierwszy wynik powstaje przed pozostałymi funkcjami. |
+| B | Filtrowanie zakupów | `S-04` | Odgałęzienie po S-01, niezależne od podsumowania i automatyzacji. |
+| C | Aktualność portfela | `S-05` | Odgałęzienie po S-02, równoległe do edycji i filtra. |
+
+## Baseline
+
+Stan na 2026-11-18, sprawdzony w kodzie i zapisanych wynikach weryfikacji, następnie potwierdzony przez użytkownika. Ta sesja nie powtarzała testów ani zdalnej weryfikacji wdrożeń. Wybrany stos pozostaje zgodny z tech-stack.md; deklaracja wyboru technologii nie oznacza ukończenia funkcji.
+
+- **Frontend:** partial. Ekrany logowania i chroniony dashboard istnieją, ale dashboard pokazuje tylko konto i wylogowanie. Brak interfejsu zakupów, filtra i podsumowania. Dowód: `src/pages/dashboard.astro:7`.
+- **Backend / API:** partial. Istnieją ścieżki logowania Google i wymiany kodu na sesję oraz ochrona dashboardu. Brak obsługi zakupów, inflacji i wycen. Zadanie cykliczne jest wyłączonym szkieletem. Dowody: `src/pages/api/auth/google.ts:7`, `src/pages/auth/callback.ts:6`, `src/middleware.ts:35`, `workers/jobs/index.ts:5`.
+- **Data:** partial. Tabela zakupów ROS/EDO/ROD i polityki izolacji właściciela są gotowe lokalnie i na preview. Plan dokumentuje po 25 poprawnych asercji izolacji w obu środowiskach. Brak inflacji i wycen; migracja produkcyjna pozostaje do wykonania. Dowody: `supabase/migrations/20261117190000_create_purchases.sql:3`, `scripts/test-rls.mjs:47`, `context/deployment/deploy-plan.md:548`.
+- **Auth:** present. Logowanie Google, sesje i ochrona dashboardu istnieją. Preview ma potwierdzony przebieg logowania, wylogowanie i odświeżenie po bezczynności; lokalnie sprawdzono faktyczne wygaśnięcie tokenów i rozdzielenie sesji. Odbiór nowych funkcji portfela i produkcji pozostaje osobny. Dowody: `src/lib/supabase.ts:14`, `src/middleware.ts:35`, `context/deployment/deploy-plan.md:548`.
+- **Deploy / infra:** partial. Automatyczne wdrożenia z master oraz przywracanie zgodnych wersji aplikacji i zadań mają zapisane wyniki weryfikacji. Produkcja pozostaje niepubliczna, bez produkcyjnej konfiguracji dostępu do bazy i migracji; zadania są wyłączone. Dowody: `wrangler.jsonc:8`, `workers/jobs/wrangler.jsonc:10`, `context/deployment/deploy-plan.md:698`.
+- **Observability:** partial. Logi wykonania są włączone; brak potwierdzonej ewidencji zakończonych zadań, niezależnego wykrywania pominiętego uruchomienia i dostarczenia alertu. Odbiorca został wybrany. Dowody: `wrangler.jsonc:20`, `context/deployment/deploy-plan.md:284`, `context/deployment/deploy-plan.md:709`.
+
+## Foundations
+
+### F-01: Potwierdzone reguły wyceny i przypadki odniesienia
+
+- **Outcome:** (foundation) Potwierdzono reguły i przypadki odniesienia potrzebne do pierwszej wyceny.
+- **Change ID:** verified-bond-calculation-rules
+- **PRD refs:** FR-002, FR-003, US-01; Business Logic / Calculation rules; Non-Functional Requirements: dokładność; Open Questions 1–2
+- **Unlocks:** S-01 i S-05; rozstrzygnięcie pytań 1–2; ścieżka sprawdzenia kapitału i odsetek osobno względem PKO.
+- **Prerequisites:** —
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:**
+  - Które udokumentowane przypadki potwierdzają zasady dla obsługiwanych emisji, dat granicznych i zaokrągleń oraz jaki najwcześniejszy odczyt inflacji jest potrzebny? To wynik tego zadania, nie warunek rozpoczęcia jego planowania. Owner: osoba implementująca. Block: no.
+  - Czy dostępne są wystarczające wartości odniesienia PKO dla odbioru? Jeśli potrzebne będą dane właściciela, należy uzyskać je bez zapisywania prywatnego portfela w repozytorium. Owner: użytkownik i osoba implementująca. Block: no.
+- **Risk:** Reguły zatwierdzono produktowo, lecz nie potwierdzono wszystkich przypadków; zadanie kończy się dowodami i kryteriami odbioru, bez budowania silnika ani całej warstwy danych.
+- **Status:** ready
+
+### Granice fundamentów
+
+Nie powstają osobne zadania na ponowne logowanie, całą bazę, całe API ani konfigurację wdrożeń. Minimalne uzupełnienia danych, obliczeń i zabezpieczeń należą do pierwszej funkcji, która ich używa. S-01 nadal integruje i sprawdza zapis, wycenę oraz odczyt w rzeczywistym przebiegu użytkownika.
+
+## Slices
+
+### S-01: Dodanie zakupu z odsetkami na dziś
+
+- **Outcome:** Użytkownik dodaje zakup ROS, EDO lub ROD i po zalogowaniu widzi własną listę z odsetkami na dziś.
+- **Change ID:** add-purchase-with-current-interest
+- **PRD refs:** FR-001, FR-002, FR-003, US-01; Business Logic / Calculation rules; Access Control
+- **Prerequisites:** F-01
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:**
+  - Czy reguły i zakres danych wymagane dla obsługiwanych zakupów mają potwierdzenie zgodne z pytaniami 1–2 PRD? Odpowiedź dostarcza F-01. Owner: osoba implementująca. Block: yes.
+- **Risk:** Pierwszy widoczny wynik musi być wiarygodny; zapis zakupu pozostaje możliwy przy braku danych, lecz odsetki są wtedy jawnie niedostępne.
+- **Status:** blocked
+
+Zakres obejmuje obowiązkowe parametry z FR-002, nominał 100 PLN, obsługiwane zakupy od 2014-11-15 i trwałość danych po ponownym logowaniu. Istniejące logowanie oraz izolacja właściciela są użyte przez nową funkcję i ponownie sprawdzone dla jej przebiegu. Lista pokazuje wszystkie wymagane kolumny i przycisk "Dodaj nowe".
+
+Pierwsza wycena integruje zweryfikowaną historię GUS z własnym obliczeniem dla ROS, EDO i ROD. Obowiązują reguły kapitalizacji, deflacji, końca emisji i początku dzisiejszego dnia w Europe/Warsaw. Dodanie przelicza wynik od razu. Odbiór obejmuje tolerancję PKO i dokładne zero wskazane w PRD. Nie odkładamy wszystkich rodzajów poza jednym do niejawnego późniejszego etapu.
+
+Na tym etapie wystarcza zweryfikowane zasilenie historią i sprawdzenie daty wyniku przy odczycie; automatyczne odnawianie źródła oraz obsługa cyklicznych uruchomień należą do S-05. Wynik sprzed dzisiejszego dnia nie może być podpisany jako dzisiejszy. Podsumowanie portfela pozostaje w S-02.
+
+### S-02: Podsumowanie stanu portfela na dziś
+
+- **Outcome:** Użytkownik widzi nad listą datę stanu, sumę kapitału i sumę odsetek na dziś, z jawną informacją o niepełnych wynikach.
+- **Change ID:** current-portfolio-summary
+- **PRD refs:** FR-007, US-01; Business Logic
+- **Prerequisites:** S-01
+- **Parallel with:** S-04
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** Brak wyceny pojedynczego zakupu nie może zamienić się w pozornie pełną sumę ani zostać ukryty przez wartość zero.
+- **Status:** proposed
+
+Suma kapitału obejmuje wszystkie zarejestrowane zakupy bez odsetek, także zakończone. Odsetki pozostają brutto, po końcu emisji nie rosną i pozostają w sumie. Dodanie zakupu aktualizuje podsumowanie od razu. Brak danych oznacza niepełną sumę odsetek, zgodnie z PRD.
+
+### S-03: Poprawienie zakupu z aktualnym wynikiem
+
+- **Outcome:** Użytkownik otwiera własny zakup, poprawia dane i po zapisie widzi aktualne odsetki oraz podsumowanie.
+- **Change ID:** edit-purchase-and-refresh-portfolio
+- **PRD refs:** FR-005, FR-003, FR-007; Access Control; Business Logic
+- **Prerequisites:** S-02
+- **Parallel with:** S-04, S-05
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** Po korekcie nie mogą pozostać odsetki ani suma policzone ze starych parametrów.
+- **Status:** proposed
+
+Edycja jest zawsze dostępna dla właściciela zakupu. Zapis od razu aktualizuje listę i podsumowanie lub jawnie pokazuje niedostępność obliczeń. Odbiór obejmuje odmowę zmiany cudzego zakupu. Historia zmian nie wchodzi w zakres.
+
+### S-04: Filtrowanie listy według daty zakupu
+
+- **Outcome:** Użytkownik zawęża własną listę zakupów według daty zakupu i wraca do pełnej listy.
+- **Change ID:** filter-purchases-by-date
+- **PRD refs:** FR-004, FR-003
+- **Prerequisites:** S-01
+- **Parallel with:** S-02, S-03, S-05
+- **Blockers:** —
+- **Unknowns:**
+  - Jaką najprostszą formę wyboru dat przyjmie filtr? Do rozstrzygnięcia podczas planowania, bez rozszerzania funkcji poza datę zakupu. Owner: osoba implementująca. Block: no.
+- **Risk:** Filtr dat zakupu nie może zostać pomylony z historyczną datą wyceny, która pozostaje poza zakresem.
+- **Status:** proposed
+
+Filtrowanie dotyczy listy zakupów. Podsumowanie nadal przedstawia cały portfel na dziś, zgodnie z FR-007. Funkcja może być realizowana równolegle do S-02 po ukończeniu S-01; wspólne miejsca interfejsu wymagają uzgodnienia przy łączeniu zmian.
+
+### S-05: Automatycznie aktualny stan portfela
+
+- **Outcome:** Użytkownik widzi stan na dziś po automatycznej aktualizacji inflacji i wycen, a przy awarii rozpoznaje nieaktualny lub niepełny wynik.
+- **Change ID:** automatically-current-portfolio
+- **PRD refs:** FR-003, FR-007, US-01; Non-Functional Requirements: aktualność inflacji; Business Logic
+- **Prerequisites:** S-02
+- **Parallel with:** S-03, S-04
+- **Blockers:** —
+- **Unknowns:**
+  - Które niezależne monitorowanie zostanie wybrane i dopuszczone przez właściciela? Nie blokuje zaplanowania funkcji, lecz jego konfiguracja i potwierdzenie odbioru alertu są warunkiem zakończenia zadania. Owner: użytkownik. Block: no.
+- **Risk:** Nieudana lub częściowa aktualizacja nie może zostać pokazana jako kompletny stan na dziś.
+- **Status:** proposed
+
+Sprawdzanie zatwierdzonej serii GUS i przeliczanie odbywają się raz dziennie. Funkcja używa tej samej zweryfikowanej logiki co zapis i edycja. Obejmuje zachowanie ostatnich poprawnych danych, wykrycie braków, kontrolowany ponowny przebieg i ochronę przed nadpisaniem nowszej edycji. Po zmianie dnia wynik jest przeliczany albo jawnie niedostępny, również przed wykonaniem zadania automatycznego.
+
+Ewidencja ukończenia, niezależne wykrywanie pominiętego uruchomienia i potwierdzony alert są minimalnym warunkiem wiarygodności tej funkcji, zgodnie z planem wdrożenia. Odbiór błędów i odzyskania działania odbywa się w odizolowanym środowisku. S-06 potwierdza później rzeczywiste zaplanowane wykonanie w produkcji. Jedno sprawdzanie dziennie samo nie dowodzi bezwarunkowego limitu aktualności; pytanie 3 blokuje końcowy odbiór.
+
+### S-06: Korzystanie z uruchomionego portfela na różnych urządzeniach
+
+- **Outcome:** Użytkownik korzysta z uruchomionej aplikacji i własnego aktualnego portfela przez Google na różnych urządzeniach.
+- **Change ID:** use-production-portfolio
+- **PRD refs:** FR-001, US-01; Access Control; Non-Functional Requirements
+- **Prerequisites:** S-03, S-04, S-05
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:**
+  - Jak zostanie spełniony wymagany limit aktualności inflacji przy zatwierdzonym sprawdzaniu raz dziennie, także po awarii? Rozstrzygnięcie pytania 3 wymaga dowodów zgodności albo jawnej zmiany PRD przez właściciela. Owner: użytkownik i osoba implementująca. Block: yes.
+- **Risk:** Sukces wdrożenia kodu nie potwierdza działania pełnego produktu w produkcji.
+- **Status:** blocked
+
+To końcowy odbiór funkcji z FR-001 i US-01 w docelowym środowisku, bez ponownego budowania istniejącego procesu wdrożeń. Obejmuje właściwy zakres dostępu Google, przygotowane dane i konfigurację, sprawdzenie prywatnego portfela na różnych urządzeniach oraz rzeczywiste ukończone automatyczne przeliczenie zgodne z widokiem aplikacji. Oddzielnie sprawdzamy dostęp anonimowy i drugiego użytkownika.
+
+Przed udostępnieniem należy rozstrzygnąć zapisany w planie wdrożenia warunek dotyczący zależności na podstawie aktualnego przeglądu, zamiast traktować dawny wynik skanowania jako dzisiejszy stan. Odbiór dokładności, aktualności, alarmowania i odzyskania działania odbywa się według istniejącego planu wdrożenia. Sam zapis roadmapy nie uruchamia produkcji.
+
+## Backlog Handoff
+
+| Roadmap ID | Change ID | Suggested issue title | Ready for `/10x-plan` | Notes | GitHub issue |
+| --- | --- | --- | --- | --- | --- |
+| F-01 | verified-bond-calculation-rules | Potwierdzić reguły wyceny i przypadki odniesienia | yes | Pierwszy ruch; odblokowuje S-01. | [#1](https://github.com/wstejka/asset-ledger/issues/1) |
+| S-01 | add-purchase-with-current-interest | Dodać zakup i zobaczyć prywatną listę z odsetkami na dziś | no | F-01 oraz pytania 1–2 muszą zostać rozstrzygnięte. | [#2](https://github.com/wstejka/asset-ledger/issues/2) |
+| S-02 | current-portfolio-summary | Pokazać kompletne lub jawnie niepełne podsumowanie portfela | no | Po S-01. | [#3](https://github.com/wstejka/asset-ledger/issues/3) |
+| S-03 | edit-purchase-and-refresh-portfolio | Poprawić zakup i od razu zobaczyć aktualny portfel | no | Po S-02; równolegle z S-04 i S-05. | [#4](https://github.com/wstejka/asset-ledger/issues/4) |
+| S-04 | filter-purchases-by-date | Filtrować listę według daty zakupu | no | Po S-01; równolegle z S-02. | [#5](https://github.com/wstejka/asset-ledger/issues/5) |
+| S-05 | automatically-current-portfolio | Automatycznie aktualizować portfel i jawnie obsługiwać awarie | no | Po S-02; wybór monitorowania do zakończenia. | [#6](https://github.com/wstejka/asset-ledger/issues/6) |
+| S-06 | use-production-portfolio | Uruchomić i odebrać prywatny portfel na różnych urządzeniach | no | Po S-03, S-04, S-05 oraz rozstrzygnięciu pytania 3. | [#7](https://github.com/wstejka/asset-ledger/issues/7) |
+
+## Open Roadmap Questions
+
+1. Dokładny początek danych inflacji ma pokrywać okresy wymagane do obliczeń zakupów z ostatnich 12 lat, zgodnie z zatwierdzoną regułą wyboru wskaźnika. Stała granica zakupów to 2014-11-15. Konkretny najwcześniejszy potrzebny odczyt należy wyznaczyć zgodnie z regułami okresów przed implementacją. Właściciel: osoba implementująca. Źródło GUS i sekcja ustalone; sprawdzanie raz dziennie z opóźnieniem do 24 godzin po publikacji.
+
+   Owner: osoba implementująca. Block: S-01; wynik przejmuje S-05. Rozwiązuje F-01.
+
+2. Weryfikacja przed implementacją: potwierdzić zatwierdzone zasady dla obsługiwanych emisji, w tym daty graniczne takie jak 29 lutego, dokładnie pół grosza oraz zgodność dziennej wyceny z oficjalnymi tabelami lub PKO. Podstawowe reguły są zatwierdzone w sekcji Calculation rules. Właściciel: osoba implementująca; przed wdrożeniem obliczeń.
+
+   Owner: osoba implementująca. Block: S-01; wynik przejmują S-02, S-03 i S-05. Rozwiązuje F-01. PKO pozostaje rozstrzygającym odniesieniem, tolerancja wynosi najwyżej 0,1% osobno dla kapitału i odsetek, a odniesienie 0,00 PLN wymaga dokładnego zera.
+
+3. Jak spełnić wymaganie uwzględnienia nowych danych inflacji najwyżej 24 godziny po publikacji przy zatwierdzonym sprawdzaniu raz dziennie, również gdy wystąpi awaria lub pominięte uruchomienie?
+
+   Owner: użytkownik i osoba implementująca. Block: S-06. Źródło: napięcie między Non-Functional Requirements PRD a warunkiem odbioru aktualności w fazie 4 planu wdrożenia. Sam alert i ponowienie nie dowodzą tego limitu. Zachowujemy wymaganie PRD; ewentualną zmianę częstotliwości lub gwarancji trzeba jawnie zatwierdzić i zapisać w źródłowym dokumencie przed odbiorem.
+
+## Parked
+
+- **Historyczna data wyceny i wykres zmian.** Poza zakresem według PRD Non-Goals; pierwsza wersja pokazuje stan na dziś.
+- **Import zakupów z arkusza.** Poza zakresem według PRD Non-Goals; wystarcza ręczne dodawanie.
+- **Prognozy przyszłych wartości.** Poza zakresem według PRD Non-Goals; brak założeń przyszłej inflacji.
+- **Aktualna oferta i rekomendacje zamian.** Poza zakresem według PRD Non-Goals.
+- **Obligacje 4-letnie.** Poza zakresem według PRD Non-Goals; wymagają obsługi corocznych wypłat.
+- **Wcześniejszy wykup i podatek.** PRD Non-Goals i Business Logic ograniczają zakres do utrzymania do terminu oraz wartości brutto.
+- **Historia zmian zakupu.** Poza zakresem według PRD Non-Goals; wystarcza możliwość poprawienia danych.
+- **Współdzielenie portfeli i dodatkowe role.** Poza zakresem według PRD Non-Goals; każdy obsługuje własny portfel.
+
+Priorytet szybkiego uruchomienia nie usuwa żadnego wymagania koniecznego z PRD. Dodatkowy zakres wymaga najpierw aktualizacji źródłowego dokumentu.
+
+## Milestone History
+
+## Done
+

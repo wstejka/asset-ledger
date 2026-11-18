@@ -2,6 +2,12 @@
 
 This file provides guidance to AI Agent when working with code in this repository.
 
+## Task status and GitHub workflow
+
+Before every task status change, read and follow [docs/github-workflow.md](docs/github-workflow.md). This also applies when planning, implementation or archiving tools change the status.
+
+`context/foundation/roadmap.md` is the source of task statuses. Update it first, then reflect its statuses and recorded blockers in the corresponding GitHub issue labels and open/closed state. Synchronization is one-way: roadmap → GitHub. Do not import GitHub status changes into the roadmap. Verify consistency after updating; if GitHub cannot be updated, report the pending synchronization.
+
 ## Key conventions
 
 - **Path alias**: `@/*` maps to `./src/*` (tsconfig paths).
