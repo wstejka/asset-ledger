@@ -656,7 +656,7 @@ Owner explicitly requested this rehearsal. Both production Workers remain privat
 - [x] Observe all build outcomes and their ordering, compare deployed versions/commit identities and ensure no older in-flight build leaves either Worker on the superseded release. Do not infer cancellation/serialization solely from delayed GitHub check reporting.
 - [x] Pause both automatic production build connections; verify paused settings; inspect and cancel/drain any nonterminal builds before changing deployments. The existing user token is required for Builds management; prior temporary credential input was deleted. Owner has been asked to supply a fresh temporary input path containing the same token, without changing permissions.
 - [x] Roll back both private production Workers to a recorded compatible pair. Compare deployed version IDs and recheck runtime bindings, workers.dev/Version URL flags, jobs disabled flag and cron inventory. No database rollback or primary-secret rotation is part of this rehearsal.
-- [ ] While both build connections remain paused, push a harmless master checkpoint, verify no new builds and confirm rollback is not overwritten. Keep source compatible with the selected rollback versions.
+- [x] While both build connections remain paused, push a harmless master checkpoint, verify no new builds and confirm rollback is not overwritten. Keep source compatible with the selected rollback versions.
 - [ ] Restore automatic master builds with previews still disabled; push a recovery checkpoint and confirm both deployments target that reviewed SHA. Record final versions and remove the temporary credential input after the last authenticated read.
 
 Rehearsal checkpoint while awaiting the protected Builds credential:
@@ -674,7 +674,23 @@ All runtime/config/test files at current master a3c94af match a5dd9af. Only thes
 - [x] PATCH both existing Builds configurations to auto_build_enabled=false and independently read back both values. Preserve master branch, original commands/variables and previews_enabled=false. All listed builds were already stopped; no cancellation was necessary.
 - [x] Roll back app to 4ab2d9fe-7378-41e3-a6e6-1680cbca6a06, creating deployment 18432cf0-d6bc-4d70-a19e-2988ae5ea4e2. Roll back jobs to 4099112a-4658-4ef7-b48f-5b6fb5d68312, creating deployment c9ccd748-0bb3-4dc1-9cc7-bec62178e355. Both target the known compatible a5dd9af source at 100%.
 - [x] Independently recheck target versions, paused Builds, identical runtime bindings, workers.dev=false and Version URLs=false. Jobs retain JOBS_ENABLED=false and no schedules. No production database migration, data rollback or secret change occurred; preview was untouched.
-- [ ] Push this harmless documentation checkpoint while both Builds connections are paused. Observe no new check/build/deployment and prove the rollback versions remain active before resuming automatic builds.
+- [x] Push this harmless documentation checkpoint while both Builds connections are paused. Observe no new check/build/deployment and prove the rollback versions remain active before resuming automatic builds.
 - [ ] Resume only after this checkpoint passes, then push a recovery checkpoint and verify both successful current-SHA deployments. Do not leave automatic Builds paused after completing the rehearsal.
 
 A proposed extra cancellation probe would have resumed Builds before the planned rollback. Automatic approval review rejected that additional step because a new build could overwrite the rollback. It was not executed. The safe rehearsal uses the verified drained queue plus a paused master push; cancellation of an actually running build is not claimed as tested. If active/queued builds exist in a future incident, use the documented Builds cancel API and wait for terminal status before rollback; disabling future triggers alone is insufficient.
+
+Recovery procedure validated by this rehearsal:
+
+1. Suspend automatic builds for both production connections and read back the paused setting. Keep preview builds off.
+2. Inspect queued/running builds for both Workers, including all result pages when necessary. Cancel obsolete builds or let compatible work finish. Re-read until no nonterminal build remains; a pause alone does not cancel an in-flight deployment.
+3. Select an app/jobs version pair with compatible schema, bindings and behavior. Record current deployment IDs and target IDs before changes. Keep jobs disabled during calculation recovery.
+4. Roll back each Worker explicitly, then independently verify 100% traffic on both target versions and check bindings, routes/URLs and cron state. Database/data recovery is a separate reviewed operation.
+5. Keep Builds paused until master contains the reviewed fix/revert or source compatible with the rollback. Check that a paused master push does not overwrite the target.
+6. Restore both automatic master connections, keep previews off, then push a reviewed recovery checkpoint. Verify both current-SHA builds and their active versions; success for only one Worker is an incomplete release.
+
+### Resume and recovery checkpoint, 2026-11-18
+
+- [x] Paused master checkpoint f3aa158 produced zero GitHub checks on two reads. API snapshots over 185 seconds showed unchanged complete build/deployment inventories for both Workers, with both selected rollback versions still active and auto_build_enabled=false.
+- [x] After rollback and paused-push verification completed, restore auto_build_enabled=true for both connections and independently read it back. Preserve production branch master and previews_enabled=false. The earlier rejected extra pre-rollback resume was not retried; this is the planned post-verification recovery step.
+- [x] Master runtime/config/test files remain identical to the known compatible a5dd9af source; recovery checkpoint changes only this plan. No database recovery, public activation or cron enablement is required.
+- [ ] Push this recovery checkpoint and verify both Cloudflare builds complete successfully for its SHA, then compare both active deployed version IDs with the build results. Keep the credential input only until final authenticated verification and remove it afterward.
