@@ -4,7 +4,7 @@ Registry of load-bearing names and contracts.
 
 ## Deployment targets
 
-- Production app: `asset-ledger`, root `wrangler.jsonc`, default environment.
+- Production app: `asset-ledger`, root `wrangler.jsonc`, default environment. During Builds bootstrap workers_dev=false and preview_urls=false; public activation is a separate reviewed release.
 - Preview app: `asset-ledger-preview`, root `env.preview`, selected with `CLOUDFLARE_ENV=preview` during the Astro build.
 - Production jobs: `asset-ledger-jobs`, `workers/jobs/wrangler.jsonc`, default environment.
 - Preview jobs: `asset-ledger-jobs-preview`, jobs `env.preview`, selected with Wrangler `--env preview`.
@@ -47,3 +47,5 @@ Registry of load-bearing names and contracts.
 - Migration `20261117190000_create_purchases.sql` enables RLS and defines separate authenticated SELECT/INSERT/UPDATE/DELETE policies using auth.uid(). UPDATE checks both existing and resulting ownership. Anonymous/PUBLIC grants are revoked; authenticated users receive CRUD grants.
 - `scripts/test-rls.mjs` tests both directions of two-user isolation through Supabase REST, forged ownership, upsert takeover, anonymous CRUD denial and intact data after denied writes. Test users are created/deleted by a process-local admin client; row operations use ordinary user clients.
 - `scripts/with-short-local-tokens.mjs` owns temporary local TTL changes and restores them. `scripts/test-session-refresh.mjs` exercises the built app under workerd using separate cookie jars. Neither script accepts a production target.
+
+- Fresh-checkout verification runs astro sync before lint/type checks. Cloudflare build variables pin Node 26.13.0 and skip automatic dependency installation so the configured npm ci runs once. packageManager pins npm 11.20.0.
