@@ -69,8 +69,3 @@ test("unimplemented jobs stay disabled and never report enabled work as successf
   assert.throws(() => jobs.scheduled(event, { JOBS_ENABLED: "true" }));
   assert.throws(() => jobs.scheduled(event, {}));
 });
-
-// Temporary end-to-end deployment gate probe; removed after hosted failure verification.
-test("deployment gate probe: intentional assertion failure", () => {
-  assert.fail("ASSETLEDGER_DEPLOYMENT_GATE_PROBE_20261118");
-});
