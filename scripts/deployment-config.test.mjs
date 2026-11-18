@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import test from "node:test";
-import { setTimeout as delay } from "node:timers/promises";
 import { assertDeploymentConfiguration } from "../src/lib/deployment-config.ts";
 import jobs from "../workers/jobs/index.ts";
 
@@ -69,9 +68,4 @@ test("unimplemented jobs stay disabled and never report enabled work as successf
   assert.doesNotThrow(() => jobs.scheduled(event, { JOBS_ENABLED: "false" }));
   assert.throws(() => jobs.scheduled(event, { JOBS_ENABLED: "true" }));
   assert.throws(() => jobs.scheduled(event, {}));
-});
-
-// Temporary race probe: make the older master build finish after its successor.
-test("release coordination probe: older build delay", async () => {
-  await delay(120_000);
 });
