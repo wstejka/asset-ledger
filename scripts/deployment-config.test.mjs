@@ -69,3 +69,8 @@ test("unimplemented jobs stay disabled and never report enabled work as successf
   assert.throws(() => jobs.scheduled(event, { JOBS_ENABLED: "true" }));
   assert.throws(() => jobs.scheduled(event, {}));
 });
+
+// Temporary race probe: make the older master build finish after its successor.
+test("release coordination probe: older build delay", async () => {
+  await new Promise((resolve) => setTimeout(resolve, 120_000));
+});
