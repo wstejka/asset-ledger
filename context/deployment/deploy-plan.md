@@ -7,7 +7,7 @@ production_branch: master
 deployment_provider: Cloudflare Workers Builds
 approved_at: 2026-11-16
 approved_by: project owner, explicit approval in chat
-first_production_deployment: not-started
+first_production_deployment: bootstrap-private-no-public-release
 ---
 
 # Cloudflare integration and deployment plan
@@ -573,8 +573,10 @@ Owner requested step-by-step Cloudflare-managed checks and deployments on master
 - [x] Run credential-free checks and production build/dry-run in a clean exported checkout with no .env, .dev.vars or pre-generated Astro types. Dependencies were reused through a local node_modules symlink; this is not proof of Linux/npm-ci installation, which the first hosted build must establish. Added astro sync before lint so Astro-generated environment declarations exist on fresh checkout. Twelve tests and zero Astro diagnostics passed.
 - [x] Keep Node 26.13.0 in .nvmrc and pin npm 11.20.0 through packageManager. Build variables for each connection: NODE_VERSION=26.13.0, SKIP_DEPENDENCY_INSTALL=true, ASTRO_TELEMETRY_DISABLED=1. The explicit npm ci command owns installation. Do not add CLOUDFLARE_ENV or runtime Supabase credentials to build variables. [Build image overrides](https://developers.cloudflare.com/workers/ci-cd/builds/build-image/).
 - [ ] Owner creates user token AssetLedger Builds: account-scoped Workers Scripts Edit and Account Settings Read for account 936a9645b96bf09e856bc35ab042e058; User Details Read and Memberships Read. This scope is account-wide for Workers, not a promise of per-Worker token isolation. No zone permissions are needed for the current workers.dev-only setup. The token stays in the owner's password manager and Cloudflare Builds, not chat or repository. Instructions sent; owner confirmation pending. Default generated Builds tokens include wider KV/R2/zone permissions, so use the reviewed custom token. [Build token permissions](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#api-token).
-- [ ] Bootstrap both production Worker resources and record versions/disabled public ingress.
+- [x] Bootstrap both production Worker resources from source `5667780` on 2026-11-18. App version `abea4bc1-bec7-4df2-873c-463c75658cbc`; disabled jobs version `fddb0591-bbd6-4730-9692-f434a36ea721`. Wrangler reported No targets deployed for both. API confirms workers.dev and Version URLs disabled and no secret-text bindings. Jobs schedules API returns an empty list. No production Supabase migration or runtime credential was provisioned.
 - [ ] Connect app Builds: root /, branch master, build `npm ci && npm run verify:cloudflare && npm run build && npm run check:worker-build -- production`, deploy `npx wrangler deploy`, automatic preview builds off, reviewed token and the build variables above.
 - [ ] Connect jobs Builds: root /, branch master, build `npm ci && npm run verify:cloudflare && npx wrangler deploy --config workers/jobs/wrangler.jsonc --env "" --dry-run`, deploy `npx wrangler deploy --config workers/jobs/wrangler.jsonc --env ""`, automatic preview builds off, same reviewed token/variables. Jobs remain disabled.
 - [ ] Observe first hosted builds, then a real master push, and compare both build IDs/SHAs/deployed versions. Check failed-build and branch controls before declaring automation verified. No hosted build is claimed from local checks.
 - [ ] Re-enable production workers_dev and update check-worker-build expectations only in the reviewed public release. Until then, absence of a public production URL is expected; deployment success is verified through Cloudflare version/build metadata. The unpatched picomatch advisory was rechecked on 2026-11-18 and remains a public-release gate.
+
+- Bootstrap evidence: clean checkout production build/dry-run and separate jobs dry-run passed before upload. The app upload contained only static assets and identity variables; jobs contain only identity variables and JOBS_ENABLED=false. Preview was not redeployed. Production Worker resources now exist solely to connect Builds, with no public activation.

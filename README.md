@@ -174,7 +174,7 @@ npx wrangler deploy
 
 Set `SUPABASE_URL` and `SUPABASE_KEY` as secrets in your Cloudflare dashboard or via `npx wrangler secret put`.
 
-The app key must be a Supabase publishable/anon key. Google client secrets belong in Supabase provider settings; job credentials never belong in the app Worker. Use the reviewed first-deploy procedure for initial secret installation, preview Access protection and release verification. No hosted Worker has been provisioned by these local configuration files.
+The app key must be a Supabase publishable/anon key. Google client secrets belong in Supabase provider settings; job credentials never belong in the app Worker. Use the reviewed first-deploy procedure for initial secret installation, preview Access protection and release verification. Preview is deployed behind Access. Production app/jobs resources exist for Builds setup with public ingress disabled and no production runtime secrets; see the plan for verified remote state.
 
 Run `npm run test:deployment` for the environment isolation checks, then lint, Astro diagnostics, build, dry-run and the local integration smoke before a release.
 
@@ -210,3 +210,5 @@ Hosted authentication uses Google through `/api/auth/google` and the PKCE callba
 - `npm run test:session:local` requires Docker and a free local app port 4321. It temporarily restarts local Supabase with 60-second access tokens, builds/starts workerd, waits for real JWT expiry and tests concurrent refresh, rotation, identity isolation, cookies/cache headers and failed refresh. It restores the original 3600-second configuration and stops its app in `finally`. No hosted auth settings are changed. If forcibly terminated, restore `jwt_expiry = 3600` in `supabase/config.toml`, then run `npx supabase stop` and `npx supabase start` without `--no-backup` or any database reset.
 
 Integration checks require local Docker or protected preview setup access and are separate from credential-free Cloudflare Builds checks. Fixture identities are named `security-test-<uuid>@example.com` and are removed after each run. If cleanup fails, inspect only those synthetic identities in the stated test project; do not delete the owner's account.
+
+During Cloudflare Builds bootstrap, production workers.dev and Version URLs remain disabled. A successful build deploys a Worker version without opening the public production URL. Public activation is tracked separately in the deployment plan.
