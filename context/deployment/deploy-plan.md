@@ -596,5 +596,20 @@ Owner requested step-by-step Cloudflare-managed checks and deployments on master
 
 - [x] Owner supplied an exclusively created mode-600 temporary input path. Read the token only in process memory and Authorization headers; no token value was printed or added to repository files. The temporary input was removed after checks.
 - [x] Confirmed the supplied credential is an account-owned token. Account token verification returned HTTP 200, status active, and Workers inventory returned HTTP 200 with the expected three Workers. User token verification returned HTTP 401 and both Builds reads returned HTTP 403. This proves a token-type compatibility problem, not an invalid account token or failed GitHub installation.
-- [ ] Obtain a user-scoped setup credential for Builds. Official Builds API documentation explicitly requires user-scoped API tokens and Workers Builds Configuration Edit. The existing account-owned deployment token cannot serve this API setup. No Builds mutation or registration occurred. Both connection configurations are prepared but still unapplied.
+- [x] Obtain a user-scoped setup credential for Builds. The replacement user token with Workers Builds Configuration Edit passed user-token verification (HTTP 200, active) and Builds token inventory (HTTP 200). The existing account-owned token cannot serve this API setup.
 - Correction to the earlier UI review: selected permissions and the account resource were reviewed, but token ownership was not established before creation. Future handoffs must distinguish cfut_ user tokens from cfat_ account tokens before attempting Builds API configuration; a masked prefix/type confirmation is sufficient, never share a full value.
+
+### Builds repository API checkpoint, 2026-11-18
+
+- [x] Register the user-owned deployment credential as build token `AssetLedger Builds User`, UUID `249741e6-bd7e-4a67-bf66-e55b835b4baa`. No credential value is stored here. The temporary input was removed after loading it into the setup process.
+- [x] Inspect both Workers: no Builds configuration was present. The combined worker-configuration endpoint rejected the prepared payload with HTTP 400; use the documented repository connection and trigger endpoints instead.
+- [ ] Repair the GitHub account connection. `PUT /accounts/{account_id}/builds/repos/connections` with the verified GitHub account/repository IDs returned HTTP 404, code `8000008`, reporting a disconnected Git account. This is separate from token authorization, which passed. Owner was asked to revoke only the GitHub user authorization and reconnect from Cloudflare; leave the existing repository installation and scope intact. Await that result before another connection attempt.
+- [ ] Upsert the repository connection, create one master-only trigger for each existing Worker, apply the reviewed build variables, then read back both configurations. Do not treat registered build credentials as completed trigger setup.
+- [ ] Push a reviewed tracking commit and verify two successful hosted builds and deployments with matching commit SHA. Public production ingress and jobs remain disabled; preview is unchanged.
+
+### Owner-connected Builds checkpoint, 2026-11-18
+
+- [x] Owner completed GitHub reauthorization and reached Cloudflare's repository connection dialog. No reinstall or Worker recreation was needed.
+- [x] Owner reports connecting both asset-ledger and asset-ledger-jobs to master using the reviewed commands, build variables, user build token, root path / and preview builds disabled. API readback and successful hosted runs remain unverified.
+- [x] Jobs connection screen says a push is required for its first build. Its suggested name is already present in workers/jobs/wrangler.jsonc. Keep root wrangler.jsonc named asset-ledger; jobs commands explicitly select the separate config with --config workers/jobs/wrangler.jsonc --env "". Do not merge an automatic PR that renames the app configuration to the jobs Worker.
+- [ ] Push this tracking checkpoint to master and inspect both Cloudflare check runs. Record hosted results before marking automatic deployment complete.
