@@ -1,0 +1,75 @@
+{
+  "account_id": "936a9645b96bf09e856bc35ab042e058",
+  "workers": [
+    {
+      "worker_name": "asset-ledger",
+      "configuration": {
+        "script_tag": "03ba67f6913145d39b9c6d70f13c681e",
+        "git_repository": {
+          "provider_type": "github",
+          "provider_account_id": "19823433",
+          "provider_account_name": "wstejka",
+          "repo_id": "1460446633",
+          "repo_name": "asset-ledger",
+          "branch": "master"
+        },
+        "production_settings": {
+          "build_command": "npm ci && npm run verify:cloudflare && npm run build && npm run check:worker-build -- production",
+          "deploy_command": "npx wrangler deploy",
+          "root_directory": "/",
+          "build_token_uuid": "REPLACE_WITH_REGISTERED_BUILD_TOKEN_UUID",
+          "environment_variables": {
+            "NODE_VERSION": {
+              "value": "26.13.0",
+              "is_secret": false
+            },
+            "SKIP_DEPENDENCY_INSTALL": {
+              "value": "true",
+              "is_secret": false
+            },
+            "ASTRO_TELEMETRY_DISABLED": {
+              "value": "1",
+              "is_secret": false
+            }
+          }
+        },
+        "previews_enabled": false
+      }
+    },
+    {
+      "worker_name": "asset-ledger-jobs",
+      "configuration": {
+        "script_tag": "6ef734ba44bd4902a1e8f4fc0ecbe948",
+        "git_repository": {
+          "provider_type": "github",
+          "provider_account_id": "19823433",
+          "provider_account_name": "wstejka",
+          "repo_id": "1460446633",
+          "repo_name": "asset-ledger",
+          "branch": "master"
+        },
+        "production_settings": {
+          "build_command": "npm ci && npm run verify:cloudflare && npx wrangler deploy --config workers/jobs/wrangler.jsonc --env \"\" --dry-run",
+          "deploy_command": "npx wrangler deploy --config workers/jobs/wrangler.jsonc --env \"\"",
+          "root_directory": "/",
+          "build_token_uuid": "REPLACE_WITH_REGISTERED_BUILD_TOKEN_UUID",
+          "environment_variables": {
+            "NODE_VERSION": {
+              "value": "26.13.0",
+              "is_secret": false
+            },
+            "SKIP_DEPENDENCY_INSTALL": {
+              "value": "true",
+              "is_secret": false
+            },
+            "ASTRO_TELEMETRY_DISABLED": {
+              "value": "1",
+              "is_secret": false
+            }
+          }
+        },
+        "previews_enabled": false
+      }
+    }
+  ]
+}
