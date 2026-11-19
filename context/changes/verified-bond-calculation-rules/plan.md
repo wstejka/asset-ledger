@@ -235,10 +235,10 @@ Brak migracji danych i zmian środowisk. Nowe dokumenty i zestaw JSON są wersjo
 
 #### Automated
 
-- [x] 3.1 Końcowy zestaw nadal przechodzi walidację: `npm run validate:bond-references`.
-- [x] 3.2 Końcowa dokumentacja ma poprawny format: `npx --no-install prettier --check docs/reference/bond-calculation-rules.md docs/reference/contract-surfaces.md context/foundation/prd.md context/foundation/roadmap.md context/changes/verified-bond-calculation-rules/verification.md`.
-- [x] 3.3 Diff nie zawiera błędów whitespace: `git diff --check`.
+- [x] 3.1 Końcowy zestaw nadal przechodzi walidację: `npm run validate:bond-references`. — d23f89a
+- [x] 3.2 Końcowa dokumentacja ma poprawny format: `npx --no-install prettier --check docs/reference/bond-calculation-rules.md docs/reference/contract-surfaces.md context/foundation/prd.md context/foundation/roadmap.md context/changes/verified-bond-calculation-rules/verification.md`. — d23f89a
+- [x] 3.3 Diff nie zawiera błędów whitespace: `git diff --check`. — d23f89a
 
 #### Manual
 
-- [x] 3.4 Właściciel odebrał wszystkie pięć kryteriów issue #1, odpowiedzi na pytania 1–2 i przekazanie do S-01; nie pozostały nierozstrzygnięte reguły ani wymagane dowody.
+- [x] 3.4 Właściciel odebrał wszystkie pięć kryteriów issue #1, odpowiedzi na pytania 1–2 i przekazanie do S-01; nie pozostały nierozstrzygnięte reguły ani wymagane dowody. — d23f89a
