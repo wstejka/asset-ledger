@@ -3,7 +3,7 @@ project: AssetLedger
 version: 1
 status: draft
 created: 2026-11-18
-updated: 2026-11-18
+updated: 2026-11-19
 prd_version: 1
 main_goal: speed
 top_blocker: time
@@ -47,7 +47,7 @@ North star oznacza tutaj najmniejszy działający przebieg od zapisu danych do w
 
 | ID | Change ID | Outcome (user can …) | Prerequisites | PRD refs | Status |
 | --- | --- | --- | --- | --- | --- |
-| F-01 | verified-bond-calculation-rules | (foundation) Potwierdzono reguły i przypadki odniesienia potrzebne do pierwszej wyceny. | — | FR-002, FR-003, US-01; Business Logic / Calculation rules; Non-Functional Requirements: dokładność; Open Questions 1–2 | ready |
+| F-01 | verified-bond-calculation-rules | (foundation) Potwierdzono reguły i przypadki odniesienia potrzebne do pierwszej wyceny. | — | FR-002, FR-003, US-01; Business Logic / Calculation rules; Non-Functional Requirements: dokładność; Open Questions 1–2 | in-progress |
 | S-01 | add-purchase-with-current-interest | Użytkownik dodaje zakup ROS, EDO lub ROD i po zalogowaniu widzi własną listę z odsetkami na dziś. | F-01 | FR-001, FR-002, FR-003, US-01; Business Logic / Calculation rules; Access Control | blocked |
 | S-02 | current-portfolio-summary | Użytkownik widzi nad listą datę stanu, sumę kapitału i sumę odsetek na dziś, z jawną informacją o niepełnych wynikach. | S-01 | FR-007, US-01; Business Logic | proposed |
 | S-03 | edit-purchase-and-refresh-portfolio | Użytkownik otwiera własny zakup, poprawia dane i po zapisie widzi aktualne odsetki oraz podsumowanie. | S-02 | FR-005, FR-003, FR-007; Access Control; Business Logic | proposed |
@@ -91,7 +91,7 @@ Stan na 2026-11-18, sprawdzony w kodzie i zapisanych wynikach weryfikacji, nast�
   - Które udokumentowane przypadki potwierdzają zasady dla obsługiwanych emisji, dat granicznych i zaokrągleń oraz jaki najwcześniejszy odczyt inflacji jest potrzebny? To wynik tego zadania, nie warunek rozpoczęcia jego planowania. Owner: osoba implementująca. Block: no.
   - Czy dostępne są wystarczające wartości odniesienia PKO dla odbioru? Jeśli potrzebne będą dane właściciela, należy uzyskać je bez zapisywania prywatnego portfela w repozytorium. Owner: użytkownik i osoba implementująca. Block: no.
 - **Risk:** Reguły zatwierdzono produktowo, lecz nie potwierdzono wszystkich przypadków; zadanie kończy się dowodami i kryteriami odbioru, bez budowania silnika ani całej warstwy danych.
-- **Status:** ready
+- **Status:** in-progress
 
 ### Granice fundamentów
 
@@ -199,7 +199,7 @@ Przed udostępnieniem należy rozstrzygnąć zapisany w planie wdrożenia warune
 
 | Roadmap ID | Change ID | Suggested issue title | Ready for `/10x-plan` | Notes | GitHub issue |
 | --- | --- | --- | --- | --- | --- |
-| F-01 | verified-bond-calculation-rules | Potwierdzić reguły wyceny i przypadki odniesienia | yes | Pierwszy ruch; odblokowuje S-01. | [#1](https://github.com/wstejka/asset-ledger/issues/1) |
+| F-01 | verified-bond-calculation-rules | Potwierdzić reguły wyceny i przypadki odniesienia | yes | Plan przygotowany; następny krok: przegląd planu. F-01 nadal blokuje S-01. | [#1](https://github.com/wstejka/asset-ledger/issues/1) |
 | S-01 | add-purchase-with-current-interest | Dodać zakup i zobaczyć prywatną listę z odsetkami na dziś | no | F-01 oraz pytania 1–2 muszą zostać rozstrzygnięte. | [#2](https://github.com/wstejka/asset-ledger/issues/2) |
 | S-02 | current-portfolio-summary | Pokazać kompletne lub jawnie niepełne podsumowanie portfela | no | Po S-01. | [#3](https://github.com/wstejka/asset-ledger/issues/3) |
 | S-03 | edit-purchase-and-refresh-portfolio | Poprawić zakup i od razu zobaczyć aktualny portfel | no | Po S-02; równolegle z S-04 i S-05. | [#4](https://github.com/wstejka/asset-ledger/issues/4) |
