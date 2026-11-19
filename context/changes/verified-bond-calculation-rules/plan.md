@@ -213,11 +213,11 @@ Brak migracji danych i zmian środowisk. Nowe dokumenty i zestaw JSON są wersjo
 
 #### Automated
 
-- [x] 1.1 Dokument zasad jest poprawnie sformatowany: `npx --no-install prettier --check docs/reference/bond-calculation-rules.md`.
+- [x] 1.1 Dokument zasad jest poprawnie sformatowany: `npx --no-install prettier --check docs/reference/bond-calculation-rules.md`. — 096acc7
 
 #### Manual
 
-- [x] 1.2 Właściciel zaakceptował pokrycie emisji grupami, dowody reguł i wyprowadzenie najwcześniejszego miesiąca CPI; wszystkie sprzeczności wymagające korekty PRD mają jego rozstrzygnięcie.
+- [x] 1.2 Właściciel zaakceptował pokrycie emisji grupami, dowody reguł i wyprowadzenie najwcześniejszego miesiąca CPI; wszystkie sprzeczności wymagające korekty PRD mają jego rozstrzygnięcie. — 096acc7
 
 ### Phase 2: Przypadki odniesienia i porównanie z PKO
 
