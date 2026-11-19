@@ -45,25 +45,25 @@ North star oznacza tutaj najmniejszy działający przebieg od zapisu danych do w
 
 ## At a glance
 
-| ID | Change ID | Outcome (user can …) | Prerequisites | PRD refs | Status |
-| --- | --- | --- | --- | --- | --- |
-| F-01 | verified-bond-calculation-rules | (foundation) Potwierdzono reguły i przypadki odniesienia potrzebne do pierwszej wyceny. | — | FR-002, FR-003, US-01; Business Logic / Calculation rules; Non-Functional Requirements: dokładność; Open Questions 1–2 | in-progress |
-| S-01 | add-purchase-with-current-interest | Użytkownik dodaje zakup ROS, EDO lub ROD i po zalogowaniu widzi własną listę z odsetkami na dziś. | F-01 | FR-001, FR-002, FR-003, US-01; Business Logic / Calculation rules; Access Control | blocked |
-| S-02 | current-portfolio-summary | Użytkownik widzi nad listą datę stanu, sumę kapitału i sumę odsetek na dziś, z jawną informacją o niepełnych wynikach. | S-01 | FR-007, US-01; Business Logic | proposed |
-| S-03 | edit-purchase-and-refresh-portfolio | Użytkownik otwiera własny zakup, poprawia dane i po zapisie widzi aktualne odsetki oraz podsumowanie. | S-02 | FR-005, FR-003, FR-007; Access Control; Business Logic | proposed |
-| S-04 | filter-purchases-by-date | Użytkownik zawęża własną listę zakupów według daty zakupu i wraca do pełnej listy. | S-01 | FR-004, FR-003 | proposed |
-| S-05 | automatically-current-portfolio | Użytkownik widzi stan na dziś po automatycznej aktualizacji inflacji i wycen, a przy awarii rozpoznaje nieaktualny lub niepełny wynik. | S-02 | FR-003, FR-007, US-01; Non-Functional Requirements: aktualność inflacji; Business Logic | proposed |
-| S-06 | use-production-portfolio | Użytkownik korzysta z uruchomionej aplikacji i własnego aktualnego portfela przez Google na różnych urządzeniach. | S-03, S-04, S-05 | FR-001, US-01; Access Control; Non-Functional Requirements | blocked |
+| ID   | Change ID                           | Outcome (user can …)                                                                                                                   | Prerequisites    | PRD refs                                                                                                               | Status      |
+| ---- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- |
+| F-01 | verified-bond-calculation-rules     | (foundation) Potwierdzono reguły i przypadki odniesienia potrzebne do pierwszej wyceny.                                                | —                | FR-002, FR-003, US-01; Business Logic / Calculation rules; Non-Functional Requirements: dokładność; Open Questions 1–2 | in-progress |
+| S-01 | add-purchase-with-current-interest  | Użytkownik dodaje zakup ROS, EDO lub ROD i po zalogowaniu widzi własną listę z odsetkami na dziś.                                      | F-01             | FR-001, FR-002, FR-003, US-01; Business Logic / Calculation rules; Access Control                                      | blocked     |
+| S-02 | current-portfolio-summary           | Użytkownik widzi nad listą datę stanu, sumę kapitału i sumę odsetek na dziś, z jawną informacją o niepełnych wynikach.                 | S-01             | FR-007, US-01; Business Logic                                                                                          | proposed    |
+| S-03 | edit-purchase-and-refresh-portfolio | Użytkownik otwiera własny zakup, poprawia dane i po zapisie widzi aktualne odsetki oraz podsumowanie.                                  | S-02             | FR-005, FR-003, FR-007; Access Control; Business Logic                                                                 | proposed    |
+| S-04 | filter-purchases-by-date            | Użytkownik zawęża własną listę zakupów według daty zakupu i wraca do pełnej listy.                                                     | S-01             | FR-004, FR-003                                                                                                         | proposed    |
+| S-05 | automatically-current-portfolio     | Użytkownik widzi stan na dziś po automatycznej aktualizacji inflacji i wycen, a przy awarii rozpoznaje nieaktualny lub niepełny wynik. | S-02             | FR-003, FR-007, US-01; Non-Functional Requirements: aktualność inflacji; Business Logic                                | proposed    |
+| S-06 | use-production-portfolio            | Użytkownik korzysta z uruchomionej aplikacji i własnego aktualnego portfela przez Google na różnych urządzeniach.                      | S-03, S-04, S-05 | FR-001, US-01; Access Control; Non-Functional Requirements                                                             | blocked     |
 
 ## Streams
 
 Pomoc w czytaniu równoległych prac. Wiążące pozostają pola Prerequisites; przynależność do strumienia nie dodaje zależności.
 
-| Stream | Theme | Chain | Note |
-| --- | --- | --- | --- |
-| A | Pierwszy wynik i obsługa portfela | `F-01` → `S-01` → `S-02` → `S-03` → `S-06` | S-06 łączy również wyniki B i C; pierwszy wynik powstaje przed pozostałymi funkcjami. |
-| B | Filtrowanie zakupów | `S-04` | Odgałęzienie po S-01, niezależne od podsumowania i automatyzacji. |
-| C | Aktualność portfela | `S-05` | Odgałęzienie po S-02, równoległe do edycji i filtra. |
+| Stream | Theme                             | Chain                                      | Note                                                                                  |
+| ------ | --------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| A      | Pierwszy wynik i obsługa portfela | `F-01` → `S-01` → `S-02` → `S-03` → `S-06` | S-06 łączy również wyniki B i C; pierwszy wynik powstaje przed pozostałymi funkcjami. |
+| B      | Filtrowanie zakupów               | `S-04`                                     | Odgałęzienie po S-01, niezależne od podsumowania i automatyzacji.                     |
+| C      | Aktualność portfela               | `S-05`                                     | Odgałęzienie po S-02, równoległe do edycji i filtra.                                  |
 
 ## Baseline
 
@@ -87,10 +87,9 @@ Stan na 2026-11-18, sprawdzony w kodzie i zapisanych wynikach weryfikacji, nast�
 - **Prerequisites:** —
 - **Parallel with:** —
 - **Blockers:** —
-- **Unknowns:**
-  - Które udokumentowane przypadki potwierdzają zasady dla obsługiwanych emisji, dat granicznych i zaokrągleń oraz jaki najwcześniejszy odczyt inflacji jest potrzebny? To wynik tego zadania, nie warunek rozpoczęcia jego planowania. Owner: osoba implementująca. Block: no.
-  - Czy dostępne są wystarczające wartości odniesienia PKO dla odbioru? Jeśli potrzebne będą dane właściciela, należy uzyskać je bez zapisywania prywatnego portfela w repozytorium. Owner: użytkownik i osoba implementująca. Block: no.
-- **Risk:** Reguły zatwierdzono produktowo, lecz nie potwierdzono wszystkich przypadków; zadanie kończy się dowodami i kryteriami odbioru, bez budowania silnika ani całej warstwy danych.
+- **Unknowns:** Pytania 1–2 mają odpowiedzi w materiale F-01. Końcowy odbiór pięciu kryteriów i przekazania do S-01 pozostaje ręcznym kryterium fazy 3 w `## Progress` planu.
+- **Evidence:** [Rejestr zasad](../../docs/reference/bond-calculation-rules.md) przypisuje 389 emisji do trzech grup, z jawnym ograniczeniem EDO1125 do cache. Najwcześniejszy CPI to 2015-09. [JSON v1](../../docs/reference/bond-calculation-cases.json) zawiera 36 wycen i 12 przypadków daty; [raport](../changes/verified-bond-calculation-rules/verification.md) mapuje pięć kryteriów issue na dowody, w tym dwie kontrole PKO zgodne do grosza osobno dla kapitału i odsetek. Właściciel zaakceptował interpretację D6 i wymaganie właściwej wersji publikacji CPI z D8.
+- **Risk:** Dowody reguł i przypadków nie potwierdzają działania przyszłego silnika. S-01 musi sprawdzić rzeczywistą implementację i konwersję dat, także w workerd; nowe emisje wymagają sprawdzenia warunków. Zakończenie i przeliczenie gotowości zależnych zadań następuje odrębnym procesem odbioru i archiwizacji.
 - **Status:** in-progress
 
 ### Granice fundamentów
@@ -108,13 +107,15 @@ Nie powstają osobne zadania na ponowne logowanie, całą bazę, całe API ani k
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:**
-  - Czy reguły i zakres danych wymagane dla obsługiwanych zakupów mają potwierdzenie zgodne z pytaniami 1–2 PRD? Odpowiedź dostarcza F-01. Owner: osoba implementująca. Block: yes.
+  - Reguły i zakres danych z pytań 1–2 mają dowody w F-01; oczekujemy końcowego odbioru i formalnego zakończenia F-01 przed przeliczeniem gotowości S-01. Owner: użytkownik i osoba implementująca. Block: yes.
 - **Risk:** Pierwszy widoczny wynik musi być wiarygodny; zapis zakupu pozostaje możliwy przy braku danych, lecz odsetki są wtedy jawnie niedostępne.
 - **Status:** blocked
 
 Zakres obejmuje obowiązkowe parametry z FR-002, nominał 100 PLN, obsługiwane zakupy od 2014-11-15 i trwałość danych po ponownym logowaniu. Istniejące logowanie oraz izolacja właściciela są użyte przez nową funkcję i ponownie sprawdzone dla jej przebiegu. Lista pokazuje wszystkie wymagane kolumny i przycisk "Dodaj nowe".
 
 Pierwsza wycena integruje zweryfikowaną historię GUS z własnym obliczeniem dla ROS, EDO i ROD. Obowiązują reguły kapitalizacji, deflacji, końca emisji i początku dzisiejszego dnia w Europe/Warsaw. Dodanie przelicza wynik od razu. Odbiór obejmuje tolerancję PKO i dokładne zero wskazane w PRD. Nie odkładamy wszystkich rodzajów poza jednym do niejawnego późniejszego etapu.
+
+Kontraktem wejściowym są [zasady F-01](../../docs/reference/bond-calculation-rules.md), [JSON v1](../../docs/reference/bond-calculation-cases.json) i [rejestr kontraktów](../../docs/reference/contract-surfaces.md#bond-calculation-reference-contract). Historia zaczyna się od CPI 2015-09 i zachowuje publikacje właściwe przy ustalaniu stóp, bez nadpisywania ustalonych okresów późniejszymi rewizjami CSV zgodnie z D8. Zestaw odniesienia ma sprawdzać rzeczywisty silnik i wybór daty, także w workerd.
 
 Na tym etapie wystarcza zweryfikowane zasilenie historią i sprawdzenie daty wyniku przy odczycie; automatyczne odnawianie źródła oraz obsługa cyklicznych uruchomień należą do S-05. Wynik sprzed dzisiejszego dnia nie może być podpisany jako dzisiejszy. Podsumowanie portfela pozostaje w S-02.
 
@@ -197,25 +198,25 @@ Przed udostępnieniem należy rozstrzygnąć zapisany w planie wdrożenia warune
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID | Suggested issue title | Ready for `/10x-plan` | Notes | GitHub issue |
-| --- | --- | --- | --- | --- | --- |
-| F-01 | verified-bond-calculation-rules | Potwierdzić reguły wyceny i przypadki odniesienia | yes | Plan przygotowany; następny krok: przegląd planu. F-01 nadal blokuje S-01. | [#1](https://github.com/wstejka/asset-ledger/issues/1) |
-| S-01 | add-purchase-with-current-interest | Dodać zakup i zobaczyć prywatną listę z odsetkami na dziś | no | F-01 oraz pytania 1–2 muszą zostać rozstrzygnięte. | [#2](https://github.com/wstejka/asset-ledger/issues/2) |
-| S-02 | current-portfolio-summary | Pokazać kompletne lub jawnie niepełne podsumowanie portfela | no | Po S-01. | [#3](https://github.com/wstejka/asset-ledger/issues/3) |
-| S-03 | edit-purchase-and-refresh-portfolio | Poprawić zakup i od razu zobaczyć aktualny portfel | no | Po S-02; równolegle z S-04 i S-05. | [#4](https://github.com/wstejka/asset-ledger/issues/4) |
-| S-04 | filter-purchases-by-date | Filtrować listę według daty zakupu | no | Po S-01; równolegle z S-02. | [#5](https://github.com/wstejka/asset-ledger/issues/5) |
-| S-05 | automatically-current-portfolio | Automatycznie aktualizować portfel i jawnie obsługiwać awarie | no | Po S-02; wybór monitorowania do zakończenia. | [#6](https://github.com/wstejka/asset-ledger/issues/6) |
-| S-06 | use-production-portfolio | Uruchomić i odebrać prywatny portfel na różnych urządzeniach | no | Po S-03, S-04, S-05 oraz rozstrzygnięciu pytania 3. | [#7](https://github.com/wstejka/asset-ledger/issues/7) |
+| Roadmap ID | Change ID                           | Suggested issue title                                         | Ready for `/10x-plan` | Notes                                                                                                                                  | GitHub issue                                           |
+| ---------- | ----------------------------------- | ------------------------------------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| F-01       | verified-bond-calculation-rules     | Potwierdzić reguły wyceny i przypadki odniesienia             | yes                   | Materiał faz 1–2 odebrany; przygotowano końcowe przekazanie i mapowanie kryteriów. Pozostają odbiór fazy 3 i właściwe zamknięcie F-01. | [#1](https://github.com/wstejka/asset-ledger/issues/1) |
+| S-01       | add-purchase-with-current-interest  | Dodać zakup i zobaczyć prywatną listę z odsetkami na dziś     | no                    | Pytania 1–2 mają odpowiedzi i dowody; gotowość przeliczyć po końcowym odbiorze i zakończeniu F-01.                                     | [#2](https://github.com/wstejka/asset-ledger/issues/2) |
+| S-02       | current-portfolio-summary           | Pokazać kompletne lub jawnie niepełne podsumowanie portfela   | no                    | Po S-01.                                                                                                                               | [#3](https://github.com/wstejka/asset-ledger/issues/3) |
+| S-03       | edit-purchase-and-refresh-portfolio | Poprawić zakup i od razu zobaczyć aktualny portfel            | no                    | Po S-02; równolegle z S-04 i S-05.                                                                                                     | [#4](https://github.com/wstejka/asset-ledger/issues/4) |
+| S-04       | filter-purchases-by-date            | Filtrować listę według daty zakupu                            | no                    | Po S-01; równolegle z S-02.                                                                                                            | [#5](https://github.com/wstejka/asset-ledger/issues/5) |
+| S-05       | automatically-current-portfolio     | Automatycznie aktualizować portfel i jawnie obsługiwać awarie | no                    | Po S-02; wybór monitorowania do zakończenia.                                                                                           | [#6](https://github.com/wstejka/asset-ledger/issues/6) |
+| S-06       | use-production-portfolio            | Uruchomić i odebrać prywatny portfel na różnych urządzeniach  | no                    | Po S-03, S-04, S-05 oraz rozstrzygnięciu pytania 3.                                                                                    | [#7](https://github.com/wstejka/asset-ledger/issues/7) |
 
 ## Open Roadmap Questions
 
-1. Dokładny początek danych inflacji ma pokrywać okresy wymagane do obliczeń zakupów z ostatnich 12 lat, zgodnie z zatwierdzoną regułą wyboru wskaźnika. Stała granica zakupów to 2014-11-15. Konkretny najwcześniejszy potrzebny odczyt należy wyznaczyć zgodnie z regułami okresów przed implementacją. Właściciel: osoba implementująca. Źródło GUS i sekcja ustalone; sprawdzanie raz dziennie z opóźnieniem do 24 godzin po publikacji.
+1. Rozstrzygnięte w F-01: najwcześniejszy wymagany CPI to **2015-09**, ogłoszony 2015-10-15, dla pierwszej indeksacji EDO1124 kupionej 2014-11-15, rozpoczynającej się 2015-11-15. ROS i ROD występują od października 2016 i nie przesuwają dolnej granicy. Źródła i wyprowadzenie: [Inflation coverage](../../docs/reference/bond-calculation-rules.md#inflation-coverage). D8 wymaga zachowania publikacji właściwej przy ustalaniu okresu, także gdy bieżący CSV zawiera późniejszą korektę.
 
-   Owner: osoba implementująca. Block: S-01; wynik przejmuje S-05. Rozwiązuje F-01.
+   Owner: osoba implementująca. Wynik przejmują S-01 i S-05. Odpowiedź dostarczona; gotowość S-01 pozostaje do przeliczenia po końcowym odbiorze i zakończeniu F-01. Pytanie 3 o aktualność danych pozostaje otwarte.
 
-2. Weryfikacja przed implementacją: potwierdzić zatwierdzone zasady dla obsługiwanych emisji, w tym daty graniczne takie jak 29 lutego, dokładnie pół grosza oraz zgodność dziennej wyceny z oficjalnymi tabelami lub PKO. Podstawowe reguły są zatwierdzone w sekcji Calculation rules. Właściciel: osoba implementująca; przed wdrożeniem obliczeń.
+2. Rozstrzygnięte w F-01 w zakresie reguł i odniesień: [rejestr](../../docs/reference/bond-calculation-rules.md) obejmuje 389 emisji w trzech grupach, [JSON v1](../../docs/reference/bond-calculation-cases.json) ma 36 wycen i 12 przypadków daty, a [raport](../changes/verified-bond-calculation-rules/verification.md) wiąże pięć kryteriów z dowodami. Oficjalne tabele EDO/ROS/ROD potwierdzają granice i HALF_UP, a dwie prywatne kontrole PKO dały zgodność do grosza osobno dla kapitału i odsetek. Zachowano ograniczenie cache EDO1125, zaakceptowaną interpretację D6 i właściwe wersje publikacji CPI z D8.
 
-   Owner: osoba implementująca. Block: S-01; wynik przejmują S-02, S-03 i S-05. Rozwiązuje F-01. PKO pozostaje rozstrzygającym odniesieniem, tolerancja wynosi najwyżej 0,1% osobno dla kapitału i odsetek, a odniesienie 0,00 PLN wymaga dokładnego zera.
+   Owner: użytkownik i osoba implementująca. Wynik przejmują S-01, S-02, S-03 i S-05. Pozostają końcowy odbiór i zakończenie F-01 oraz przyszłe testy rzeczywistego silnika i konwersji UTC w S-01, również w workerd. PKO nadal rozstrzyga odbiór, tolerancja wynosi najwyżej 0,1% osobno dla kapitału i odsetek, a odniesienie 0,00 PLN wymaga dokładnego zera. Prywatne dane zakupów i kwoty pozostają poza repozytorium.
 
 3. Jak spełnić wymaganie uwzględnienia nowych danych inflacji najwyżej 24 godziny po publikacji przy zatwierdzonym sprawdzaniu raz dziennie, również gdy wystąpi awaria lub pominięte uruchomienie?
 
