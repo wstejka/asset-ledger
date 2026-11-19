@@ -1,0 +1,1153 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "id": "edo0234-purchase-day",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO0234",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2024-02-01",
+      "quantity": 1,
+      "firstYearRate": "6.80",
+      "margin": "1.25",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "0.00"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-edo0234-p1"],
+        "locator": "page 1; row 01 / 2024-02",
+        "derivation": "Official row 01 / 2024-02: 0.00 PLN; a=0, period 2024-02-01..2025-02-01, ACT=366."
+      },
+      "tags": ["purchase-today"]
+    },
+    {
+      "id": "edo0234-first-day",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO0234",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2024-02-02",
+      "quantity": 1,
+      "firstYearRate": "6.80",
+      "margin": "1.25",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "0.02"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-edo0234-p1"],
+        "locator": "page 1; row 02 / 2024-02",
+        "derivation": "Official row 02 / 2024-02: 0.02 PLN; a=1, ACT=366; first period 2024-02-01..2025-02-01."
+      },
+      "tags": ["first-accrual-day", "actual-366"]
+    },
+    {
+      "id": "edo0234-leap-day",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO0234",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2024-02-29",
+      "quantity": 1,
+      "firstYearRate": "6.80",
+      "margin": "1.25",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "0.52"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-edo0234-p1"],
+        "locator": "page 1; row 29 / 2024-02",
+        "derivation": "Official row 29 / 2024-02: 0.52 PLN; a=28, ACT=366, start included and valuation excluded."
+      },
+      "tags": ["leap-day", "actual-366"]
+    },
+    {
+      "id": "edo0234-march-first",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO0234",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2024-03-01",
+      "quantity": 1,
+      "firstYearRate": "6.80",
+      "margin": "1.25",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "0.54"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-edo0234-p1"],
+        "locator": "page 1; row 01 / 2024-03",
+        "derivation": "Official row 01 / 2024-03: 0.54 PLN; a=29, ACT=366; period 2024-02-01..2025-02-01."
+      },
+      "tags": ["actual-366"]
+    },
+    {
+      "id": "edo0234-first-anniversary",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO0234",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2025-02-01",
+      "quantity": 1,
+      "firstYearRate": "6.80",
+      "margin": "1.25",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "6.80"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-edo0234-p1"],
+        "locator": "page 1; row 01 / 2025-02",
+        "derivation": "Official row 01 / 2025-02: 6.80 PLN. Full first period has366days. New period a=0; its CPI is not needed to establish completed first-year interest."
+      },
+      "tags": ["anniversary", "actual-366"]
+    },
+    {
+      "id": "ros0230-purchase-day",
+      "ruleGroupId": "ros-annual-capitalized-6",
+      "bondType": "ROS",
+      "issue": "ROS0230",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2024-02-01",
+      "quantity": 1,
+      "firstYearRate": "6.75",
+      "margin": "1.75",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "0.00"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-ros0230-p1"],
+        "locator": "page 1; row 01 / 2024-02",
+        "derivation": "Official row 01 / 2024-02: 0.00 PLN; a=0, period 2024-02-01..2025-02-01, ACT=366."
+      },
+      "tags": ["purchase-today"]
+    },
+    {
+      "id": "ros0230-first-day",
+      "ruleGroupId": "ros-annual-capitalized-6",
+      "bondType": "ROS",
+      "issue": "ROS0230",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2024-02-02",
+      "quantity": 1,
+      "firstYearRate": "6.75",
+      "margin": "1.75",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "0.02"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-ros0230-p1"],
+        "locator": "page 1; row 02 / 2024-02",
+        "derivation": "Official row 02 / 2024-02: 0.02 PLN; a=1, ACT=366; first period 2024-02-01..2025-02-01."
+      },
+      "tags": ["first-accrual-day", "actual-366"]
+    },
+    {
+      "id": "ros0230-leap-day",
+      "ruleGroupId": "ros-annual-capitalized-6",
+      "bondType": "ROS",
+      "issue": "ROS0230",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2024-02-29",
+      "quantity": 1,
+      "firstYearRate": "6.75",
+      "margin": "1.75",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "0.52"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-ros0230-p1"],
+        "locator": "page 1; row 29 / 2024-02",
+        "derivation": "Official row 29 / 2024-02: 0.52 PLN; a=28, ACT=366, start included and valuation excluded."
+      },
+      "tags": ["leap-day", "actual-366"]
+    },
+    {
+      "id": "ros0230-march-first",
+      "ruleGroupId": "ros-annual-capitalized-6",
+      "bondType": "ROS",
+      "issue": "ROS0230",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2024-03-01",
+      "quantity": 1,
+      "firstYearRate": "6.75",
+      "margin": "1.75",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "0.53"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-ros0230-p1"],
+        "locator": "page 1; row 01 / 2024-03",
+        "derivation": "Official row 01 / 2024-03: 0.53 PLN; a=29, ACT=366; period 2024-02-01..2025-02-01."
+      },
+      "tags": ["actual-366"]
+    },
+    {
+      "id": "ros0230-first-anniversary",
+      "ruleGroupId": "ros-annual-capitalized-6",
+      "bondType": "ROS",
+      "issue": "ROS0230",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2025-02-01",
+      "quantity": 1,
+      "firstYearRate": "6.75",
+      "margin": "1.75",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "6.75"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-ros0230-p1"],
+        "locator": "page 1; row 01 / 2025-02",
+        "derivation": "Official row 01 / 2025-02: 6.75 PLN. Full first period has366days. New period a=0; its CPI is not needed to establish completed first-year interest."
+      },
+      "tags": ["anniversary", "actual-366"]
+    },
+    {
+      "id": "ros0230-exact-half",
+      "ruleGroupId": "ros-annual-capitalized-6",
+      "bondType": "ROS",
+      "issue": "ROS0230",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2024-08-02",
+      "quantity": 1,
+      "firstYearRate": "6.75",
+      "margin": "1.75",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "3.38"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-ros0230-p1"],
+        "locator": "page 1; row 02 / 2024-08",
+        "derivation": "Official row 02 / 2024-08 = 3.38 PLN. a=183, ACT=366, period2024-02-01..2025-02-01; exact interest 6.75*183/366 = 27/8 PLN, rounded half-up. ROD result3.53 distinguishes half-even3.52."
+      },
+      "tags": ["half-cent", "actual-366"]
+    },
+    {
+      "id": "rod0236-purchase-day",
+      "ruleGroupId": "rod-annual-capitalized-12",
+      "bondType": "ROD",
+      "issue": "ROD0236",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2024-02-01",
+      "quantity": 1,
+      "firstYearRate": "7.05",
+      "margin": "2.00",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "0.00"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-rod0236-p1"],
+        "locator": "page 1; row 01 / 2024-02",
+        "derivation": "Official row 01 / 2024-02: 0.00 PLN; a=0, period 2024-02-01..2025-02-01, ACT=366."
+      },
+      "tags": ["purchase-today"]
+    },
+    {
+      "id": "rod0236-first-day",
+      "ruleGroupId": "rod-annual-capitalized-12",
+      "bondType": "ROD",
+      "issue": "ROD0236",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2024-02-02",
+      "quantity": 1,
+      "firstYearRate": "7.05",
+      "margin": "2.00",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "0.02"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-rod0236-p1"],
+        "locator": "page 1; row 02 / 2024-02",
+        "derivation": "Official row 02 / 2024-02: 0.02 PLN; a=1, ACT=366; first period 2024-02-01..2025-02-01."
+      },
+      "tags": ["first-accrual-day", "actual-366"]
+    },
+    {
+      "id": "rod0236-leap-day",
+      "ruleGroupId": "rod-annual-capitalized-12",
+      "bondType": "ROD",
+      "issue": "ROD0236",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2024-02-29",
+      "quantity": 1,
+      "firstYearRate": "7.05",
+      "margin": "2.00",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "0.54"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-rod0236-p1"],
+        "locator": "page 1; row 29 / 2024-02",
+        "derivation": "Official row 29 / 2024-02: 0.54 PLN; a=28, ACT=366, start included and valuation excluded."
+      },
+      "tags": ["leap-day", "actual-366"]
+    },
+    {
+      "id": "rod0236-march-first",
+      "ruleGroupId": "rod-annual-capitalized-12",
+      "bondType": "ROD",
+      "issue": "ROD0236",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2024-03-01",
+      "quantity": 1,
+      "firstYearRate": "7.05",
+      "margin": "2.00",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "0.56"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-rod0236-p1"],
+        "locator": "page 1; row 01 / 2024-03",
+        "derivation": "Official row 01 / 2024-03: 0.56 PLN; a=29, ACT=366; period 2024-02-01..2025-02-01."
+      },
+      "tags": ["actual-366"]
+    },
+    {
+      "id": "rod0236-first-anniversary",
+      "ruleGroupId": "rod-annual-capitalized-12",
+      "bondType": "ROD",
+      "issue": "ROD0236",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2025-02-01",
+      "quantity": 1,
+      "firstYearRate": "7.05",
+      "margin": "2.00",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "7.05"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-rod0236-p1"],
+        "locator": "page 1; row 01 / 2025-02",
+        "derivation": "Official row 01 / 2025-02: 7.05 PLN. Full first period has366days. New period a=0; its CPI is not needed to establish completed first-year interest."
+      },
+      "tags": ["anniversary", "actual-366"]
+    },
+    {
+      "id": "rod0236-exact-half",
+      "ruleGroupId": "rod-annual-capitalized-12",
+      "bondType": "ROD",
+      "issue": "ROD0236",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2024-08-02",
+      "quantity": 1,
+      "firstYearRate": "7.05",
+      "margin": "2.00",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "3.53"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-rod0236-p1"],
+        "locator": "page 1; row 02 / 2024-08",
+        "derivation": "Official row 02 / 2024-08 = 3.53 PLN. a=183, ACT=366, period2024-02-01..2025-02-01; exact interest 7.05*183/366 = 141/40 PLN, rounded half-up. ROD result3.53 distinguishes half-even3.52."
+      },
+      "tags": ["half-cent", "actual-366"]
+    },
+    {
+      "id": "edo0333-exact-half",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO0333",
+      "purchaseDate": "2023-03-01",
+      "valuationDate": "2023-08-31",
+      "quantity": 1,
+      "firstYearRate": "7.25",
+      "margin": "1.25",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "3.63"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-edo0333-p1"],
+        "locator": "page1; row31 / 2023-08",
+        "derivation": "Official row31/Aug2023=3.63 PLN. Period2023-03-01..2024-03-01 ACT366, a183. Exact interest7.25*183/366=3.625; half-up3.63 whereas half-even3.62."
+      },
+      "tags": ["half-cent", "actual-366"]
+    },
+    {
+      "id": "edo0333-below-half",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO0333",
+      "purchaseDate": "2023-03-01",
+      "valuationDate": "2023-08-31",
+      "quantity": 1,
+      "firstYearRate": "7.249998",
+      "margin": "1.25",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "3.62"
+      },
+      "evidence": {
+        "kind": "synthetic-derived",
+        "sourceIds": ["mf-list-edo0333", "mf-table-edo0333-p1"],
+        "locator": "Calculation rules; source appendix 1–3; independent derivation below",
+        "derivation": "SYNTHETIC user-supplied first-year rate7.249998%; same366-day period and183elapsed days. Exact interest=7.249998/2=3624999/1000000; apply accepted half-up rule. This modified rate is not historical EDO0333 pricing."
+      },
+      "tags": ["below-half-cent", "actual-366"]
+    },
+    {
+      "id": "edo0333-above-half",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO0333",
+      "purchaseDate": "2023-03-01",
+      "valuationDate": "2023-08-31",
+      "quantity": 1,
+      "firstYearRate": "7.250002",
+      "margin": "1.25",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "3.63"
+      },
+      "evidence": {
+        "kind": "synthetic-derived",
+        "sourceIds": ["mf-list-edo0333", "mf-table-edo0333-p1"],
+        "locator": "Calculation rules; source appendix 1–3; independent derivation below",
+        "derivation": "SYNTHETIC user-supplied first-year rate7.250002%; same366-day period and183elapsed days. Exact interest=7.250002/2=3625001/1000000; apply accepted half-up rule. This modified rate is not historical EDO0333 pricing."
+      },
+      "tags": ["above-half-cent", "actual-366"]
+    },
+    {
+      "id": "edo0333-three-bonds-half",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO0333",
+      "purchaseDate": "2023-03-01",
+      "valuationDate": "2023-08-31",
+      "quantity": 3,
+      "firstYearRate": "7.25",
+      "margin": "1.25",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "300.00",
+        "interestPln": "10.89"
+      },
+      "evidence": {
+        "kind": "synthetic-derived",
+        "sourceIds": ["mf-table-edo0333-p1"],
+        "locator": "Calculation rules; source appendix 1–3; independent derivation below",
+        "derivation": "Official per-bond interest3.63; quantity3 gives10.89 after per-bond rounding. Rounding aggregate raw3*3.625=10.875 would incorrectly yield10.88. Quantity is a synthetic fixture parameter."
+      },
+      "tags": ["quantity-rounding", "half-cent"]
+    },
+    {
+      "id": "edo0425-half-in-second-year",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO0425",
+      "purchaseDate": "2015-04-01",
+      "valuationDate": "2016-08-25",
+      "quantity": 1,
+      "firstYearRate": "2.50",
+      "margin": "1.50",
+      "inflationObservations": [
+        {
+          "dataMonth": "2016-02",
+          "publicationDate": "2016-03-15",
+          "index": "99.2",
+          "sourceId": "gus-cpi-feb2016-publication"
+        }
+      ],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "3.12"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-edo0425-p2", "gus-cpi-feb2016-publication"],
+        "locator": "page1; row25 / 2016-08; GUS release15March2016",
+        "derivation": "Official row25/Aug2016=3.12 PLN. First completed-year base102.5; second period2016-04-01..2017-04-01 has365days, a146. CPI99.2 has floor0, rate1.5%. Exact value102.5*(1+0.015*146/365)=103.115. February2016 data were published15March2016, not February."
+      },
+      "tags": ["half-cent", "actual-365", "deflation-floor"]
+    },
+    {
+      "id": "edo1124-purchase-lower-bound",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO1124",
+      "purchaseDate": "2014-11-15",
+      "valuationDate": "2014-11-15",
+      "quantity": 1,
+      "firstYearRate": "3.00",
+      "margin": "1.50",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "0.00"
+      },
+      "evidence": {
+        "kind": "synthetic-derived",
+        "sourceIds": ["mf-list-edo1124"],
+        "locator": "Calculation rules; source appendix 1–3; independent derivation below",
+        "derivation": "Supported cutoff2014-11-15; initial period2014-11-15..2015-11-15, a0/365. Nominal100 and zero accrued days give zero interest. Public synthetic purchase, not owner data."
+      },
+      "tags": ["purchase-lower-bound", "purchase-today"]
+    },
+    {
+      "id": "edo1124-before-second-anniversary",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO1124",
+      "purchaseDate": "2014-11-15",
+      "valuationDate": "2016-11-14",
+      "quantity": 1,
+      "firstYearRate": "3.00",
+      "margin": "1.50",
+      "inflationObservations": [
+        {
+          "dataMonth": "2015-09",
+          "publicationDate": "2015-10-15",
+          "index": "99.2",
+          "sourceId": "gus-cpi-sep2015-publication"
+        }
+      ],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "4.54"
+      },
+      "evidence": {
+        "kind": "synthetic-derived",
+        "sourceIds": ["mf-list-edo1124", "gus-cpi-sep2015-publication"],
+        "locator": "Calculation rules; source appendix 1–3; independent derivation below",
+        "derivation": "Independent exact derivation: first-year base103; second period2015-11-15..2016-11-15 ACT366; a365. Interest=103*(1+0.015*365/366)-100=4.5407786885... ->4.54. CPI99.2 floors to zero."
+      },
+      "tags": ["anniversary-before", "deflation-floor", "actual-366"]
+    },
+    {
+      "id": "edo1124-second-anniversary",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO1124",
+      "purchaseDate": "2014-11-15",
+      "valuationDate": "2016-11-15",
+      "quantity": 1,
+      "firstYearRate": "3.00",
+      "margin": "1.50",
+      "inflationObservations": [
+        {
+          "dataMonth": "2015-09",
+          "publicationDate": "2015-10-15",
+          "index": "99.2",
+          "sourceId": "gus-cpi-sep2015-publication"
+        }
+      ],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "4.55"
+      },
+      "evidence": {
+        "kind": "synthetic-derived",
+        "sourceIds": ["mf-list-edo1124", "gus-cpi-sep2015-publication"],
+        "locator": "Calculation rules; source appendix 1–3; independent derivation below",
+        "derivation": "Two completed periods:100*1.03*1.015=104.545 exactly; half-up total104.55, interest4.55. New period a0. No intermediate rounding before the final output."
+      },
+      "tags": ["anniversary", "multi-year-capitalization", "deflation-floor"]
+    },
+    {
+      "id": "edo1124-day-after-second-anniversary",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO1124",
+      "purchaseDate": "2014-11-15",
+      "valuationDate": "2016-11-16",
+      "quantity": 1,
+      "firstYearRate": "3.00",
+      "margin": "1.50",
+      "inflationObservations": [
+        {
+          "dataMonth": "2015-09",
+          "publicationDate": "2015-10-15",
+          "index": "99.2",
+          "sourceId": "gus-cpi-sep2015-publication"
+        },
+        {
+          "dataMonth": "2016-09",
+          "publicationDate": "2016-10-11",
+          "index": "99.5",
+          "sourceId": "gus-cpi-sep2016-publication"
+        }
+      ],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "4.55"
+      },
+      "evidence": {
+        "kind": "synthetic-derived",
+        "sourceIds": ["mf-list-edo1124", "gus-cpi-sep2015-publication", "gus-cpi-sep2016-publication"],
+        "locator": "Calculation rules; source appendix 1–3; independent derivation below",
+        "derivation": "Independent exact derivation for the adjacent day: third period2016-11-15..2017-11-15 ACT365, a1. Interest104.545*(1+0.015/365)-100=4.5492963698... ->4.55; both earlier CPI observations are actual GUS releases."
+      },
+      "tags": ["anniversary-after", "multi-year-capitalization", "actual-365"]
+    },
+    {
+      "id": "edo1124-after-second-anniversary",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO1124",
+      "purchaseDate": "2014-11-15",
+      "valuationDate": "2016-11-17",
+      "quantity": 1,
+      "firstYearRate": "3.00",
+      "margin": "1.50",
+      "inflationObservations": [
+        {
+          "dataMonth": "2015-09",
+          "publicationDate": "2015-10-15",
+          "index": "99.2",
+          "sourceId": "gus-cpi-sep2015-publication"
+        },
+        {
+          "dataMonth": "2016-09",
+          "publicationDate": "2016-10-11",
+          "index": "99.5",
+          "sourceId": "gus-cpi-sep2016-publication"
+        }
+      ],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "4.55"
+      },
+      "evidence": {
+        "kind": "official-table",
+        "sourceIds": ["mf-table-edo1124-p3", "gus-cpi-sep2015-publication", "gus-cpi-sep2016-publication"],
+        "locator": "page1; row03 / 2016-11; footnote14-day purchase shift",
+        "derivation": "Official row3/Nov2016=4.55 for purchase1Nov2014. Table footnote permits14-day shift: purchase15Nov2014 and valuation17Nov2016. Third period2016-11-15..2017-11-15 ACT365, a2. Exact104.545*(1+.015*2/365)-100=4.5535927397... ->4.55. Annual cent-rounding would give4.56. Input obeys app cutoff."
+      },
+      "tags": ["anniversary-after", "multi-year-capitalization", "actual-365"]
+    },
+    {
+      "id": "edo1124-synthetic-zero-cpi",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO1124",
+      "purchaseDate": "2014-11-15",
+      "valuationDate": "2016-11-15",
+      "quantity": 1,
+      "firstYearRate": "3.00",
+      "margin": "1.50",
+      "inflationObservations": [
+        {
+          "dataMonth": "2015-09",
+          "publicationDate": "2015-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        }
+      ],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "4.55"
+      },
+      "evidence": {
+        "kind": "synthetic-derived",
+        "sourceIds": ["mf-list-edo1124"],
+        "locator": "Calculation rules; source appendix 1–3; independent derivation below",
+        "derivation": "SYNTHETIC CPI index100.0 and scenario publicationDate, not actual GUS history; sourceId supports the rule, not this invented observation. Two full periods:103*(1+0.015+max(100.0-100,0)/100)-100=909/200. No intermediate cent rounding."
+      },
+      "tags": ["zero-inflation", "anniversary"]
+    },
+    {
+      "id": "edo1124-synthetic-positive-cpi",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO1124",
+      "purchaseDate": "2014-11-15",
+      "valuationDate": "2016-11-15",
+      "quantity": 1,
+      "firstYearRate": "3.00",
+      "margin": "1.50",
+      "inflationObservations": [
+        {
+          "dataMonth": "2015-09",
+          "publicationDate": "2015-10-15",
+          "index": "102.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        }
+      ],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "6.61"
+      },
+      "evidence": {
+        "kind": "synthetic-derived",
+        "sourceIds": ["mf-list-edo1124"],
+        "locator": "Calculation rules; source appendix 1–3; independent derivation below",
+        "derivation": "SYNTHETIC CPI index102.0 and scenario publicationDate, not actual GUS history; sourceId supports the rule, not this invented observation. Two full periods:103*(1+0.015+max(102.0-100,0)/100)-100=1321/200. No intermediate cent rounding."
+      },
+      "tags": ["positive-inflation", "anniversary"]
+    },
+    {
+      "id": "edo0234-missing-cpi",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO0234",
+      "purchaseDate": "2024-02-01",
+      "valuationDate": "2025-02-02",
+      "quantity": 1,
+      "firstYearRate": "6.80",
+      "margin": "1.25",
+      "inflationObservations": [],
+      "expected": {
+        "status": "unavailable",
+        "capitalPln": "100.00",
+        "interestPln": null
+      },
+      "evidence": {
+        "kind": "synthetic-derived",
+        "sourceIds": ["mf-list-edo0234"],
+        "locator": "Calculation rules; source appendix 1–3; independent derivation below",
+        "derivation": "After completed first-year value106.8, second period2025-02-01..2026-02-01 has a1/365 but required CPI observation is intentionally absent. Capital remains100; interest is unavailable, not0.00."
+      },
+      "tags": ["missing-cpi"]
+    },
+    {
+      "id": "edo0333-calendar-dst-start",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO0333",
+      "purchaseDate": "2023-03-01",
+      "valuationDate": "2023-03-26",
+      "quantity": 1,
+      "firstYearRate": "7.25",
+      "margin": "1.25",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "0.50"
+      },
+      "evidence": {
+        "kind": "synthetic-derived",
+        "sourceIds": ["mf-list-edo0333"],
+        "locator": "Calculation rules; source appendix 1–3; independent derivation below",
+        "derivation": "Calendar arithmetic only; period2023-03-01..2024-03-01 ACT366, elapsed25 days. Interest=7.25*25/366, rounded half-up. Local23/25-hour days still each count as one calendar day. Instant selection is covered separately by dateSelectionCases."
+      },
+      "tags": ["dst-start", "actual-366"]
+    },
+    {
+      "id": "edo0333-calendar-dst-end",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO0333",
+      "purchaseDate": "2023-03-01",
+      "valuationDate": "2023-10-29",
+      "quantity": 1,
+      "firstYearRate": "7.25",
+      "margin": "1.25",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "4.79"
+      },
+      "evidence": {
+        "kind": "synthetic-derived",
+        "sourceIds": ["mf-list-edo0333"],
+        "locator": "Calculation rules; source appendix 1–3; independent derivation below",
+        "derivation": "Calendar arithmetic only; period2023-03-01..2024-03-01 ACT366, elapsed242 days. Interest=7.25*242/366, rounded half-up. Local23/25-hour days still each count as one calendar day. Instant selection is covered separately by dateSelectionCases."
+      },
+      "tags": ["dst-end", "actual-366"]
+    },
+    {
+      "id": "edo0333-calendar-year-boundary",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO0333",
+      "purchaseDate": "2023-03-01",
+      "valuationDate": "2024-01-01",
+      "quantity": 1,
+      "firstYearRate": "7.25",
+      "margin": "1.25",
+      "inflationObservations": [],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "6.06"
+      },
+      "evidence": {
+        "kind": "synthetic-derived",
+        "sourceIds": ["mf-list-edo0333"],
+        "locator": "Calculation rules; source appendix 1–3; independent derivation below",
+        "derivation": "Calendar arithmetic only; period2023-03-01..2024-03-01 ACT366, elapsed306 days. Interest=7.25*306/366, rounded half-up. Local23/25-hour days still each count as one calendar day. Instant selection is covered separately by dateSelectionCases."
+      },
+      "tags": ["year-boundary", "actual-366"]
+    },
+    {
+      "id": "edo1124-synthetic-maturity",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO1124",
+      "purchaseDate": "2014-11-15",
+      "valuationDate": "2024-11-15",
+      "quantity": 1,
+      "firstYearRate": "3.00",
+      "margin": "0.00",
+      "inflationObservations": [
+        {
+          "dataMonth": "2015-09",
+          "publicationDate": "2015-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        },
+        {
+          "dataMonth": "2016-09",
+          "publicationDate": "2016-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        },
+        {
+          "dataMonth": "2017-09",
+          "publicationDate": "2017-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        },
+        {
+          "dataMonth": "2018-09",
+          "publicationDate": "2018-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        },
+        {
+          "dataMonth": "2019-09",
+          "publicationDate": "2019-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        },
+        {
+          "dataMonth": "2020-09",
+          "publicationDate": "2020-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        },
+        {
+          "dataMonth": "2021-09",
+          "publicationDate": "2021-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        },
+        {
+          "dataMonth": "2022-09",
+          "publicationDate": "2022-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        },
+        {
+          "dataMonth": "2023-09",
+          "publicationDate": "2023-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        }
+      ],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "3.00"
+      },
+      "evidence": {
+        "kind": "synthetic-derived",
+        "sourceIds": ["mf-list-edo1124"],
+        "locator": "Calculation rules; source appendix 1–3; independent derivation below",
+        "derivation": "SYNTHETIC controlled profile: first-year3%, margin0%, all nine subsequent CPI indexes100.0 and listed publicationDates are scenario assumptions, not GUS historical values. Source IDs identify the rule being exercised. Terminal value100*1.03*(1+0)^9=103.00 on2024-11-15; later date must clamp to the same3.00 interest. No future emission history is asserted."
+      },
+      "tags": ["maturity", "multi-year-capitalization"]
+    },
+    {
+      "id": "edo1124-synthetic-after-maturity",
+      "ruleGroupId": "edo-annual-capitalized-10",
+      "bondType": "EDO",
+      "issue": "EDO1124",
+      "purchaseDate": "2014-11-15",
+      "valuationDate": "2024-11-16",
+      "quantity": 1,
+      "firstYearRate": "3.00",
+      "margin": "0.00",
+      "inflationObservations": [
+        {
+          "dataMonth": "2015-09",
+          "publicationDate": "2015-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        },
+        {
+          "dataMonth": "2016-09",
+          "publicationDate": "2016-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        },
+        {
+          "dataMonth": "2017-09",
+          "publicationDate": "2017-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        },
+        {
+          "dataMonth": "2018-09",
+          "publicationDate": "2018-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        },
+        {
+          "dataMonth": "2019-09",
+          "publicationDate": "2019-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        },
+        {
+          "dataMonth": "2020-09",
+          "publicationDate": "2020-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        },
+        {
+          "dataMonth": "2021-09",
+          "publicationDate": "2021-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        },
+        {
+          "dataMonth": "2022-09",
+          "publicationDate": "2022-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        },
+        {
+          "dataMonth": "2023-09",
+          "publicationDate": "2023-10-15",
+          "index": "100.0",
+          "sourceId": "mf-list-edo1124",
+          "synthetic": true
+        }
+      ],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "3.00"
+      },
+      "evidence": {
+        "kind": "synthetic-derived",
+        "sourceIds": ["mf-list-edo1124"],
+        "locator": "Calculation rules; source appendix 1–3; independent derivation below",
+        "derivation": "SYNTHETIC controlled profile: first-year3%, margin0%, all nine subsequent CPI indexes100.0 and listed publicationDates are scenario assumptions, not GUS historical values. Source IDs identify the rule being exercised. Terminal value100*1.03*(1+0)^9=103.00 on2024-11-15; later date must clamp to the same3.00 interest. No future emission history is asserted."
+      },
+      "tags": ["after-maturity", "multi-year-capitalization"]
+    },
+    {
+      "id": "rod0336-original-january-publication",
+      "ruleGroupId": "rod-annual-capitalized-12",
+      "bondType": "ROD",
+      "issue": "ROD0336",
+      "purchaseDate": "2024-03-01",
+      "valuationDate": "2025-06-09",
+      "quantity": 1,
+      "firstYearRate": "7.05",
+      "margin": "2.00",
+      "inflationObservations": [
+        {
+          "dataMonth": "2025-01",
+          "publicationDate": "2025-02-14",
+          "index": "105.3",
+          "sourceId": "gus-cpi-jan2025-original"
+        }
+      ],
+      "expected": {
+        "status": "available",
+        "capitalPln": "100.00",
+        "interestPln": "9.19"
+      },
+      "evidence": {
+        "kind": "synthetic-derived",
+        "sourceIds": ["mf-list-rod0336", "gus-cpi-jan2025-original", "gus-cpi-csv"],
+        "locator": "ROD0336 first-year7.05%,margin2%; GUS14Feb2025 initialJanuaryrelease5.3%; currentCSVJanuary2025=104.9",
+        "derivation": "Hypothetical public purchase, not owner data. Completed firstperiod2024-03-01..2025-03-01 gives107.05. Secondperiod2025-03-01..2026-03-01 ACT365; elapsed100 days. Rate fixed fromJanuaryindex105.3 published14Feb2025:5.3+2=7.3%. Exact107.05*(1+0.073*100/365)=109.191 ->109.19; interest9.19. RetrospectiveJanuaryindex104.9 would incorrectlygive6.9% andinterest9.07. Laterrevision doesnotresetalreadyannouncedperiodrate."
+      },
+      "tags": ["publication-vintage", "positive-inflation", "actual-365"]
+    }
+  ],
+  "dateSelectionCases": [
+    {
+      "id": "warsaw-winter-before-midnight",
+      "instantUtc": "2024-01-14T22:59:59Z",
+      "timeZone": "Europe/Warsaw",
+      "expectedValuationDate": "2024-01-14",
+      "tags": ["winter-midnight", "before-boundary"]
+    },
+    {
+      "id": "warsaw-winter-at-midnight",
+      "instantUtc": "2024-01-14T23:00:00Z",
+      "timeZone": "Europe/Warsaw",
+      "expectedValuationDate": "2024-01-15",
+      "tags": ["winter-midnight", "after-boundary"]
+    },
+    {
+      "id": "warsaw-summer-before-midnight",
+      "instantUtc": "2024-07-14T21:59:59Z",
+      "timeZone": "Europe/Warsaw",
+      "expectedValuationDate": "2024-07-14",
+      "tags": ["summer-midnight", "before-boundary"]
+    },
+    {
+      "id": "warsaw-summer-at-midnight",
+      "instantUtc": "2024-07-14T22:00:00Z",
+      "timeZone": "Europe/Warsaw",
+      "expectedValuationDate": "2024-07-15",
+      "tags": ["summer-midnight", "after-boundary"]
+    },
+    {
+      "id": "warsaw-dst-start-before",
+      "instantUtc": "2024-03-31T00:59:59Z",
+      "timeZone": "Europe/Warsaw",
+      "expectedValuationDate": "2024-03-31",
+      "tags": ["dst-start", "before-boundary"]
+    },
+    {
+      "id": "warsaw-dst-start-after",
+      "instantUtc": "2024-03-31T01:00:00Z",
+      "timeZone": "Europe/Warsaw",
+      "expectedValuationDate": "2024-03-31",
+      "tags": ["dst-start", "after-boundary"]
+    },
+    {
+      "id": "warsaw-dst-end-before",
+      "instantUtc": "2024-10-27T00:59:59Z",
+      "timeZone": "Europe/Warsaw",
+      "expectedValuationDate": "2024-10-27",
+      "tags": ["dst-end", "before-boundary"]
+    },
+    {
+      "id": "warsaw-dst-end-after",
+      "instantUtc": "2024-10-27T01:00:00Z",
+      "timeZone": "Europe/Warsaw",
+      "expectedValuationDate": "2024-10-27",
+      "tags": ["dst-end", "after-boundary"]
+    },
+    {
+      "id": "warsaw-repeated-hour-first",
+      "instantUtc": "2024-10-27T00:30:00Z",
+      "timeZone": "Europe/Warsaw",
+      "expectedValuationDate": "2024-10-27",
+      "tags": ["dst-end", "before-boundary", "repeated-hour"]
+    },
+    {
+      "id": "warsaw-repeated-hour-second",
+      "instantUtc": "2024-10-27T01:30:00Z",
+      "timeZone": "Europe/Warsaw",
+      "expectedValuationDate": "2024-10-27",
+      "tags": ["dst-end", "after-boundary", "repeated-hour"]
+    },
+    {
+      "id": "warsaw-year-before-midnight",
+      "instantUtc": "2024-12-31T22:59:59Z",
+      "timeZone": "Europe/Warsaw",
+      "expectedValuationDate": "2024-12-31",
+      "tags": ["year-boundary", "before-boundary"]
+    },
+    {
+      "id": "warsaw-year-at-midnight",
+      "instantUtc": "2024-12-31T23:00:00Z",
+      "timeZone": "Europe/Warsaw",
+      "expectedValuationDate": "2025-01-01",
+      "tags": ["year-boundary", "after-boundary"]
+    }
+  ]
+}

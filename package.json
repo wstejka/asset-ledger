@@ -13,6 +13,7 @@
     "smoke": "node scripts/smoke.mjs",
     "test:deployment": "node --test scripts/deployment-config.test.mjs",
     "test:auth": "node --test scripts/auth-validation.test.mjs",
+    "validate:bond-references": "node scripts/validate-bond-reference-cases.mjs",
     "check:worker-build": "node scripts/check-worker-build.mjs",
     "verify:cloudflare": "astro sync && npm run lint && astro check && npm run test:deployment && npm run test:auth",
     "test:rls:local": "node scripts/test-rls.mjs",

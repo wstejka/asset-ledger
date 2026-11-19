@@ -223,13 +223,13 @@ Brak migracji danych i zmian środowisk. Nowe dokumenty i zestaw JSON są wersjo
 
 #### Automated
 
-- [ ] 2.1 Zestaw przechodzi walidację kontraktu i pokrycia: `npm run validate:bond-references`.
-- [ ] 2.2 Walidator przechodzi lint: `npx --no-install eslint scripts/validate-bond-reference-cases.mjs`.
-- [ ] 2.3 Zmienione dane, skrypt i raport mają poprawny format: `npx --no-install prettier --check docs/reference/bond-calculation-cases.json scripts/validate-bond-reference-cases.mjs package.json context/changes/verified-bond-calculation-rules/verification.md`.
+- [x] 2.1 Zestaw przechodzi walidację kontraktu i pokrycia: `npm run validate:bond-references`.
+- [x] 2.2 Walidator przechodzi lint: `npx --no-install eslint scripts/validate-bond-reference-cases.mjs`.
+- [x] 2.3 Zmienione dane, skrypt i raport mają poprawny format: `npx --no-install prettier --check docs/reference/bond-calculation-cases.json scripts/validate-bond-reference-cases.mjs package.json context/changes/verified-bond-calculation-rules/verification.md`.
 
 #### Manual
 
-- [ ] 2.4 Właściciel potwierdził porównanie PKO osobno dla kapitału i odsetek według tolerancji PRD, wystarczające pokrycie dowodami oraz brak prywatnych danych w diffie.
+- [x] 2.4 Właściciel potwierdził porównanie PKO osobno dla kapitału i odsetek według tolerancji PRD, wystarczające pokrycie dowodami oraz brak prywatnych danych w diffie.
 
 ### Phase 3: Odbiór i przekazanie do S-01
 
