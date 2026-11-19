@@ -865,7 +865,7 @@
       "valuationDate": "2024-11-15",
       "quantity": 1,
       "firstYearRate": "3.00",
-      "margin": "0.00",
+      "margin": "2.00",
       "inflationObservations": [
         {
           "dataMonth": "2015-09",
@@ -934,13 +934,13 @@
       "expected": {
         "status": "available",
         "capitalPln": "100.00",
-        "interestPln": "3.00"
+        "interestPln": "23.09"
       },
       "evidence": {
         "kind": "synthetic-derived",
         "sourceIds": ["mf-list-edo1124"],
         "locator": "Calculation rules; source appendix 1–3; independent derivation below",
-        "derivation": "SYNTHETIC controlled profile: first-year3%, margin0%, all nine subsequent CPI indexes100.0 and listed publicationDates are scenario assumptions, not GUS historical values. Source IDs identify the rule being exercised. Terminal value100*1.03*(1+0)^9=103.00 on2024-11-15; later date must clamp to the same3.00 interest. No future emission history is asserted."
+        "derivation": "SYNTHETIC controlled profile: first-year 3%, margin 2%, all nine subsequent CPI indexes 100.0 and listed publicationDates are scenario assumptions, not GUS historical values. Source IDs identify the rule being exercised. Terminal value 100*1.03*1.02^9 = 123.094534568098023936 rounds HALF_UP to 123.09 on 2024-11-15; interest is 23.09 both at maturity and on 2024-11-16. The final period 2023-11-15..2024-11-15 has 366 days. Incorrectly extending it to 367 elapsed days gives 100*1.03*1.02^8*(1+0.02*367/366), which rounds to 123.10 and interest 23.10. The unchanged expected 23.09 therefore detects this continued-accrual error. No future emission history is asserted."
       },
       "tags": ["maturity", "multi-year-capitalization"]
     },
@@ -953,7 +953,7 @@
       "valuationDate": "2024-11-16",
       "quantity": 1,
       "firstYearRate": "3.00",
-      "margin": "0.00",
+      "margin": "2.00",
       "inflationObservations": [
         {
           "dataMonth": "2015-09",
@@ -1022,13 +1022,13 @@
       "expected": {
         "status": "available",
         "capitalPln": "100.00",
-        "interestPln": "3.00"
+        "interestPln": "23.09"
       },
       "evidence": {
         "kind": "synthetic-derived",
         "sourceIds": ["mf-list-edo1124"],
         "locator": "Calculation rules; source appendix 1–3; independent derivation below",
-        "derivation": "SYNTHETIC controlled profile: first-year3%, margin0%, all nine subsequent CPI indexes100.0 and listed publicationDates are scenario assumptions, not GUS historical values. Source IDs identify the rule being exercised. Terminal value100*1.03*(1+0)^9=103.00 on2024-11-15; later date must clamp to the same3.00 interest. No future emission history is asserted."
+        "derivation": "SYNTHETIC controlled profile: first-year 3%, margin 2%, all nine subsequent CPI indexes 100.0 and listed publicationDates are scenario assumptions, not GUS historical values. Source IDs identify the rule being exercised. Terminal value 100*1.03*1.02^9 = 123.094534568098023936 rounds HALF_UP to 123.09 on 2024-11-15; interest is 23.09 both at maturity and on 2024-11-16. The final period 2023-11-15..2024-11-15 has 366 days. Incorrectly extending it to 367 elapsed days gives 100*1.03*1.02^8*(1+0.02*367/366), which rounds to 123.10 and interest 23.10. The unchanged expected 23.09 therefore detects this continued-accrual error. No future emission history is asserted."
       },
       "tags": ["after-maturity", "multi-year-capitalization"]
     },
