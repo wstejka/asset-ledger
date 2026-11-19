@@ -45,15 +45,15 @@ North star oznacza tutaj najmniejszy działający przebieg od zapisu danych do w
 
 ## At a glance
 
-| ID   | Change ID                           | Outcome (user can …)                                                                                                                   | Prerequisites    | PRD refs                                                                                                               | Status      |
-| ---- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- |
-| F-01 | verified-bond-calculation-rules     | (foundation) Potwierdzono reguły i przypadki odniesienia potrzebne do pierwszej wyceny.                                                | —                | FR-002, FR-003, US-01; Business Logic / Calculation rules; Non-Functional Requirements: dokładność; Open Questions 1–2 | in-progress |
-| S-01 | add-purchase-with-current-interest  | Użytkownik dodaje zakup ROS, EDO lub ROD i po zalogowaniu widzi własną listę z odsetkami na dziś.                                      | F-01             | FR-001, FR-002, FR-003, US-01; Business Logic / Calculation rules; Access Control                                      | blocked     |
-| S-02 | current-portfolio-summary           | Użytkownik widzi nad listą datę stanu, sumę kapitału i sumę odsetek na dziś, z jawną informacją o niepełnych wynikach.                 | S-01             | FR-007, US-01; Business Logic                                                                                          | proposed    |
-| S-03 | edit-purchase-and-refresh-portfolio | Użytkownik otwiera własny zakup, poprawia dane i po zapisie widzi aktualne odsetki oraz podsumowanie.                                  | S-02             | FR-005, FR-003, FR-007; Access Control; Business Logic                                                                 | proposed    |
-| S-04 | filter-purchases-by-date            | Użytkownik zawęża własną listę zakupów według daty zakupu i wraca do pełnej listy.                                                     | S-01             | FR-004, FR-003                                                                                                         | proposed    |
-| S-05 | automatically-current-portfolio     | Użytkownik widzi stan na dziś po automatycznej aktualizacji inflacji i wycen, a przy awarii rozpoznaje nieaktualny lub niepełny wynik. | S-02             | FR-003, FR-007, US-01; Non-Functional Requirements: aktualność inflacji; Business Logic                                | proposed    |
-| S-06 | use-production-portfolio            | Użytkownik korzysta z uruchomionej aplikacji i własnego aktualnego portfela przez Google na różnych urządzeniach.                      | S-03, S-04, S-05 | FR-001, US-01; Access Control; Non-Functional Requirements                                                             | blocked     |
+| ID   | Change ID                           | Outcome (user can …)                                                                                                                   | Prerequisites    | PRD refs                                                                                                               | Status   |
+| ---- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------- | -------- |
+| F-01 | verified-bond-calculation-rules     | (foundation) Potwierdzono reguły i przypadki odniesienia potrzebne do pierwszej wyceny.                                                | —                | FR-002, FR-003, US-01; Business Logic / Calculation rules; Non-Functional Requirements: dokładność; Open Questions 1–2 | done     |
+| S-01 | add-purchase-with-current-interest  | Użytkownik dodaje zakup ROS, EDO lub ROD i po zalogowaniu widzi własną listę z odsetkami na dziś.                                      | F-01             | FR-001, FR-002, FR-003, US-01; Business Logic / Calculation rules; Access Control                                      | blocked  |
+| S-02 | current-portfolio-summary           | Użytkownik widzi nad listą datę stanu, sumę kapitału i sumę odsetek na dziś, z jawną informacją o niepełnych wynikach.                 | S-01             | FR-007, US-01; Business Logic                                                                                          | proposed |
+| S-03 | edit-purchase-and-refresh-portfolio | Użytkownik otwiera własny zakup, poprawia dane i po zapisie widzi aktualne odsetki oraz podsumowanie.                                  | S-02             | FR-005, FR-003, FR-007; Access Control; Business Logic                                                                 | proposed |
+| S-04 | filter-purchases-by-date            | Użytkownik zawęża własną listę zakupów według daty zakupu i wraca do pełnej listy.                                                     | S-01             | FR-004, FR-003                                                                                                         | proposed |
+| S-05 | automatically-current-portfolio     | Użytkownik widzi stan na dziś po automatycznej aktualizacji inflacji i wycen, a przy awarii rozpoznaje nieaktualny lub niepełny wynik. | S-02             | FR-003, FR-007, US-01; Non-Functional Requirements: aktualność inflacji; Business Logic                                | proposed |
+| S-06 | use-production-portfolio            | Użytkownik korzysta z uruchomionej aplikacji i własnego aktualnego portfela przez Google na różnych urządzeniach.                      | S-03, S-04, S-05 | FR-001, US-01; Access Control; Non-Functional Requirements                                                             | blocked  |
 
 ## Streams
 
@@ -90,7 +90,7 @@ Stan na 2026-11-18, sprawdzony w kodzie i zapisanych wynikach weryfikacji, nast�
 - **Unknowns:** Pytania 1–2 mają odpowiedzi w materiale F-01. Końcowy odbiór pięciu kryteriów i przekazania do S-01 pozostaje ręcznym kryterium fazy 3 w `## Progress` planu.
 - **Evidence:** [Rejestr zasad](../../docs/reference/bond-calculation-rules.md) przypisuje 389 emisji do trzech grup, z jawnym ograniczeniem EDO1125 do cache. Najwcześniejszy CPI to 2015-09. [JSON v1](../../docs/reference/bond-calculation-cases.json) zawiera 36 wycen i 12 przypadków daty; [raport](../changes/verified-bond-calculation-rules/verification.md) mapuje pięć kryteriów issue na dowody, w tym dwie kontrole PKO zgodne do grosza osobno dla kapitału i odsetek. Właściciel zaakceptował interpretację D6 i wymaganie właściwej wersji publikacji CPI z D8.
 - **Risk:** Dowody reguł i przypadków nie potwierdzają działania przyszłego silnika. S-01 musi sprawdzić rzeczywistą implementację i konwersję dat, także w workerd; nowe emisje wymagają sprawdzenia warunków. Zakończenie i przeliczenie gotowości zależnych zadań następuje odrębnym procesem odbioru i archiwizacji.
-- **Status:** in-progress
+- **Status:** done
 
 ### Granice fundamentów
 
@@ -238,3 +238,5 @@ Priorytet szybkiego uruchomienia nie usuwa żadnego wymagania koniecznego z PRD.
 ## Milestone History
 
 ## Done
+
+- **F-01: (foundation) Potwierdzono reguły i przypadki odniesienia potrzebne do pierwszej wyceny.** — Archived 2026-11-19 → `context/archive/2026-11-19-verified-bond-calculation-rules/`. Lesson: —.
