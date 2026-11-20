@@ -408,10 +408,10 @@ Stan po zapisaniu planu: change.md ma `planned`, S-01 w roadmapie `planning`. Zg
 
 #### Automated
 
-- [x] 5.1 Pełne lokalne sprawdzenia przechodzą: `npm run validate:inflation-history`, `npm run validate:bond-references`, `npm run test:bonds`, `npm run test:bonds:workerd`, `npm run test:purchases:unit`, `npm run test:portfolio-ui`, `npm run verify:cloudflare`.
-- [x] 5.2 Po migracji preview izolacja i nowe RPC przechodzą na syntetycznych kontach: `npm run test:rls:preview` oraz `npm run test:purchases:preview`.
+- [x] 5.1 Pełne lokalne sprawdzenia przechodzą: `npm run validate:inflation-history`, `npm run validate:bond-references`, `npm run test:bonds`, `npm run test:bonds:workerd`, `npm run test:purchases:unit`, `npm run test:portfolio-ui`, `npm run verify:cloudflare`. — f2c431e
+- [x] 5.2 Po migracji preview izolacja i nowe RPC przechodzą na syntetycznych kontach: `npm run test:rls:preview` oraz `npm run test:purchases:preview`. — f2c431e
 
 #### Manual
 
-- [x] 5.3 Na preview odebrano Google, dodanie i ponowne logowanie z trwałą prywatną listą, dostęp z drugiego urządzenia oraz brak dostępu anon i drugiego konta.
-- [x] 5.4 Odebrano porównanie PKO osobno dla kapitału i odsetek tych samych zakupów i dnia, z błędem najwyżej 0,1% lub dokładnym zerem przy zerowym odniesieniu; dane prywatne pozostały poza repo.
+- [x] 5.3 Na preview odebrano Google, dodanie i ponowne logowanie z trwałą prywatną listą, dostęp z drugiego urządzenia oraz brak dostępu anon i drugiego konta. — f2c431e
+- [x] 5.4 Odebrano porównanie PKO osobno dla kapitału i odsetek tych samych zakupów i dnia, z błędem najwyżej 0,1% lub dokładnym zerem przy zerowym odniesieniu; dane prywatne pozostały poza repo. — f2c431e

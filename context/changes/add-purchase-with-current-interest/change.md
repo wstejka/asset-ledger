@@ -1,7 +1,7 @@
 ---
 change_id: add-purchase-with-current-interest
 title: Add purchase with current interest
-status: implementing
+status: implemented
 created: 2026-11-19
 updated: 2026-11-20
 archived_at: null
