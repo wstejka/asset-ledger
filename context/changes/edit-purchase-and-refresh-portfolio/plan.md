@@ -202,12 +202,12 @@ Najpierw zastosuj dodatkową migrację bazy, która zachowuje sygnatury i kontra
 
 #### Automated
 
-- [x] 3.1 W `npm run test:portfolio-ui` przechodzą wypełnienie i normalizacja pól, odświeżenie po edycji, przekazanie zaakceptowanej listy mimo spóźnionego GET i zmiany dnia, konflikt, utrata odpowiedzi, brak wiersza, błąd odczytu i 401.
-- [x] 3.2 Regresje dodawania, pełnego odczytu i konfiguracji przechodzą w `npm run test:purchases:unit`, `npm run test:purchases:local` i `npm run verify:cloudflare`.
+- [x] 3.1 W `npm run test:portfolio-ui` przechodzą wypełnienie i normalizacja pól, odświeżenie po edycji, przekazanie zaakceptowanej listy mimo spóźnionego GET i zmiany dnia, konflikt, utrata odpowiedzi, brak wiersza, błąd odczytu i 401. — e44dcaa
+- [x] 3.2 Regresje dodawania, pełnego odczytu i konfiguracji przechodzą w `npm run test:purchases:unit`, `npm run test:purchases:local` i `npm run verify:cloudflare`. — e44dcaa
 
 #### Manual
 
-- [x] 3.3 Na lokalnym koncie syntetycznym z dwoma zakupami korekta z 2 na 3 sztuki zmienia kapitał pozycji z 200,00 na 300,00 PLN i jej odsetki z 2,00 na 3,00 PLN. Na dzień warszawski podsumowanie zmienia się z 300,00 na 400,00 PLN kapitału i z 4,00 na 5,00 PLN odsetek. Po przeładowaniu wynik się zgadza.
-- [x] 3.4 W lokalnej przeglądarce zakup zakończony i zakup ze starszymi błędnymi danymi można otworzyć. Przy korekcie dającej brak CPI widać zachowany kapitał, częściową sumę 7,28 PLN i jedną niedostępną wycenę. Sprawdzono też anulowanie, błędy formularza, powrót fokusu i wąski ekran.
-- [x] 3.5 Dwie sesje tego samego konta pokazują konflikt ze starszym formularzem. Utrata odpowiedzi po zapisie 3 i późniejszy zapis 4 na drugim urządzeniu pozostawia 4 oraz szkic z 3. Próba obcego konta kończy się odmową.
-- [x] 3.6 Po udanym zapisie i wymuszonym błędzie GET poprzednie kwoty są jawnie oznaczone. Ponowienie odczytu aktualizuje listę i podsumowanie razem. Kontrolowana zmiana dnia Warszawy i wygaśnięcie sesji zachowują komunikaty S-02.
+- [x] 3.3 Na lokalnym koncie syntetycznym z dwoma zakupami korekta z 2 na 3 sztuki zmienia kapitał pozycji z 200,00 na 300,00 PLN i jej odsetki z 2,00 na 3,00 PLN. Na dzień warszawski podsumowanie zmienia się z 300,00 na 400,00 PLN kapitału i z 4,00 na 5,00 PLN odsetek. Po przeładowaniu wynik się zgadza. — e44dcaa
+- [x] 3.4 W lokalnej przeglądarce zakup zakończony i zakup ze starszymi błędnymi danymi można otworzyć. Przy korekcie dającej brak CPI widać zachowany kapitał, częściową sumę 7,28 PLN i jedną niedostępną wycenę. Sprawdzono też anulowanie, błędy formularza, powrót fokusu i wąski ekran. — e44dcaa
+- [x] 3.5 Dwie sesje tego samego konta pokazują konflikt ze starszym formularzem. Utrata odpowiedzi po zapisie 3 i późniejszy zapis 4 na drugim urządzeniu pozostawia 4 oraz szkic z 3. Próba obcego konta kończy się odmową. — e44dcaa
+- [x] 3.6 Po udanym zapisie i wymuszonym błędzie GET poprzednie kwoty są jawnie oznaczone. Ponowienie odczytu aktualizuje listę i podsumowanie razem. Kontrolowana zmiana dnia Warszawy i wygaśnięcie sesji zachowują komunikaty S-02. — e44dcaa
