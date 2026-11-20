@@ -156,7 +156,7 @@ function sourceList(value, location, sources) {
   return ids;
 }
 
-function registry(markdown) {
+export function readReferenceRegistry(markdown) {
   const sources = registryMap(
     registryTable(markdown, "Sources", ["source_id", "url", "title", "accessed_on", "locator"]),
     "source_id",
@@ -360,7 +360,7 @@ export function validateReferenceData(data, rulesMarkdown) {
     "dateSelectionCases",
     "expected a nonempty array",
   );
-  const context = registry(rulesMarkdown);
+  const context = readReferenceRegistry(rulesMarkdown);
   const ids = new Set();
   data.cases.forEach((value, index) => valuationCase(value, index, context, ids));
   data.dateSelectionCases.forEach((value, index) => dateSelectionCase(value, index, ids));
