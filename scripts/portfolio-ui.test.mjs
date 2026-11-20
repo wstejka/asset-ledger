@@ -8,6 +8,7 @@ import {
   validatePurchaseDraft,
 } from "../src/lib/portfolio-client.ts";
 import { formatPln, formatPortfolioDate } from "../src/lib/portfolio-format.ts";
+import { summarizePortfolio } from "../src/lib/portfolio-summary.ts";
 
 const { Response } = globalThis;
 
@@ -16,6 +17,34 @@ const afterMidnight = "2026-11-20T23:00:00.300Z";
 
 function list(valuationDate = "2026-11-20", serverInstantUtc = beforeMidnight) {
   return { valuationDate, serverInstantUtc, engineVersion: "test", datasetVersion: "test", purchases: [] };
+}
+
+function valuedPurchase(quantity, interest, { issue = "EDO1136", purchaseDate = "2026-11-20" } = {}) {
+  return {
+    id: `purchase-${quantity}`,
+    bondType: "EDO",
+    issue,
+    purchaseDate,
+    quantity,
+    firstYearRate: "6.5",
+    margin: "1.25",
+    createdAt: `${purchaseDate}T12:00:00.000Z`,
+    valuation: {
+      valuationDate: "2026-11-20",
+      engineVersion: "test",
+      datasetVersion: "test",
+      capitalPln: `${BigInt(quantity) * 100n}.00`,
+      ...interest,
+    },
+  };
+}
+
+function available(interestPln) {
+  return { status: "available", interestPln };
+}
+
+function unavailable(unavailableReason) {
+  return { status: "unavailable", interestPln: null, unavailableReason };
 }
 
 const draft = {
@@ -34,6 +63,74 @@ test("PLN formatting preserves grosze above the safe-integer range, and dates ke
     "90\u00a0071\u00a0992\u00a0547\u00a0409\u00a0931\u00a0234,09\u00a0PLN",
   );
   assert.equal(formatPortfolioDate("2026-11-20"), "20.11.2026");
+});
+
+test("an empty portfolio has two zero amounts and the list's Warsaw date", () => {
+  assert.deepEqual(summarizePortfolio(list("2026-11-21", afterMidnight)), {
+    valuationDate: "2026-11-21",
+    capitalPln: "0.00",
+    interestPln: "0.00",
+    unavailableInterestCount: 0,
+  });
+});
+
+test("a portfolio with known zero interest has no unavailable valuations", () => {
+  assert.deepEqual(summarizePortfolio({ ...list(), purchases: [valuedPurchase(1, available("0.00"))] }), {
+    valuationDate: "2026-11-20",
+    capitalPln: "100.00",
+    interestPln: "0.00",
+    unavailableInterestCount: 0,
+  });
+});
+
+test("a partial summary includes matured interest and all capital", () => {
+  const purchases = [
+    valuedPurchase(1, available("0.00")),
+    valuedPurchase(2, available("12.34"), { issue: "EDO1124", purchaseDate: "2014-11-20" }),
+    valuedPurchase(3, unavailable("missing_cpi"), { issue: "EDO1124", purchaseDate: "2014-11-20" }),
+  ];
+  assert.deepEqual(summarizePortfolio({ ...list(), purchases }), {
+    valuationDate: "2026-11-20",
+    capitalPln: "600.00",
+    interestPln: "12.34",
+    unavailableInterestCount: 1,
+  });
+});
+
+test("a known zero remains available when another purchase lacks interest", () => {
+  const purchases = [valuedPurchase(1, available("0.00")), valuedPurchase(2, unavailable("invalid_purchase_data"))];
+  assert.deepEqual(summarizePortfolio({ ...list(), purchases }), {
+    valuationDate: "2026-11-20",
+    capitalPln: "300.00",
+    interestPln: "0.00",
+    unavailableInterestCount: 1,
+  });
+});
+
+test("a nonempty portfolio with no available interest still has total capital", () => {
+  const purchases = [
+    valuedPurchase(1, unavailable("missing_cpi"), { issue: "EDO1124", purchaseDate: "2014-11-20" }),
+    valuedPurchase(2, unavailable("invalid_purchase_data")),
+  ];
+  assert.deepEqual(summarizePortfolio({ ...list(), purchases }), {
+    valuationDate: "2026-11-20",
+    capitalPln: "300.00",
+    interestPln: null,
+    unavailableInterestCount: 2,
+  });
+});
+
+test("portfolio totals preserve exact grosze when the sum exceeds Number's safe integer range", () => {
+  const purchases = [
+    valuedPurchase(1_000_000_000, available("45035996273704.96"), { issue: "EDO1124", purchaseDate: "2014-11-20" }),
+    valuedPurchase(2_000_000_000, available("45035996273704.97"), { issue: "EDO1124", purchaseDate: "2014-11-20" }),
+  ];
+  assert.deepEqual(summarizePortfolio({ ...list(), purchases }), {
+    valuationDate: "2026-11-20",
+    capitalPln: "300000000000.00",
+    interestPln: "90071992547409.93",
+    unavailableInterestCount: 0,
+  });
 });
 
 test("purchase draft derives the type, normalizes both decimal separators, and preserves the original fields", () => {
