@@ -1,0 +1,153 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  createPortfolioClock,
+  createPortfolioReader,
+  makeSubmission,
+  sendPurchase,
+  validatePurchaseDraft,
+} from "../src/lib/portfolio-client.ts";
+import { formatPln, formatPortfolioDate } from "../src/lib/portfolio-format.ts";
+
+const { Response } = globalThis;
+
+const beforeMidnight = "2026-11-20T22:59:59.800Z";
+const afterMidnight = "2026-11-20T23:00:00.300Z";
+
+function list(valuationDate = "2026-11-20", serverInstantUtc = beforeMidnight) {
+  return { valuationDate, serverInstantUtc, engineVersion: "test", datasetVersion: "test", purchases: [] };
+}
+
+const draft = {
+  issue: "edo1136",
+  purchaseDate: "2026-11-20",
+  quantity: "2",
+  firstYearRate: "6,500",
+  margin: "1.25",
+};
+
+test("PLN formatting preserves grosze above the safe-integer range, and dates keep their calendar day", () => {
+  assert.equal(formatPln("0.00"), "0,00\u00a0PLN");
+  assert.equal(formatPln("1000.01"), "1\u00a0000,01\u00a0PLN");
+  assert.equal(
+    formatPln("90071992547409931234.09"),
+    "90\u00a0071\u00a0992\u00a0547\u00a0409\u00a0931\u00a0234,09\u00a0PLN",
+  );
+  assert.equal(formatPortfolioDate("2026-11-20"), "20.11.2026");
+});
+
+test("purchase draft derives the type, normalizes both decimal separators, and preserves the original fields", () => {
+  assert.deepEqual(validatePurchaseDraft(draft, "2026-11-20"), {
+    input: { bondType: "EDO", ...draft, issue: "EDO1136", quantity: 2, firstYearRate: "6.5" },
+    errors: null,
+  });
+  assert.equal(draft.firstYearRate, "6,500");
+});
+
+test("purchase draft identifies errors in the fields the user can edit", () => {
+  const result = validatePurchaseDraft(
+    { ...draft, issue: "XYZ9999", quantity: "2e1", margin: "1,234.56" },
+    "2026-11-20",
+  );
+  assert.equal(result.input, null);
+  assert.deepEqual(Object.keys(result.errors).sort(), ["issue", "margin", "quantity"]);
+  assert.ok(validatePurchaseDraft({ ...draft, purchaseDate: "2026-10-31" }, "2026-11-20").errors.purchaseDate);
+  assert.ok(validatePurchaseDraft({ ...draft, purchaseDate: "2026-11-21" }, "2026-11-20").errors.purchaseDate);
+});
+
+test("the synchronized clock ignores the initial client wall time and crosses Warsaw midnight during sleep", () => {
+  let clientTime = Date.parse("2000-01-01T00:00:00Z"); // Deliberately unrelated to server time.
+  const clock = createPortfolioClock(beforeMidnight, clientTime, () => clientTime);
+  assert.equal(clock.today(), "2026-11-20");
+  clientTime += 199;
+  assert.equal(clock.today(), "2026-11-20");
+  clientTime += 1;
+  assert.equal(clock.today(), "2026-11-21");
+  clientTime += 12 * 60 * 60 * 1000;
+  assert.equal(clock.today(), "2026-11-21");
+  clock.sync("2026-11-21T22:59:59.950Z", clientTime - 75);
+  assert.equal(clock.today(), "2026-11-22");
+});
+
+test("a refresh that fails or returns an older date cannot replace the previous valuation", async () => {
+  const old = list();
+  const fresh = list("2026-11-21", afterMidnight);
+  const replies = [new Response("failure", { status: 500 }), Response.json(old), Response.json(fresh)];
+  const reader = createPortfolioReader(
+    list("2026-11-21", "2026-11-20T23:00:00.000Z"),
+    async () => replies.shift(),
+    () => 10,
+  );
+  assert.deepEqual(await reader.read(), { error: "read" });
+  assert.deepEqual(await reader.read(), { error: "read" });
+  assert.deepEqual(await reader.read(), { list: fresh, startedAt: 10 });
+});
+
+test("a post-save refresh replaces the in-flight read and ignores its late response even if fetch ignores abort", async () => {
+  const requests = [];
+  const reader = createPortfolioReader(
+    null,
+    (path, options) => new Promise((resolve) => requests.push({ path, options, resolve })),
+    () => 123,
+  );
+  const older = reader.read();
+  assert.equal(await reader.read(), null);
+  const newer = reader.read(true);
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0].options.signal.aborted, true);
+  assert.equal(requests[1].path, "/api/purchases");
+  assert.equal(requests[1].options.cache, "no-store");
+
+  const fresh = list("2026-11-21", afterMidnight);
+  requests[1].resolve(Response.json(fresh));
+  assert.deepEqual(await newer, { list: fresh, startedAt: 123 });
+  requests[0].resolve(Response.json(list()));
+  assert.equal(await older, null);
+});
+
+test("read distinguishes expired sessions, invalid responses, and an empty successful list", async () => {
+  const replies = [new Response(null, { status: 401 }), new Response("<html></html>"), Response.json(list())];
+  const reader = createPortfolioReader(
+    null,
+    async () => replies.shift(),
+    () => 0,
+  );
+  assert.deepEqual(await reader.read(), { error: "session" });
+  assert.deepEqual(await reader.read(), { error: "read" });
+  assert.deepEqual(await reader.read(), { list: list(), startedAt: 0 });
+});
+
+test("transport loss, replay confirmation, and a deliberate new submission use the intended IDs and bodies", async () => {
+  const { input } = validatePurchaseDraft(draft, "2026-11-20");
+  const attempt = makeSubmission(input, () => "first-key");
+  const bodies = [];
+  const request = async (_url, options) => {
+    bodies.push(options.body);
+    if (bodies.length === 1) throw new Error("response lost");
+    return Response.json({ created: false, purchase: { id: "purchase-id" } });
+  };
+  assert.deepEqual(await sendPurchase(attempt, request), { status: "uncertain" });
+  assert.deepEqual(await sendPurchase(attempt, request), { status: "saved" });
+  assert.deepEqual(bodies, [JSON.stringify(attempt), JSON.stringify(attempt)]);
+  assert.equal(makeSubmission({ ...input, quantity: 3 }, () => "next-key").submissionId, "next-key");
+});
+
+test("write never reports a malformed success or server failure as confirmed, and returns field errors", async () => {
+  const { input } = validatePurchaseDraft(draft, "2026-11-20");
+  const attempt = makeSubmission(input, () => "first-key");
+  for (const response of [
+    new Response("<html></html>"),
+    Response.json({}, { status: 201 }),
+    new Response(null, { status: 500 }),
+  ]) {
+    assert.deepEqual(await sendPurchase(attempt, async () => response), { status: "uncertain" });
+  }
+  assert.deepEqual(await sendPurchase(attempt, async () => new Response(null, { status: 401 })), { status: "session" });
+  const fieldErrors = { purchaseDate: ["Data poza okresem sprzedaży emisji."] };
+  const rejected = Response.json({ error: "invalid_purchase", fieldErrors }, { status: 400 });
+  assert.deepEqual(await sendPurchase(attempt, async () => rejected), {
+    status: "rejected",
+    message: "Popraw dane zakupu.",
+    fieldErrors,
+  });
+});

@@ -396,13 +396,13 @@ Stan po zapisaniu planu: change.md ma `planned`, S-01 w roadmapie `planning`. Zg
 
 #### Automated
 
-- [ ] 4.1 Formaty, zegar i stany odświeżenia przechodzą testy: `npm run test:portfolio-ui`.
-- [ ] 4.2 Lint, typy i dotychczasowe testy przechodzą: `npm run verify:cloudflare`.
+- [x] 4.1 Formaty, zegar i stany odświeżenia przechodzą testy: `npm run test:portfolio-ui`.
+- [x] 4.2 Lint, typy i dotychczasowe testy przechodzą: `npm run verify:cloudflare`.
 
 #### Manual
 
-- [ ] 4.3 W przeglądarce odebrano dodanie każdego typu, walidację pól, zachowanie danych po błędzie, pending, klawiaturę oraz widok mobilny.
-- [ ] 4.4 W przeglądarce odebrano zakup z dzisiaj, brak CPI, koniec emisji oraz zmianę daty i powrót do uśpionej karty bez podpisania starego wyniku jako dzisiejszego.
+- [x] 4.3 W przeglądarce odebrano dodanie każdego typu, walidację pól, zachowanie danych po błędzie, pending, klawiaturę oraz widok mobilny.
+- [x] 4.4 W przeglądarce odebrano zakup z dzisiaj, brak CPI, koniec emisji oraz zmianę daty i powrót do uśpionej karty bez podpisania starego wyniku jako dzisiejszego.
 
 ### Phase 5: Odbiór na preview
 
