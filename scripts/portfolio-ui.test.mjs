@@ -30,7 +30,12 @@ function list(valuationDate = "2026-11-20", serverInstantUtc = beforeMidnight) {
 function valuedPurchase(
   quantity,
   interest,
-  { id = `purchase-${quantity}`, issue = "EDO1136", purchaseDate = "2026-11-20", revision = initialRevision } = {},
+  {
+    id = `7199d20b-15ac-4d65-b2a0-${String(quantity).padStart(12, "0")}`,
+    issue = "EDO1136",
+    purchaseDate = "2026-11-20",
+    revision = initialRevision,
+  } = {},
 ) {
   return {
     id,
@@ -300,6 +305,42 @@ test("the next confirmed purchase keeps its pending status when an earlier post-
   requests[1].resolve(Response.json(fresh));
   assert.deepEqual(await second, fresh);
   assert.equal(view.state.awaitingSavedPurchase, false);
+});
+
+test("a malformed GET cannot replace the visible list or resolve an uncertain edit", async () => {
+  const original = valuedPurchase(2, available("2.00"), { id: editId });
+  const initial = { ...list(), purchases: [original] };
+  const corrected = valuedPurchase(3, available("3.00"), { id: editId, revision: updatedRevision });
+  const legacy = valuedPurchase(1, unavailable("invalid_purchase_data"), {
+    issue: "EDO9999",
+    purchaseDate: "2022-07-01",
+  });
+  const { input } = validatePurchaseDraft({ ...draft, quantity: "3" }, initial.valuationDate);
+  assert.ok(input);
+  const attempt = { ...input, expectedRevision: initialRevision };
+  const { interestPln: _interestPln, ...missingInterest } = legacy.valuation;
+  const refreshed = { ...initial, purchases: [corrected, legacy] };
+  const replies = [
+    { ...initial, purchases: [{ revision: updatedRevision }] },
+    { ...refreshed, purchases: [corrected, { ...legacy, valuation: missingInterest }] },
+    refreshed,
+  ];
+  const view = portfolioView(initial, async () => Response.json(replies.shift()));
+
+  for (const mode of ["after-save", "replace"]) {
+    const accepted = await view.refresh(mode);
+    assert.equal(accepted, null);
+    assert.equal(view.state.list, initial);
+    assert.equal(view.state.error, "read");
+    assert.equal(view.state.awaitingSavedPurchase, true);
+    assert.equal(reconcilePurchaseEdit(editId, attempt, accepted, "uncertain").status, "read_failed");
+  }
+
+  const accepted = await view.refresh("replace");
+  assert.deepEqual(accepted, refreshed);
+  assert.equal(view.state.list, accepted);
+  assert.equal(view.state.awaitingSavedPurchase, false);
+  assert.equal(reconcilePurchaseEdit(editId, attempt, accepted, "uncertain").status, "matches");
 });
 
 test("a replacement read returns exactly the accepted list after Warsaw midnight, despite a late earlier response", async () => {

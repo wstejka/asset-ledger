@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { PurchaseEdit, PurchaseInput, PurchaseList, PurchaseSubmission, ValuedPurchase } from "../types.ts";
 import { isCalendarDate, selectValuationDate } from "./bonds/calendar.ts";
 import { getBondIssue, MAX_QUANTITY, purchaseInputSchema } from "./bonds/validation.ts";
@@ -47,27 +48,39 @@ export type PortfolioRefreshMode = "replace" | "after-save";
 export type PortfolioRead =
   { list: PurchaseList; startedAt: number; error?: never } | { list?: never; error: PortfolioReadError };
 
-function isPortfolioList(value: unknown): value is PurchaseList {
-  if (!value || typeof value !== "object") return false;
-  return (
-    "valuationDate" in value &&
-    typeof value.valuationDate === "string" &&
-    isCalendarDate(value.valuationDate) &&
-    "serverInstantUtc" in value &&
-    typeof value.serverInstantUtc === "string" &&
-    value.serverInstantUtc.endsWith("Z") &&
-    Number.isFinite(Date.parse(value.serverInstantUtc)) &&
-    "purchases" in value &&
-    Array.isArray(value.purchases) &&
-    value.purchases.every(
-      (purchase: unknown) =>
-        purchase !== null &&
-        typeof purchase === "object" &&
-        "revision" in purchase &&
-        purchaseIdSchema.safeParse(purchase.revision).success,
-    )
-  );
-}
+const calendarDate = z.string().refine(isCalendarDate);
+const money = z.string().regex(/^\d+\.\d{2}$/);
+const valuationMetadata = z.object({
+  valuationDate: calendarDate,
+  engineVersion: z.string(),
+  datasetVersion: z.string(),
+});
+const valuation = valuationMetadata.extend({ capitalPln: money });
+const portfolioListSchema = valuationMetadata.extend({
+  serverInstantUtc: z.iso.datetime(),
+  purchases: z.array(
+    z.object({
+      id: purchaseIdSchema,
+      revision: purchaseIdSchema,
+      // A historical row can fail today's purchase-input rules and still be editable.
+      bondType: z.enum(["EDO", "ROS", "ROD"]),
+      issue: z.string(),
+      purchaseDate: calendarDate,
+      quantity: z.int().min(1).max(MAX_QUANTITY),
+      firstYearRate: z.string(),
+      margin: z.string(),
+      createdAt: z.iso.datetime({ offset: true }),
+      valuation: z.discriminatedUnion("status", [
+        valuation.extend({ status: z.literal("available"), interestPln: money }),
+        valuation.extend({
+          status: z.literal("unavailable"),
+          interestPln: z.null(),
+          unavailableReason: z.enum(["missing_cpi", "invalid_purchase_data"]),
+        }),
+      ]),
+    }),
+  ),
+});
 
 export function createPortfolioReader(initial: PurchaseList | null, request = fetch, now = Date.now) {
   let latest = initial;
@@ -86,9 +99,11 @@ export function createPortfolioReader(initial: PurchaseList | null, request = fe
         if (response.status === 401) return { error: "session" };
         if (!response.ok) return { error: "read" };
 
-        const list: unknown = await response.json();
+        const body: unknown = await response.json();
         if (cancelled()) return null;
-        if (!isPortfolioList(list)) return { error: "read" };
+        const parsed = portfolioListSchema.safeParse(body);
+        if (!parsed.success) return { error: "read" };
+        const list = parsed.data;
         if (latest && list.valuationDate < latest.valuationDate) return { error: "read" };
         if (latest && Date.parse(list.serverInstantUtc) < Date.parse(latest.serverInstantUtc)) {
           return { error: "read" };
