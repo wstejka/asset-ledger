@@ -36,3 +36,10 @@ Recurring rules and pitfalls.
 - **Problem**: Ponowienie przy identycznej wycenie nie wykryje nadpisania snapshotu taką samą wartością. Atrapa RPC zwracająca stary snapshot nie chroni zachowania funkcji SQL.
 - **Rule**: W teście rzeczywistego RPC ponów ten sam klucz i parametry zakupu z inną poprawną datą wyceny, kwotą i wersją wyniku. Sprawdź ten sam ID, brak nowego zapisu oraz niezmieniony pierwszy snapshot w odpowiedzi i bazie. Użyj kontrolowanych danych zamiast czekania na rzeczywistą północ.
 - **Applies to**: plan, implement, impl-review
+
+## Zgłaszaj konkretną potrzebę dodatkowych narzędzi researchu
+
+- **Context**: Research zewnętrzny dla AssetLedger, w tym dokumentacja bibliotek, integracje i porównania rozwiązań.
+- **Problem**: Dodatkowe integracje mogą powielać możliwości wbudowanego wyszukiwania, ale brak odpowiednich źródeł może też pozostawić istotne luki w ustaleniach.
+- **Rule**: Domyślnie korzystaj z wbudowanego wyszukiwania i oficjalnych źródeł. Właściciel na razie nie podłącza Exa ani Context7. Gdy uznasz, że któreś z tych narzędzi jest potrzebne do uzyskania lepszego researchu, poinformuj właściciela, wskaż konkretną lukę i wyjaśnij oczekiwaną korzyść; nie podłączaj narzędzia automatycznie ani nie przedstawiaj niezweryfikowanych ustaleń jako pewnych.
+- **Applies to**: research, plan, implement, impl-review
