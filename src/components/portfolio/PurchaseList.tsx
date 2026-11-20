@@ -1,7 +1,20 @@
-import type { Ref } from "react";
+import { useId, useState, type Ref } from "react";
 import { Button } from "@/components/ui/button";
-import type { PurchaseList as PurchaseListData, PurchaseValuation, ValuedPurchase } from "@/types";
+import type { PurchaseValuation, ValuedPurchase } from "@/types";
 import { formatPln, formatPortfolioDate } from "@/lib/portfolio-format";
+import { filterPurchasesByDate } from "@/lib/purchase-date-filter";
+import { cn } from "@/lib/utils";
+
+const inputClass =
+  "min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 focus-visible:border-indigo-600 focus-visible:outline-2 focus-visible:outline-indigo-600 aria-invalid:border-red-600";
+
+const dateErrors = {
+  from: "Wpisz poprawną datę w polu „Od”.",
+  to: "Wpisz poprawną datę w polu „Do”.",
+  range: "Data „Od” musi być wcześniejsza lub taka sama jak data „Do”.",
+};
+
+const emptyRange = { from: "", to: "" };
 
 function Interest({ valuation }: { valuation: PurchaseValuation }) {
   if (valuation.status === "available") return <>{formatPln(valuation.interestPln)}</>;
@@ -16,29 +29,91 @@ function Interest({ valuation }: { valuation: PurchaseValuation }) {
 }
 
 interface Props {
-  list: PurchaseListData;
+  purchases: readonly ValuedPurchase[];
   headingRef: Ref<HTMLHeadingElement>;
   onEdit: (purchase: ValuedPurchase, trigger: HTMLButtonElement) => void;
   editorOpen: boolean;
   editingId?: string;
 }
 
-export default function PurchaseList({ list, headingRef, onEdit, editorOpen, editingId }: Props) {
+export default function PurchaseList({ purchases, headingRef, onEdit, editorOpen, editingId }: Props) {
+  const [range, setRange] = useState<{ from: string | null; to: string | null }>(emptyRange);
+  const result = filterPurchasesByDate(purchases, range.from, range.to);
+  const statusId = useId();
+  const active = range.from !== "" || range.to !== "";
+  const empty = result.purchases?.length === 0;
+  let status = "";
+
+  if (result.error) {
+    status = dateErrors[result.error];
+  } else if (purchases.length === 0) {
+    status = "Brak zapisanych zakupów.";
+  } else if (empty) {
+    status = "Brak zakupów w wybranym zakresie.";
+  } else if (active) {
+    status = `Widoczne zakupy: ${result.purchases.length} z ${purchases.length}.`;
+  }
+
   return (
     <>
       <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold text-slate-900">
         Zapisane zakupy
       </h2>
-      {list.purchases.length === 0 ? (
-        <p className="mt-3 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
-          Brak zapisanych zakupów.
-        </p>
-      ) : (
+      <form
+        className="mt-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+        }}
+        onReset={() => {
+          setRange(emptyRange);
+        }}
+      >
+        <fieldset>
+          <legend className="text-sm font-medium text-slate-900">Data zakupu</legend>
+          <div className="mt-2 grid items-end gap-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,12rem)_auto] sm:justify-start">
+            {(["from", "to"] as const).map((bound) => {
+              const invalid = result.error === bound || result.error === "range";
+              return (
+                <label key={bound} className="grid min-w-0 gap-1 text-sm text-slate-700">
+                  {bound === "from" ? "Od" : "Do"}
+                  <input
+                    type="date"
+                    className={inputClass}
+                    aria-invalid={invalid || undefined}
+                    aria-describedby={invalid ? statusId : undefined}
+                    onInput={(event) => {
+                      const input = event.currentTarget;
+                      const value = input.validity.badInput ? null : input.value;
+                      setRange((current) => ({ ...current, [bound]: value }));
+                    }}
+                  />
+                </label>
+              );
+            })}
+            <Button type="reset" variant="outline" className="min-h-11 justify-self-start">
+              Wyczyść filtr
+            </Button>
+          </div>
+        </fieldset>
+      </form>
+      <p
+        id={statusId}
+        role="status"
+        className={cn(
+          "text-sm text-slate-600",
+          status && "mt-3",
+          empty && "rounded-xl border border-slate-200 bg-white p-6",
+          result.error && "text-red-700",
+        )}
+      >
+        {status}
+      </p>
+      {result.purchases && !empty && (
         <ul
           className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
           aria-label="Lista zakupów"
         >
-          {list.purchases.map((purchase) => {
+          {result.purchases.map((purchase) => {
             const { id, issue, purchaseDate, valuation } = purchase;
             return (
               <li key={id} className="border-b border-slate-200 p-4 last:border-b-0 sm:px-5">

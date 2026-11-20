@@ -14,6 +14,7 @@ import {
 } from "../src/lib/portfolio-client.ts";
 import { formatPln, formatPortfolioDate } from "../src/lib/portfolio-format.ts";
 import { summarizePortfolio } from "../src/lib/portfolio-summary.ts";
+import { filterPurchasesByDate } from "../src/lib/purchase-date-filter.ts";
 
 const { Response } = globalThis;
 
@@ -169,6 +170,54 @@ test("portfolio totals preserve exact grosze when the sum exceeds Number's safe 
     capitalPln: "300000000000.00",
     interestPln: "90071992547409.93",
     unavailableInterestCount: 0,
+  });
+});
+
+test("purchase date filtering keeps inclusive boundaries, ties, and the server order", () => {
+  const before = valuedPurchase(1, available("12.34"), { purchaseDate: "2024-06-09" });
+  const first = valuedPurchase(2, unavailable("missing_cpi"), { purchaseDate: "2024-06-10" });
+  const last = valuedPurchase(3, available("0.00"), { purchaseDate: "2024-06-15" });
+  const sameDay = valuedPurchase(4, available("1.23"), { purchaseDate: "2024-06-15" });
+  const after = valuedPurchase(5, available("0.00"), { purchaseDate: "2024-06-16" });
+  const purchases = [after, sameDay, last, first, before];
+  const original = globalThis.structuredClone(purchases);
+
+  assert.equal(filterPurchasesByDate(purchases).purchases, purchases);
+  assert.deepEqual(filterPurchasesByDate(purchases, "2024-06-10", "2024-06-15").purchases, [sameDay, last, first]);
+  assert.deepEqual(filterPurchasesByDate(purchases, "2024-06-15", "2024-06-15").purchases, [sameDay, last]);
+  assert.deepEqual(filterPurchasesByDate(purchases, "", "2024-06-10").purchases, [first, before]);
+  assert.deepEqual(filterPurchasesByDate(purchases, "2024-06-10").purchases, [after, sameDay, last, first]);
+  assert.deepEqual(purchases, original);
+});
+
+test("purchase date filtering distinguishes invalid bounds and ranges from a valid empty result", () => {
+  const purchases = [valuedPurchase(1, available("0.00"), { purchaseDate: "2024-06-15" })];
+
+  assert.deepEqual(filterPurchasesByDate(purchases, "2024-06-16", "2024-06-17"), { purchases: [] });
+  assert.deepEqual(filterPurchasesByDate([], "2024-06-15"), { purchases: [] });
+  assert.deepEqual(filterPurchasesByDate(purchases, "2024-02-30"), { error: "from" });
+  assert.deepEqual(filterPurchasesByDate(purchases, "", "15.06.2024"), { error: "to" });
+  assert.deepEqual(filterPurchasesByDate(purchases, "", null), { error: "to" });
+  assert.deepEqual(filterPurchasesByDate(purchases, "2024-06-16", "2024-06-15"), { error: "range" });
+});
+
+test("the active purchase date range applies to the accepted refresh while the summary uses all purchases", async () => {
+  const original = valuedPurchase(1, available("12.34"), { id: editId, purchaseDate: "2024-06-15" });
+  const hidden = valuedPurchase(2, unavailable("missing_cpi"), { purchaseDate: "2024-06-20" });
+  const edited = { ...original, purchaseDate: "2024-06-16", revision: updatedRevision };
+  const initial = { ...list(), purchases: [hidden, original] };
+  const fresh = { ...list(), purchases: [hidden, edited] };
+  const view = portfolioView(initial, async () => Response.json(fresh));
+
+  assert.deepEqual(filterPurchasesByDate(view.state.list.purchases, "", "2024-06-15").purchases, [original]);
+  assert.deepEqual(await view.refresh("after-save"), fresh);
+  assert.deepEqual(filterPurchasesByDate(view.state.list.purchases, "", "2024-06-15").purchases, []);
+  assert.deepEqual(filterPurchasesByDate(view.state.list.purchases).purchases, fresh.purchases);
+  assert.deepEqual(summarizePortfolio(view.state.list), {
+    valuationDate: "2026-11-20",
+    capitalPln: "300.00",
+    interestPln: "12.34",
+    unavailableInterestCount: 1,
   });
 });
 

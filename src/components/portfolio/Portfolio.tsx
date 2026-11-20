@@ -120,7 +120,7 @@ export default function Portfolio({ initial }: { initial: PortfolioInitialState 
               <PortfolioSummary list={list} stale={stale} />
               <section id="lista-zakupow" aria-label="Zapisane zakupy" tabIndex={-1} aria-busy={refreshing}>
                 <PurchaseList
-                  list={list}
+                  purchases={list.purchases}
                   headingRef={listHeading}
                   onEdit={openForm}
                   editorOpen={editor !== null}
