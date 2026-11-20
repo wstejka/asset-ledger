@@ -1,11 +1,21 @@
-import type { PurchaseInput, PurchaseList, PurchaseSubmission } from "../types.ts";
+import type { PurchaseEdit, PurchaseInput, PurchaseList, PurchaseSubmission, ValuedPurchase } from "../types.ts";
 import { isCalendarDate, selectValuationDate } from "./bonds/calendar.ts";
 import { getBondIssue, MAX_QUANTITY, purchaseInputSchema } from "./bonds/validation.ts";
-import { purchaseFieldErrors } from "./purchase-validation.ts";
+import { purchaseFieldErrors, purchaseIdSchema } from "./purchase-validation.ts";
 
 export type PurchaseFormField = "issue" | "purchaseDate" | "quantity" | "firstYearRate" | "margin";
 export type PurchaseDraft = Record<PurchaseFormField, string>;
 export type FieldErrors = Partial<Record<string, string[]>>;
+
+export function draftFromPurchase(purchase: PurchaseInput): PurchaseDraft {
+  return {
+    issue: purchase.issue,
+    purchaseDate: purchase.purchaseDate,
+    quantity: String(purchase.quantity),
+    firstYearRate: purchase.firstYearRate,
+    margin: purchase.margin,
+  };
+}
 
 export function validatePurchaseDraft(draft: PurchaseDraft, today: string) {
   const issue = draft.issue.trim().toUpperCase();
@@ -48,21 +58,23 @@ function isPortfolioList(value: unknown): value is PurchaseList {
     value.serverInstantUtc.endsWith("Z") &&
     Number.isFinite(Date.parse(value.serverInstantUtc)) &&
     "purchases" in value &&
-    Array.isArray(value.purchases)
+    Array.isArray(value.purchases) &&
+    value.purchases.every(
+      (purchase: unknown) =>
+        purchase !== null &&
+        typeof purchase === "object" &&
+        "revision" in purchase &&
+        purchaseIdSchema.safeParse(purchase.revision).success,
+    )
   );
 }
 
 export function createPortfolioReader(initial: PurchaseList | null, request = fetch, now = Date.now) {
   let latest = initial;
   let active: AbortController | undefined;
-  let awaitingSavedPurchase = false;
   return {
-    get awaitingSavedPurchase() {
-      return awaitingSavedPurchase;
-    },
     async read(mode?: PortfolioRefreshMode): Promise<PortfolioRead | null> {
       if (active && !mode) return null;
-      if (mode === "after-save") awaitingSavedPurchase = true;
       active?.abort();
       const controller = new AbortController();
       active = controller;
@@ -82,7 +94,6 @@ export function createPortfolioReader(initial: PurchaseList | null, request = fe
           return { error: "read" };
         }
         latest = list;
-        awaitingSavedPurchase = false;
         return { list, startedAt };
       } catch {
         return cancelled() ? null : { error: "read" };
@@ -111,11 +122,100 @@ export function createPortfolioClock(initialInstantUtc: string, startedAt: numbe
   };
 }
 
-type SubmissionResult =
-  | { status: "saved" }
-  | { status: "uncertain" }
-  | { status: "session" }
-  | { status: "rejected"; message: string; fieldErrors?: FieldErrors };
+export interface PortfolioRefreshState {
+  list: PurchaseList | null;
+  today: string;
+  error: PortfolioReadError | null;
+  refreshing: boolean;
+  awaitingSavedPurchase: boolean;
+}
+
+export function createPortfolioRefresher(
+  reader: ReturnType<typeof createPortfolioReader>,
+  clock: ReturnType<typeof createPortfolioClock>,
+  update: (change: (state: PortfolioRefreshState) => PortfolioRefreshState) => void,
+  isCurrent = () => true,
+) {
+  let generation = 0;
+  let reading = false;
+  let awaitingSavedPurchase = false;
+  let sessionExpired = false;
+
+  return async function refresh(mode?: PortfolioRefreshMode): Promise<PurchaseList | null> {
+    if (!isCurrent() || sessionExpired || (reading && !mode)) return null;
+    const requestGeneration = ++generation;
+    if (mode === "after-save") awaitingSavedPurchase = true;
+    reading = true;
+
+    try {
+      let readMode = mode;
+      // A read started before midnight can finish on the next Warsaw day.
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const today = clock.today();
+        const pendingSave = awaitingSavedPurchase;
+        update((state) => ({ ...state, today, refreshing: true, awaitingSavedPurchase: pendingSave }));
+        const next = await reader.read(readMode);
+        if (!isCurrent() || requestGeneration !== generation) return null;
+        if (!next || next.error) {
+          const error = next?.error ?? "read";
+          sessionExpired = error === "session";
+          const observedDay = clock.today();
+          update((state) => ({
+            ...state,
+            list: error === "session" ? null : state.list,
+            today: observedDay,
+            error,
+            refreshing: false,
+          }));
+          return null;
+        }
+
+        clock.sync(next.list.serverInstantUtc, next.startedAt);
+        const observedDay = clock.today();
+        const currentDay = next.list.valuationDate >= observedDay;
+        if (currentDay) awaitingSavedPurchase = false;
+        const pending = awaitingSavedPurchase;
+        update(() => ({
+          list: next.list,
+          today: observedDay,
+          error: currentDay || attempt === 0 ? null : "read",
+          refreshing: !currentDay && attempt === 0,
+          awaitingSavedPurchase: pending,
+        }));
+        if (currentDay) return next.list;
+        readMode = undefined;
+      }
+      return null;
+    } finally {
+      if (requestGeneration === generation) reading = false;
+    }
+  };
+}
+
+interface RejectedWrite {
+  status: "rejected";
+  message: string;
+  fieldErrors?: FieldErrors;
+}
+
+type SubmissionResult = { status: "saved" } | { status: "uncertain" } | { status: "session" } | RejectedWrite;
+
+async function writeRejection(response: Response): Promise<RejectedWrite | undefined> {
+  if (response.status === 400) {
+    interface Rejection {
+      error?: string;
+      fieldErrors?: FieldErrors;
+    }
+    const data = (await response.json().catch(() => null)) as Rejection | null;
+    if (data?.error === "invalid_purchase") {
+      return { status: "rejected", message: "Popraw dane zakupu.", fieldErrors: data.fieldErrors };
+    }
+    return { status: "rejected", message: "Nie udało się wysłać danych zakupu." };
+  }
+  if (response.status === 403 || response.status === 415) {
+    return { status: "rejected", message: "Serwer odrzucił żądanie zapisu zakupu." };
+  }
+}
 
 export async function sendPurchase(attempt: PurchaseSubmission, request = fetch): Promise<SubmissionResult> {
   try {
@@ -141,26 +241,70 @@ export async function sendPurchase(attempt: PurchaseSubmission, request = fetch)
       return { status: "uncertain" };
     }
     if (response.status === 401) return { status: "session" };
-    if (response.status === 400) {
-      // This endpoint returns field messages only for an input validation failure.
-      interface Rejection {
-        error?: string;
-        fieldErrors?: FieldErrors;
-      }
-      const data = (await response.json().catch(() => null)) as Rejection | null;
-      if (data?.error === "invalid_purchase") {
-        return { status: "rejected", message: "Popraw dane zakupu.", fieldErrors: data.fieldErrors };
-      }
-      return { status: "rejected", message: "Nie udało się wysłać danych zakupu." };
-    }
     if (response.status === 409) {
       return { status: "rejected", message: "To wysłanie dotyczy innego zakupu. Sprawdź listę zakupów." };
     }
-    if (response.status === 403 || response.status === 415) {
-      return { status: "rejected", message: "Serwer odrzucił żądanie zapisu zakupu." };
-    }
-    return { status: "uncertain" };
+    return (await writeRejection(response)) ?? { status: "uncertain" };
   } catch {
     return { status: "uncertain" };
   }
+}
+
+export async function sendPurchaseEdit(
+  id: string,
+  attempt: PurchaseEdit,
+  request = fetch,
+): Promise<SubmissionResult | { status: "conflict" } | { status: "missing" }> {
+  try {
+    const response = await request(`/api/purchases/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(attempt),
+    });
+    if (response.status === 200) {
+      const data: unknown = await response.json();
+      if (
+        data &&
+        typeof data === "object" &&
+        "purchaseId" in data &&
+        data.purchaseId === id &&
+        "revision" in data &&
+        purchaseIdSchema.safeParse(data.revision).success
+      )
+        return { status: "saved" };
+      return { status: "uncertain" };
+    }
+    if (response.status === 401) return { status: "session" };
+    if (response.status === 404) return { status: "missing" };
+    if (response.status === 409) return { status: "conflict" };
+    return (await writeRejection(response)) ?? { status: "uncertain" };
+  } catch {
+    return { status: "uncertain" };
+  }
+}
+
+export function reconcilePurchaseEdit(
+  id: string,
+  attempt: PurchaseEdit,
+  list: PurchaseList | null,
+  reason: "uncertain" | "conflict",
+): { status: "read_failed" | "missing" | "matches" } | { status: "review"; current: ValuedPurchase } {
+  if (!list) return { status: "read_failed" };
+  const current = list.purchases.find((purchase) => purchase.id === id);
+  if (!current) return { status: "missing" };
+
+  if (reason === "uncertain") {
+    const { input } = validatePurchaseDraft(draftFromPurchase(current), list.valuationDate);
+    if (
+      input &&
+      current.bondType === attempt.bondType &&
+      input.issue === attempt.issue &&
+      input.purchaseDate === attempt.purchaseDate &&
+      input.quantity === attempt.quantity &&
+      input.firstYearRate === attempt.firstYearRate &&
+      input.margin === attempt.margin
+    )
+      return { status: "matches" };
+  }
+  return { status: "review", current };
 }

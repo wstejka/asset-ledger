@@ -71,7 +71,8 @@ Registry of load-bearing names and contracts.
 
 ## Portfolio dashboard
 
-- `/dashboard` renders the private purchase list through the same service as `GET /api/purchases`. The React form uses the API for saves and refreshes, and retains the submitted body and key after an uncertain write.
+- `/dashboard` renders the private purchase list through the same service as `GET /api/purchases`. One form adds or edits purchases. An uncertain add retains the submitted body and key. An uncertain edit compares the submitted values against the full list from an accepted GET. On a revision conflict, the owner reviews the current row before adopting its revision and submitting again.
+- A confirmed add or edit starts a replacement GET. The list and summary revise together. A failed refresh retains the previous figures with a pending-update notice. A 401 hides portfolio data and offers sign-in.
 - `npm run test:portfolio-ui` checks exact PLN formatting, Warsaw date rollover, refresh ordering, and submission outcomes. Local Chrome checks exercised EDO, ROS and ROD saves and idempotent retry with synthetic data. Missing CPI and the midnight transition were simulated in the browser. Phase 4 was accepted on 2026-11-20.
 
 ## Bond calculation reference contract

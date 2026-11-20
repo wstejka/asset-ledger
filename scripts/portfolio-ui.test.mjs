@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { setImmediate } from "node:timers/promises";
 import {
   createPortfolioClock,
   createPortfolioReader,
+  createPortfolioRefresher,
+  draftFromPurchase,
   makeSubmission,
+  reconcilePurchaseEdit,
   sendPurchase,
+  sendPurchaseEdit,
   validatePurchaseDraft,
 } from "../src/lib/portfolio-client.ts";
 import { formatPln, formatPortfolioDate } from "../src/lib/portfolio-format.ts";
@@ -14,14 +19,22 @@ const { Response } = globalThis;
 
 const beforeMidnight = "2026-11-20T22:59:59.800Z";
 const afterMidnight = "2026-11-20T23:00:00.300Z";
+const editId = "7199d20b-15ac-4d65-b2a0-da5c43d3d393";
+const initialRevision = "cefbfd0c-1097-4c8a-b9be-ef373e8936d7";
+const updatedRevision = "f9740ba6-0872-4078-8966-dadc96b2992d";
 
 function list(valuationDate = "2026-11-20", serverInstantUtc = beforeMidnight) {
   return { valuationDate, serverInstantUtc, engineVersion: "test", datasetVersion: "test", purchases: [] };
 }
 
-function valuedPurchase(quantity, interest, { issue = "EDO1136", purchaseDate = "2026-11-20" } = {}) {
+function valuedPurchase(
+  quantity,
+  interest,
+  { id = `purchase-${quantity}`, issue = "EDO1136", purchaseDate = "2026-11-20", revision = initialRevision } = {},
+) {
   return {
-    id: `purchase-${quantity}`,
+    id,
+    revision,
     bondType: "EDO",
     issue,
     purchaseDate,
@@ -36,6 +49,27 @@ function valuedPurchase(quantity, interest, { issue = "EDO1136", purchaseDate = 
       capitalPln: `${BigInt(quantity) * 100n}.00`,
       ...interest,
     },
+  };
+}
+
+function portfolioView(initial, request, now = () => 123) {
+  let state = {
+    list: initial,
+    today: initial.valuationDate,
+    error: null,
+    refreshing: false,
+    awaitingSavedPurchase: false,
+  };
+  const reader = createPortfolioReader(initial, request, now);
+  const clock = createPortfolioClock(initial.serverInstantUtc, now(), now);
+  const refresh = createPortfolioRefresher(reader, clock, (change) => {
+    state = change(state);
+  });
+  return {
+    get state() {
+      return state;
+    },
+    refresh,
   };
 }
 
@@ -152,6 +186,21 @@ test("purchase draft identifies errors in the fields the user can edit", () => {
   assert.ok(validatePurchaseDraft({ ...draft, purchaseDate: "2026-11-21" }, "2026-11-20").errors.purchaseDate);
 });
 
+test("an edit prefills persisted fields without rounding or changing the saved input", () => {
+  const purchase = { ...valuedPurchase(2, available("0.00")), firstYearRate: "6.500000", margin: "1.250001" };
+  const prefilled = draftFromPurchase(purchase);
+  assert.deepEqual(prefilled, {
+    issue: "EDO1136",
+    purchaseDate: "2026-11-20",
+    quantity: "2",
+    firstYearRate: "6.500000",
+    margin: "1.250001",
+  });
+  assert.equal(validatePurchaseDraft(prefilled, "2026-11-20").input.firstYearRate, "6.5");
+  prefilled.quantity = "3";
+  assert.equal(purchase.quantity, 2);
+});
+
 test("the synchronized clock ignores the initial client wall time and crosses Warsaw midnight during sleep", () => {
   let clientTime = Date.parse("2000-01-01T00:00:00Z"); // Deliberately unrelated to server time.
   const clock = createPortfolioClock(beforeMidnight, clientTime, () => clientTime);
@@ -194,69 +243,101 @@ test("a post-save refresh replaces the in-flight read and ignores its late respo
   assert.equal(requests[0].options.signal.aborted, true);
   assert.equal(requests[1].path, "/api/purchases");
   assert.equal(requests[1].options.cache, "no-store");
-  assert.equal(reader.awaitingSavedPurchase, true);
 
   const fresh = { ...list(), purchases: [valuedPurchase(2, available("12.34"))] };
   requests[1].resolve(Response.json(fresh));
   assert.deepEqual(await newer, { list: fresh, startedAt: 123 });
-  assert.equal(reader.awaitingSavedPurchase, false);
   const overwritten = { ...fresh, purchases: [valuedPurchase(1, available("0.00"))] };
   requests[0].resolve(Response.json(overwritten));
   assert.equal(await older, null);
 });
 
-test("a same-day failed refresh leaves the purchase pending until a retry returns the updated portfolio", async () => {
-  const firstPurchase = valuedPurchase(1, available("0.00"));
-  const savedPurchase = valuedPurchase(2, available("12.34"));
-  const initial = { ...list(), purchases: [firstPurchase] };
+test("a failed post-edit refresh retains the old amounts until both list and summary can update", async () => {
+  const firstPurchase = valuedPurchase(2, available("2.00"), { id: editId });
+  const savedPurchase = valuedPurchase(3, available("3.00"), { id: editId, revision: updatedRevision });
+  const otherPurchase = valuedPurchase(1, available("2.00"));
+  const initial = { ...list(), purchases: [firstPurchase, otherPurchase] };
   const outdated = { ...initial, serverInstantUtc: "2026-11-20T22:59:59.700Z" };
-  const fresh = { ...initial, purchases: [firstPurchase, savedPurchase] };
+  const fresh = { ...initial, purchases: [savedPurchase, otherPurchase] };
   const replies = [new Response(null, { status: 500 }), Response.json(outdated), Response.json(fresh)];
-  const reader = createPortfolioReader(
-    initial,
-    async () => replies.shift(),
-    () => 123,
-  );
+  const view = portfolioView(initial, async () => replies.shift());
 
-  assert.deepEqual(await reader.read("after-save"), { error: "read" });
-  assert.equal(reader.awaitingSavedPurchase, true);
-  assert.deepEqual(await reader.read(), { error: "read" });
-  assert.equal(reader.awaitingSavedPurchase, true);
+  assert.equal(await view.refresh("after-save"), null);
+  assert.equal(view.state.error, "read");
+  assert.equal(view.state.awaitingSavedPurchase, true);
+  assert.equal(view.state.list, initial);
+  assert.equal(summarizePortfolio(view.state.list).interestPln, "4.00");
+  assert.equal(await view.refresh(), null);
+  assert.equal(view.state.awaitingSavedPurchase, true);
 
-  const accepted = await reader.read();
-  assert.deepEqual(accepted.list.purchases, [firstPurchase, savedPurchase]);
-  assert.deepEqual(summarizePortfolio(accepted.list), {
+  const accepted = await view.refresh();
+  assert.equal(accepted, view.state.list);
+  assert.deepEqual(accepted.purchases, [savedPurchase, otherPurchase]);
+  assert.deepEqual(summarizePortfolio(accepted), {
     valuationDate: initial.valuationDate,
-    capitalPln: "300.00",
-    interestPln: "12.34",
+    capitalPln: "400.00",
+    interestPln: "5.00",
     unavailableInterestCount: 0,
   });
-  assert.equal(reader.awaitingSavedPurchase, false);
+  assert.equal(view.state.awaitingSavedPurchase, false);
 });
 
 test("the next confirmed purchase keeps its pending status when an earlier post-save read is cancelled", async () => {
   const requests = [];
-  const reader = createPortfolioReader(
-    null,
+  const view = portfolioView(
+    list(),
     (_path, options) => new Promise((resolve) => requests.push({ signal: options.signal, resolve })),
-    () => 123,
   );
 
-  const first = reader.read("after-save");
-  const second = reader.read("after-save");
+  const first = view.refresh("after-save");
+  const second = view.refresh("after-save");
   assert.equal(requests[0].signal.aborted, true);
   requests[0].resolve(Response.json({ ...list(), purchases: [valuedPurchase(1, available("0.00"))] }));
   assert.equal(await first, null);
-  assert.equal(reader.awaitingSavedPurchase, true);
+  assert.equal(view.state.awaitingSavedPurchase, true);
 
   const fresh = { ...list(), purchases: [valuedPurchase(1, available("0.00")), valuedPurchase(2, available("12.34"))] };
   requests[1].resolve(Response.json(fresh));
-  assert.deepEqual(await second, { list: fresh, startedAt: 123 });
-  assert.equal(reader.awaitingSavedPurchase, false);
+  assert.deepEqual(await second, fresh);
+  assert.equal(view.state.awaitingSavedPurchase, false);
+});
+
+test("a replacement read returns exactly the accepted list after Warsaw midnight, despite a late earlier response", async () => {
+  let clientTime = 1_000;
+  const requests = [];
+  const view = portfolioView(
+    list(),
+    (_path, options) => new Promise((resolve) => requests.push({ signal: options.signal, resolve })),
+    () => clientTime,
+  );
+  const earlier = view.refresh();
+  const replacement = view.refresh("replace");
+  assert.equal(requests[0].signal.aborted, true);
+  const beforeDayChange = { ...list(), purchases: [valuedPurchase(3, available("3.00"), { id: editId })] };
+  clientTime += 500;
+  requests[1].resolve(Response.json(beforeDayChange));
+  await setImmediate();
+  assert.equal(requests.length, 3);
+  assert.equal(view.state.today, "2026-11-21");
+  requests[0].resolve(Response.json(list()));
+  assert.equal(await earlier, null);
+  const nextDay = {
+    ...list("2026-11-21", afterMidnight),
+    purchases: [valuedPurchase(4, available("4.00"), { id: editId, revision: updatedRevision })],
+  };
+  requests[2].resolve(Response.json(nextDay));
+  const accepted = await replacement;
+  assert.equal(accepted, view.state.list);
+  assert.deepEqual(accepted, nextDay);
 });
 
 test("read distinguishes expired sessions, invalid responses, and an empty successful list", async () => {
-  const replies = [new Response(null, { status: 401 }), new Response("<html></html>"), Response.json(list())];
+  const replies = [
+    new Response(null, { status: 401 }),
+    new Response("<html></html>"),
+    Response.json({ ...list(), purchases: [{ id: editId }] }),
+    Response.json(list()),
+  ];
   const reader = createPortfolioReader(
     null,
     async () => replies.shift(),
@@ -264,7 +345,54 @@ test("read distinguishes expired sessions, invalid responses, and an empty succe
   );
   assert.deepEqual(await reader.read(), { error: "session" });
   assert.deepEqual(await reader.read(), { error: "read" });
+  assert.deepEqual(await reader.read(), { error: "read" });
   assert.deepEqual(await reader.read(), { list: list(), startedAt: 0 });
+});
+
+test("a 401 during edit review clears the portfolio and stops later reads", async () => {
+  let requests = 0;
+  const view = portfolioView(list(), async () => {
+    requests++;
+    return new Response(null, { status: 401 });
+  });
+  assert.equal(await view.refresh("replace"), null);
+  assert.equal(view.state.list, null);
+  assert.equal(view.state.error, "session");
+  assert.equal(await view.refresh(), null);
+  assert.equal(requests, 1);
+});
+
+test("edit reconciliation distinguishes conflicts, normalized matches, newer edits, missing rows and failed reads", () => {
+  const attempt = {
+    ...validatePurchaseDraft({ ...draft, quantity: "3" }, "2026-11-20").input,
+    expectedRevision: initialRevision,
+  };
+  const matchingPurchase = {
+    ...valuedPurchase(3, available("3.00"), { id: editId, revision: updatedRevision }),
+    firstYearRate: "6.500000",
+    margin: "1.250000",
+  };
+  const matchingList = { ...list(), purchases: [matchingPurchase] };
+  assert.deepEqual(reconcilePurchaseEdit(editId, attempt, matchingList, "uncertain"), { status: "matches" });
+  assert.deepEqual(reconcilePurchaseEdit(editId, attempt, matchingList, "conflict"), {
+    status: "review",
+    current: matchingPurchase,
+  });
+
+  const newerPurchase = { ...matchingPurchase, quantity: 4 };
+  const afterNewerSave = { ...list(), purchases: [newerPurchase] };
+  assert.deepEqual(reconcilePurchaseEdit(editId, attempt, afterNewerSave, "uncertain"), {
+    status: "review",
+    current: newerPurchase,
+  });
+  assert.equal(attempt.quantity, 3);
+  assert.equal(attempt.expectedRevision, initialRevision);
+
+  const otherRow = valuedPurchase(8, available("8.00"));
+  assert.deepEqual(reconcilePurchaseEdit(editId, attempt, { ...list(), purchases: [otherRow] }, "conflict"), {
+    status: "missing",
+  });
+  assert.deepEqual(reconcilePurchaseEdit(editId, attempt, null, "uncertain"), { status: "read_failed" });
 });
 
 test("transport loss, replay confirmation, and a deliberate new submission use the intended IDs and bodies", async () => {
@@ -300,4 +428,53 @@ test("write never reports a malformed success or server failure as confirmed, an
     message: "Popraw dane zakupu.",
     fieldErrors,
   });
+});
+
+test("PATCH sends the frozen revision and complete normalized fields, and checks the receipt id", async () => {
+  const { input } = validatePurchaseDraft(draft, "2026-11-20");
+  const attempt = { ...input, expectedRevision: initialRevision };
+  const result = await sendPurchaseEdit(editId, attempt, async (path, options) => {
+    assert.equal(path, `/api/purchases/${editId}`);
+    assert.equal(options.method, "PATCH");
+    assert.equal(options.headers["Content-Type"], "application/json");
+    assert.deepEqual(JSON.parse(options.body), attempt);
+    return Response.json({ purchaseId: editId, revision: updatedRevision });
+  });
+  assert.deepEqual(result, { status: "saved" });
+
+  for (const receipt of [{ purchaseId: "another-id", revision: updatedRevision }, { purchaseId: editId }]) {
+    assert.deepEqual(await sendPurchaseEdit(editId, attempt, async () => Response.json(receipt)), {
+      status: "uncertain",
+    });
+  }
+});
+
+test("PATCH exposes conflict, missing, expired session, rejected fields and uncertain write separately", async () => {
+  const attempt = {
+    ...validatePurchaseDraft(draft, "2026-11-20").input,
+    expectedRevision: initialRevision,
+  };
+  for (const [status, result] of [
+    [409, "conflict"],
+    [404, "missing"],
+    [401, "session"],
+    [500, "uncertain"],
+  ]) {
+    assert.deepEqual(await sendPurchaseEdit(editId, attempt, async () => new Response(null, { status })), {
+      status: result,
+    });
+  }
+  const fieldErrors = { quantity: ["Popraw liczbę sztuk."] };
+  const rejected = Response.json({ error: "invalid_purchase", fieldErrors }, { status: 400 });
+  assert.deepEqual(await sendPurchaseEdit(editId, attempt, async () => rejected), {
+    status: "rejected",
+    message: "Popraw dane zakupu.",
+    fieldErrors,
+  });
+  assert.deepEqual(
+    await sendPurchaseEdit(editId, attempt, async () => {
+      throw new Error("lost response");
+    }),
+    { status: "uncertain" },
+  );
 });
