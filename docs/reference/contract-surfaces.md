@@ -25,7 +25,7 @@ Registry of load-bearing names and contracts.
 ## Local verification
 
 - `npm run test:deployment`: environment isolation, public-key guard and disabled-job checks.
-- `npm run verify:cloudflare`: lint, Astro diagnostics and the current deployment tests. Domain calculation/job tests will be added when those features exist.
+- `npm run verify:cloudflare`: lint, Astro diagnostics, deployment configuration and auth tests. Bond calculation tests run separately with `npm run test:bonds` and `npm run test:bonds:workerd`; job tests await job implementation.
 - `npm run check:worker-build -- production` or `-- preview`: verify the generated Worker/account/vars/Version URLs match the requested release and no extra KV/Images bindings are provisioned. Run after each separate build, before upload.
 - `npm run smoke`: local-only password auth fixture. It creates a synthetic user in disposable local Supabase.
 - `session: false` and adapter `imageService: "passthrough"` avoid provisioning unused Astro KV sessions and Cloudflare Images. Supabase auth uses its own cookies.
@@ -51,6 +51,8 @@ Registry of load-bearing names and contracts.
 - Fresh-checkout verification runs astro sync before lint/type checks. Cloudflare build variables pin Node 26.13.0 and skip automatic dependency installation so the configured npm ci runs once. packageManager pins npm 11.20.0.
 
 ## Bond calculation reference contract
+
+- S-01 phase 2 was accepted on 2026-11-20. `src/lib/bonds/calculate.ts` exports the pure `calculatePurchase(input, valuationDate, resolveCpi)` and `ENGINE_VERSION = "bonds-v1"`; shared types live in `src/types.ts`. Exact BigInt fractions preserve intermediate precision. `selectValuationDate` selects Europe/Warsaw from an injectable instant, and the CPI resolver uses the manifest's explicit rate fixings. `test:bonds` passes 56 tests, including all 36 F-01 valuations and 12 date cases; `test:bonds:workerd` checks the same 48 reference cases in a local-only Worker. Purchase storage/API/UI integration and preview acceptance remain in later S-01 phases.
 
 - F-01 supplies [bond-calculation-rules.md](bond-calculation-rules.md), [bond-calculation-cases.json](bond-calculation-cases.json) with `schemaVersion: 1`, and the [verification report](../../context/archive/2026-11-19-verified-bond-calculation-rules/verification.md) as inputs to S-01. This is reference material; the production engine, UTC conversion and cyclic ingestion are not implemented or tested by F-01.
 - The rules registry maps each issue and its sale window to a stable group ID: `edo-annual-capitalized-10`, `ros-annual-capitalized-6` or `rod-annual-capitalized-12`. Its three Markdown tables use named columns under `Scope and coverage`, `Sources` and `Rule groups`; the validator reads columns by name. Preserve source IDs and case IDs. Recheck future issues before assigning a group. The 2026-11-19 inventory covers 389 issues and explicitly records EDO1125's cache-only source limitation and the owner-approved ROS1022 interpretation D6.

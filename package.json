@@ -20,7 +20,9 @@
     "test:rls:preview": "node scripts/test-rls.mjs --preview",
     "test:session:local": "node scripts/with-short-local-tokens.mjs",
     "validate:inflation-history": "node --test scripts/reference-data.test.mjs && node scripts/validate-inflation-history.mjs",
-    "test:reference-data": "node --test scripts/reference-data.test.mjs"
+    "test:reference-data": "node --test scripts/reference-data.test.mjs",
+    "test:bonds": "node --test scripts/bond-calculation.test.mjs",
+    "test:bonds:workerd": "node scripts/test-bonds-workerd.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
