@@ -51,7 +51,7 @@ North star oznacza tutaj najmniejszy działający przebieg od zapisu danych do w
 | S-01 | add-purchase-with-current-interest  | Użytkownik dodaje zakup ROS, EDO lub ROD i po zalogowaniu widzi własną listę z odsetkami na dziś.                                      | F-01             | FR-001, FR-002, FR-003, US-01; Business Logic / Calculation rules; Access Control                                      | done        |
 | S-02 | current-portfolio-summary           | Użytkownik widzi nad listą datę stanu, sumę kapitału i sumę odsetek na dziś, z jawną informacją o niepełnych wynikach.                 | S-01             | FR-007, US-01; Business Logic                                                                                          | done         |
 | S-03 | edit-purchase-and-refresh-portfolio | Użytkownik otwiera własny zakup, poprawia dane i po zapisie widzi aktualne odsetki oraz podsumowanie.                                  | S-02             | FR-005, FR-003, FR-007; Access Control; Business Logic                                                                 | done           |
-| S-04 | filter-purchases-by-date            | Użytkownik zawęża własną listę zakupów według daty zakupu i wraca do pełnej listy.                                                     | S-01             | FR-004, FR-003                                                                                                         | in-progress |
+| S-04 | filter-purchases-by-date            | Użytkownik zawęża własną listę zakupów według daty zakupu i wraca do pełnej listy.                                                     | S-01             | FR-004, FR-003                                                                                                         | done        |
 | S-05 | automatically-current-portfolio     | Użytkownik widzi stan na dziś po automatycznej aktualizacji inflacji i wycen, a przy awarii rozpoznaje nieaktualny lub niepełny wynik. | S-02             | FR-003, FR-007, US-01; Non-Functional Requirements: aktualność inflacji; Business Logic                                | proposed    |
 | S-06 | use-production-portfolio            | Użytkownik korzysta z uruchomionej aplikacji i własnego aktualnego portfela przez Google na różnych urządzeniach.                      | S-03, S-04, S-05 | FR-001, US-01; Access Control; Non-Functional Requirements                                                             | blocked     |
 
@@ -159,7 +159,7 @@ Edycja jest zawsze dostępna dla właściciela zakupu. Zapis od razu aktualizuje
 - **Unknowns:**
   - Jaką najprostszą formę wyboru dat przyjmie filtr? Do rozstrzygnięcia podczas planowania, bez rozszerzania funkcji poza datę zakupu. Owner: osoba implementująca. Block: no.
 - **Risk:** Filtr dat zakupu nie może zostać pomylony z historyczną datą wyceny, która pozostaje poza zakresem.
-- **Status:** in-progress
+- **Status:** done
 
 Filtrowanie dotyczy listy zakupów. Podsumowanie nadal przedstawia cały portfel na dziś, zgodnie z FR-007. Funkcja może być realizowana równolegle do S-02 po ukończeniu S-01; wspólne miejsca interfejsu wymagają uzgodnienia przy łączeniu zmian.
 
@@ -244,3 +244,4 @@ Priorytet szybkiego uruchomienia nie usuwa żadnego wymagania koniecznego z PRD.
 - **S-01: Użytkownik dodaje zakup ROS, EDO lub ROD i po zalogowaniu widzi własną listę z odsetkami na dziś.** — Archived 2026-11-20 → `context/archive/2026-11-19-add-purchase-with-current-interest/`. Lesson: —.
 - **S-02: Użytkownik widzi nad listą datę stanu, sumę kapitału i sumę odsetek na dziś, z jawną informacją o niepełnych wynikach.** — Archived 2026-11-20 → `context/archive/2026-11-20-current-portfolio-summary/`. Lesson: —.
 - **S-03: Użytkownik otwiera własny zakup, poprawia dane i po zapisie widzi aktualne odsetki oraz podsumowanie.** — Archived 2026-11-20 → `context/archive/2026-11-20-edit-purchase-and-refresh-portfolio/`. Lesson: —.
+- **S-04: Użytkownik zawęża własną listę zakupów według daty zakupu i wraca do pełnej listy.** — Archived 2026-11-20 → `context/archive/2026-11-20-filter-purchases-by-date/`. Lesson: —.
