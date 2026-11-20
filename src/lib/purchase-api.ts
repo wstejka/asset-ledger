@@ -1,9 +1,17 @@
 import type { InflationResolver } from "../types.ts";
-import { purchaseFieldErrors, purchaseSubmissionSchema } from "./purchase-validation.ts";
+import {
+  purchaseEditSchema,
+  purchaseFieldErrors,
+  purchaseIdSchema,
+  purchaseSubmissionSchema,
+} from "./purchase-validation.ts";
 import {
   createPurchase,
+  editPurchase,
   getPurchases,
   purchaseCalculationContext,
+  PurchaseNotFound,
+  PurchaseRevisionConflict,
   PurchaseSubmissionConflict,
   PurchaseSessionInvalid,
   type PurchaseDatabase,
@@ -28,6 +36,37 @@ function failure(status: number, error: string, message: string): Response {
   return json({ error, message }, status);
 }
 
+async function readWriteRequest(
+  { request, locals }: PurchaseRequestContext,
+  origin: string | undefined,
+): Promise<{ database: PurchaseDatabase; body: unknown } | Response> {
+  if (!locals.user || !locals.supabase) {
+    return failure(401, "unauthorized", "Zaloguj się ponownie.");
+  }
+  if (!origin || request.headers.get("origin") !== origin) {
+    return failure(403, "forbidden_origin", "Niedozwolone źródło żądania.");
+  }
+  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+    return failure(415, "unsupported_content_type", "Wyślij dane w formacie application/json.");
+  }
+  try {
+    return { database: locals.supabase, body: await request.json() };
+  } catch {
+    return failure(400, "invalid_request", "Nieprawidłowe dane JSON.");
+  }
+}
+
+function invalidPurchase(error: Parameters<typeof purchaseFieldErrors>[0]): Response {
+  return json(
+    {
+      error: "invalid_purchase",
+      message: "Popraw dane zakupu.",
+      fieldErrors: purchaseFieldErrors(error),
+    },
+    400,
+  );
+}
+
 /** Injectable clock/provider are module dependencies, never request parameters. */
 export function createPurchaseHandlers(options: PurchaseApiOptions) {
   return {
@@ -47,35 +86,13 @@ export function createPurchaseHandlers(options: PurchaseApiOptions) {
       }
     },
     async POST(context: PurchaseRequestContext): Promise<Response> {
-      if (!context.locals.user || !context.locals.supabase) {
-        return failure(401, "unauthorized", "Zaloguj się ponownie.");
-      }
-      if (!options.origin || context.request.headers.get("origin") !== options.origin) {
-        return failure(403, "forbidden_origin", "Niedozwolone źródło żądania.");
-      }
-      if (context.request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
-        return failure(415, "unsupported_content_type", "Wyślij dane w formacie application/json.");
-      }
-      let body: unknown;
-      try {
-        body = await context.request.json();
-      } catch {
-        return failure(400, "invalid_request", "Nieprawidłowe dane JSON.");
-      }
+      const request = await readWriteRequest(context, options.origin);
+      if (request instanceof Response) return request;
       try {
         const calculation = purchaseCalculationContext(options.now?.(), options.resolveCpi);
-        const parsed = purchaseSubmissionSchema(calculation.valuationDate).safeParse(body);
-        if (!parsed.success) {
-          return json(
-            {
-              error: "invalid_purchase",
-              message: "Popraw dane zakupu.",
-              fieldErrors: purchaseFieldErrors(parsed.error),
-            },
-            400,
-          );
-        }
-        const result = await createPurchase(context.locals.supabase, parsed.data, calculation);
+        const parsed = purchaseSubmissionSchema(calculation.valuationDate).safeParse(request.body);
+        if (!parsed.success) return invalidPurchase(parsed.error);
+        const result = await createPurchase(request.database, parsed.data, calculation);
         return json(result, result.created ? 201 : 200);
       } catch (error) {
         if (error instanceof PurchaseSessionInvalid) return failure(401, "unauthorized", "Zaloguj się ponownie.");
@@ -87,6 +104,27 @@ export function createPurchaseHandlers(options: PurchaseApiOptions) {
           "write_uncertain",
           "Nie udało się potwierdzić zapisu. Ponów żądanie z tym samym identyfikatorem wysłania.",
         );
+      }
+    },
+    async PATCH(context: PurchaseRequestContext, id: string | undefined): Promise<Response> {
+      const request = await readWriteRequest(context, options.origin);
+      if (request instanceof Response) return request;
+      const purchaseId = purchaseIdSchema.safeParse(id);
+      if (!purchaseId.success || new URL(context.request.url).search) {
+        return failure(400, "invalid_request", "Podaj poprawny identyfikator zakupu w ścieżce bez parametrów.");
+      }
+      try {
+        const calculation = purchaseCalculationContext(options.now?.(), options.resolveCpi);
+        const parsed = purchaseEditSchema(calculation.valuationDate).safeParse(request.body);
+        if (!parsed.success) return invalidPurchase(parsed.error);
+        return json(await editPurchase(request.database, purchaseId.data, parsed.data, calculation));
+      } catch (error) {
+        if (error instanceof PurchaseSessionInvalid) return failure(401, "unauthorized", "Zaloguj się ponownie.");
+        if (error instanceof PurchaseNotFound) return failure(404, "purchase_not_found", "Zakup jest niedostępny.");
+        if (error instanceof PurchaseRevisionConflict) {
+          return failure(409, "purchase_revision_conflict", "Zakup zmienił się od ostatniego odczytu.");
+        }
+        return failure(500, "write_uncertain", "Nie udało się potwierdzić zapisu. Sprawdź aktualne dane zakupu.");
       }
     },
   };

@@ -5,6 +5,12 @@ export function purchaseSubmissionSchema(valuationDate: string) {
   return purchaseInputSchema(valuationDate).safeExtend({ submissionId: z.uuid() });
 }
 
+export const purchaseIdSchema = z.uuid();
+
+export function purchaseEditSchema(valuationDate: string) {
+  return purchaseInputSchema(valuationDate).safeExtend({ expectedRevision: z.uuid() });
+}
+
 export function purchaseFieldErrors(error: z.ZodError): Record<string, string[]> {
   const errors: Record<string, string[]> = {};
   for (const issue of error.issues) {

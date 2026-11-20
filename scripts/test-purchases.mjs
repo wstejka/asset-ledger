@@ -37,10 +37,13 @@ if (migration) {
   await testUsers(target, 2, (users) => verifyPurchaseRpcs(target, users));
   console.log("Preview RPC checks passed; synthetic users and purchases removed.");
 } else {
-  await runLocal(testTarget());
+  const target = testTarget();
+  for (const scenario of ["baseline", "amounts", "missing-cpi"]) {
+    await runLocal(target, scenario);
+  }
 }
 
-async function runLocal(target) {
+async function runLocal(target, scenario) {
   await testUsers(target, 2, async (users) => {
     const directory = await mkdtemp(join(tmpdir(), "purchase-integration-"));
     try {
@@ -51,7 +54,7 @@ async function runLocal(target) {
           timeoutMs: 180_000,
           env: localProcessEnvironment(),
           // The privileged key stays in this setup/cleanup process and never reaches Astro.
-          input: { target: { url: target.url, key: target.key }, users, directory },
+          input: { target: { url: target.url, key: target.key }, users, directory, scenario },
           onMessage: (message) => {
             if (message.type === "pass" && typeof message.name === "string") console.log(`PASS ${message.name}`);
             if (message.type === "failure" && typeof message.name === "string") console.error(`FAIL ${message.name}`);
@@ -62,5 +65,5 @@ async function runLocal(target) {
       await rm(directory, { recursive: true, force: true });
     }
   });
-  console.log("Purchase integration passed; local runtime stopped and synthetic users removed.");
+  console.log(`Purchase integration (${scenario}) passed; local runtime stopped and synthetic users removed.`);
 }

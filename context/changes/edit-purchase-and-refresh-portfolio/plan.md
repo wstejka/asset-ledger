@@ -186,17 +186,17 @@ Najpierw zastosuj dodatkową migrację bazy, która zachowuje sygnatury i kontra
 
 #### Automated
 
-- [x] 1.1 Przebieg `npm run test:purchases:local -- --migration` wykazuje zgodność stanu przed i po migracji, a `npm run test:purchases:local` potwierdza kontrolę wersji, atomowość zapisu i rollback po wymuszonym błędzie.
-- [x] 1.2 Odmowa zapisu przez drugie konto i anonima oraz izolacja właściciela przechodzą w `npm run test:purchases:local` i `npm run test:rls:local`.
-- [x] 1.3 W `npm run test:purchases:local` ponowienie przez RPC z inną datą, kwotą i wersją wyceny zachowuje pierwszy wynik oraz poprawioną pozycję, a osobny test HTTP potwierdza POST 200 i 409.
+- [x] 1.1 Przebieg `npm run test:purchases:local -- --migration` wykazuje zgodność stanu przed i po migracji, a `npm run test:purchases:local` potwierdza kontrolę wersji, atomowość zapisu i rollback po wymuszonym błędzie. — bed6084
+- [x] 1.2 Odmowa zapisu przez drugie konto i anonima oraz izolacja właściciela przechodzą w `npm run test:purchases:local` i `npm run test:rls:local`. — bed6084
+- [x] 1.3 W `npm run test:purchases:local` ponowienie przez RPC z inną datą, kwotą i wersją wyceny zachowuje pierwszy wynik oraz poprawioną pozycję, a osobny test HTTP potwierdza POST 200 i 409. — bed6084
 
 ### Phase 2: API i wycena
 
 #### Automated
 
-- [ ] 2.1 Kontrakt PATCH, w tym kody błędów, granica sesji i Origin oraz wspólna walidacja z POST, przechodzi w `npm run test:purchases:unit`.
-- [ ] 2.2 W `npm run test:purchases:local` pełny przebieg PATCH → wycena → baza → GET potwierdza precyzyjne kwoty przed i po korekcie, korektę starszego wiersza i przejście z dostępnej wyceny do `missing_cpi`. Ponowienie ze starą wersją daje 409 i zachowuje zapis.
-- [ ] 2.3 Regresje reguł wyceny, lint, typy i kontrole konfiguracji przechodzą w `npm run test:bonds` oraz `npm run verify:cloudflare`.
+- [x] 2.1 Kontrakt PATCH, w tym kody błędów, granica sesji i Origin oraz wspólna walidacja z POST, przechodzi w `npm run test:purchases:unit`.
+- [x] 2.2 W `npm run test:purchases:local` pełny przebieg PATCH → wycena → baza → GET potwierdza precyzyjne kwoty przed i po korekcie, korektę starszego wiersza i przejście z dostępnej wyceny do `missing_cpi`. Ponowienie ze starą wersją daje 409 i zachowuje zapis.
+- [x] 2.3 Regresje reguł wyceny, lint, typy i kontrole konfiguracji przechodzą w `npm run test:bonds` oraz `npm run verify:cloudflare`.
 
 ### Phase 3: Edycja na dashboardzie
 

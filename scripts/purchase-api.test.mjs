@@ -25,6 +25,11 @@ const basePurchase = {
   createdAt: "2024-02-01T12:00:00Z",
   valuation: null,
 };
+const revision = "00000000-0000-4000-8000-000000000004";
+const revised = "00000000-0000-4000-8000-000000000005";
+const { submissionId: _submissionId, ...purchaseParameters } = input;
+const editInput = { ...purchaseParameters, expectedRevision: revision, quantity: 3 };
+const listedPurchase = { ...basePurchase, revision };
 const firstInstant = new Date("2025-01-31T23:00:00Z");
 const missingInstant = new Date("2025-02-01T23:00:00Z");
 const clock = () => firstInstant;
@@ -41,26 +46,35 @@ function database(result = { purchases: [] }) {
   };
 }
 
-function request(db, { method = "POST", body = input, headers = {}, user = {}, url = origin + "/api/purchases" } = {}) {
+function request(
+  db,
+  {
+    method = "POST",
+    body = method === "PATCH" ? editInput : input,
+    headers = {},
+    user = {},
+    url = origin + "/api/purchases" + (method === "PATCH" ? "/" + basePurchase.id : ""),
+  } = {},
+) {
   return {
     request: new globalThis.Request(url, {
       method,
       headers: { Origin: origin, "Content-Type": "application/json", ...headers },
-      body: method === "POST" ? (typeof body === "string" ? body : JSON.stringify(body)) : undefined,
+      body: method === "GET" ? undefined : typeof body === "string" ? body : JSON.stringify(body),
     }),
     locals: { user, supabase: db },
   };
 }
 
-test("both methods reject missing verified user or request-scoped client with JSON 401", async () => {
+test("all methods reject missing verified user or request-scoped client with JSON 401", async () => {
   const handlers = createPurchaseHandlers({ origin, now: clock });
   const db = database();
-  for (const method of ["GET", "POST"]) {
+  for (const method of ["GET", "POST", "PATCH"]) {
     for (const [client, user] of [
       [db, null],
       [null, {}],
     ]) {
-      const response = await handlers[method](request(client, { method, user }));
+      const response = await handlers[method](request(client, { method, user }), basePurchase.id);
       assert.equal(response.status, 401);
       assert.equal((await response.json()).error, "unauthorized");
       assert.equal(response.headers.get("cache-control"), "private, no-store");
@@ -123,9 +137,21 @@ test("POST computes snapshot on server, normalizes rates and returns 201 for new
   );
   assert.equal(response.status, 201);
   const body = await response.json();
-  assert.equal(body.created, true);
-  assert.equal(body.purchase.valuation.interestPln, "13.60");
-  assert.equal(body.purchase.valuation.valuationDate, "2025-02-01");
+  const { engineVersion, datasetVersion } = purchaseCalculationContext(firstInstant);
+  assert.deepEqual(body, {
+    created: true,
+    purchase: {
+      ...basePurchase,
+      valuation: {
+        valuationDate: "2025-02-01",
+        engineVersion,
+        datasetVersion,
+        status: "available",
+        capitalPln: "200.00",
+        interestPln: "13.60",
+      },
+    },
+  });
   assert.deepEqual(db.calls[0].args.p_input, { ...input, firstYearRate: "6.8", margin: "1.25" });
   assert.equal(db.calls[0].name, "create_purchase_with_valuation");
   assert.equal(Object.hasOwn(db.calls[0].args.p_valuation, "capitalPln"), false);
@@ -148,7 +174,7 @@ test("replay returns original snapshot unchanged with 200 even when current date
     request(db),
   );
   assert.equal(response.status, 200);
-  assert.deepEqual((await response.json()).purchase, original);
+  assert.deepEqual(await response.json(), { created: false, purchase: original });
   assert.equal(db.calls[0].args.p_valuation.status, "unavailable");
 });
 
@@ -180,8 +206,8 @@ test("an explicitly invalid RPC session returns 401 even after middleware verifi
     { code: "42501", message: "authentication_required" },
   ]) {
     const db = { rpc: () => Promise.resolve({ data: null, error }) };
-    for (const method of ["GET", "POST"]) {
-      const response = await handlers[method](request(db, { method }));
+    for (const method of ["GET", "POST", "PATCH"]) {
+      const response = await handlers[method](request(db, { method }), basePurchase.id);
       assert.equal(response.status, 401);
       assert.equal((await response.json()).error, "unauthorized");
     }
@@ -211,9 +237,9 @@ test("GET recomputes current values independently of snapshots and captures one 
   let captures = 0;
   const db = database({
     purchases: [
-      basePurchase,
+      listedPurchase,
       {
-        ...basePurchase,
+        ...listedPurchase,
         id: "00000000-0000-4000-8000-000000000003",
         valuation: {
           status: "available",
@@ -239,11 +265,12 @@ test("GET recomputes current values independently of snapshots and captures one 
   assert.equal(body.valuationDate, "2025-02-01");
   assert.equal(body.serverInstantUtc, firstInstant.toISOString());
   assert.ok(body.purchases.every((purchase) => purchase.valuation.interestPln === "13.60"));
+  assert.ok(body.purchases.every((purchase) => purchase.revision === revision));
   assert.deepEqual(db.calls, [{ name: "get_own_purchases", args: undefined }]);
 });
 
 test("GET preserves invalid historical purchases with known capital and a distinct reason", async () => {
-  const db = database({ purchases: [{ ...basePurchase, issue: "EDO9999" }, basePurchase] });
+  const db = database({ purchases: [{ ...listedPurchase, issue: "EDO9999" }, listedPurchase] });
   const result = await getPurchases(db, purchaseCalculationContext(missingInstant, missing));
   assert.equal(result.purchases.length, 2);
   assert.equal(result.purchases[0].valuation.unavailableReason, "invalid_purchase_data");
@@ -255,7 +282,12 @@ test("GET preserves invalid historical purchases with known capital and a distin
 test("GET distinguishes empty portfolio from database, schema and CPI failures", async () => {
   const handlers = createPurchaseHandlers({ origin, now: () => missingInstant });
   assert.deepEqual((await (await handlers.GET(request(database(), { method: "GET" }))).json()).purchases, []);
-  for (const db of [database(null), { rpc: () => Promise.resolve({ data: null, error: { code: "broken" } }) }]) {
+  for (const db of [
+    database(null),
+    database({ purchases: [basePurchase] }),
+    database({ purchases: [{ ...listedPurchase, revision: "invalid" }] }),
+    { rpc: () => Promise.resolve({ data: null, error: { code: "broken" } }) },
+  ]) {
     const response = await handlers.GET(request(db, { method: "GET" }));
     assert.equal(response.status, 500);
     assert.equal((await response.json()).error, "read_failed");
@@ -267,7 +299,10 @@ test("GET distinguishes empty portfolio from database, schema and CPI failures",
       throw new Error("provider-private-detail");
     },
   });
-  assert.equal((await failedCpi.GET(request(database({ purchases: [basePurchase] }), { method: "GET" }))).status, 500);
+  assert.equal(
+    (await failedCpi.GET(request(database({ purchases: [listedPurchase] }), { method: "GET" }))).status,
+    500,
+  );
   assert.equal(
     (
       await handlers.GET(
@@ -280,7 +315,7 @@ test("GET distinguishes empty portfolio from database, schema and CPI failures",
 
 test("service preserves full RPC list beyond REST row limit without paging or writes", async () => {
   const purchases = Array.from({ length: 1001 }, (_, index) => ({
-    ...basePurchase,
+    ...listedPurchase,
     id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
   }));
   const db = database({ purchases });
@@ -306,4 +341,112 @@ test("provider error before RPC cannot produce a partial write", async () => {
     /provider failed/,
   );
   assert.equal(db.calls.length, 0);
+});
+
+test("PATCH requires the configured Origin and JSON with a valid path UUID", async () => {
+  const db = database();
+  const handlers = createPurchaseHandlers({ origin, now: clock });
+  const edit = (options, id = basePurchase.id) => handlers.PATCH(request(db, { method: "PATCH", ...options }), id);
+  for (const value of ["null", "https://foreign.example", origin + "/"]) {
+    assert.equal((await edit({ headers: { Origin: value } })).status, 403);
+  }
+  const absent = request(db, { method: "PATCH" });
+  absent.request.headers.delete("Origin");
+  assert.equal((await handlers.PATCH(absent, basePurchase.id)).status, 403);
+  assert.equal((await edit({ headers: { "Content-Type": "text/plain" } })).status, 415);
+  assert.equal((await edit({ body: "{" })).status, 400);
+  assert.equal((await edit({}, "invalid-id")).status, 400);
+  assert.equal(
+    (await edit({ url: origin + "/api/purchases/" + basePurchase.id + "?valuationDate=2000-01-01" })).status,
+    400,
+  );
+  assert.equal(db.calls.length, 0);
+});
+
+test("PATCH strictly validates editable fields, sale window and expected revision", async () => {
+  const db = database();
+  const handlers = createPurchaseHandlers({ origin, now: clock });
+  for (const [change, field] of [
+    [{ purchaseDate: "2024-02-29" }, "purchaseDate"],
+    [{ expectedRevision: undefined }, "expectedRevision"],
+    [{ expectedRevision: "invalid-revision" }, "expectedRevision"],
+    [{ quantity: 0 }, "quantity"],
+    [{ issue: "EDO9999" }, "issue"],
+    [{ firstYearRate: "6,8" }, "firstYearRate"],
+    [{ user_id: "forged" }, "_form"],
+    [{ id: basePurchase.id }, "_form"],
+    [{ valuationDate: "2000-01-01" }, "_form"],
+    [{ valuation: {} }, "_form"],
+    [{ submissionId: input.submissionId }, "_form"],
+  ]) {
+    const response = await handlers.PATCH(
+      request(db, { method: "PATCH", body: { ...editInput, ...change } }),
+      basePurchase.id,
+    );
+    assert.equal(response.status, 400);
+    const body = await response.json();
+    assert.equal(body.error, "invalid_purchase");
+    assert.ok(body.fieldErrors[field]?.length);
+  }
+  assert.equal(db.calls.length, 0);
+});
+
+test("PATCH writes a server-computed valuation using the Warsaw date and returns the resulting revision", async () => {
+  const result = { purchaseId: basePurchase.id, revision: revised };
+  const { engineVersion, datasetVersion } = purchaseCalculationContext(firstInstant);
+  const db = database(result);
+  let captures = 0;
+  const handlers = createPurchaseHandlers({
+    origin,
+    now: () => {
+      captures++;
+      return firstInstant;
+    },
+  });
+  const response = await handlers.PATCH(
+    request(db, { method: "PATCH", headers: { "Content-Type": "application/json; charset=utf-8" } }),
+    basePurchase.id,
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
+  assert.deepEqual(await response.json(), result);
+  assert.equal(captures, 1);
+  assert.deepEqual(db.calls, [
+    {
+      name: "update_purchase_with_valuation",
+      args: {
+        p_id: basePurchase.id,
+        p_expected_revision: revision,
+        p_input: { ...purchaseParameters, firstYearRate: "6.8", margin: "1.25", quantity: 3 },
+        p_valuation: {
+          valuationDate: "2025-02-01",
+          engineVersion,
+          datasetVersion,
+          status: "available",
+          interestPln: "20.40",
+        },
+      },
+    },
+  ]);
+});
+
+test("PATCH maps missing purchases, revision conflicts and uncertain writes without disclosing internals", async () => {
+  const handlers = createPurchaseHandlers({ origin, now: clock });
+  for (const [status, code, rpc] of [
+    [404, "purchase_not_found", () => Promise.resolve({ error: { code: "P0001", message: "purchase_not_found" } })],
+    [
+      409,
+      "purchase_revision_conflict",
+      () => Promise.resolve({ error: { code: "P0001", message: "purchase_revision_conflict" } }),
+    ],
+    [500, "write_uncertain", () => Promise.resolve({ error: { code: "XX001", message: "private-db-detail" } })],
+    [500, "write_uncertain", () => Promise.reject(new Error("private-connection-detail"))],
+    [500, "write_uncertain", () => Promise.resolve({ data: { purchaseId: basePurchase.id }, error: null })],
+  ]) {
+    const response = await handlers.PATCH(request({ rpc }, { method: "PATCH" }), basePurchase.id);
+    assert.equal(response.status, status);
+    const body = await response.json();
+    assert.equal(body.error, code);
+    assert.doesNotMatch(JSON.stringify(body), /private-/);
+  }
 });

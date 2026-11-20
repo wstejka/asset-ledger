@@ -7,10 +7,11 @@ import { setTimeout as delay } from "node:timers/promises";
 import { once } from "node:events";
 import { createChunks, stringToBase64URL } from "@supabase/ssr";
 import { verifyPurchaseEdits } from "./purchase-edit-rpcs.mjs";
+import { verifyPurchaseEditHttp } from "./purchase-edit-http.mjs";
 import { client } from "./security-test-support.mjs";
 import { localProcessEnvironment } from "./local-process-supervisor.mjs";
 
-const [{ target, users, directory }] = await once(process, "message");
+const [{ target, users, directory, scenario }] = await once(process, "message");
 const origin = "http://localhost:4322";
 const pass = (name) => process.send({ type: "pass", name });
 class IntegrationAssertion extends Error {}
@@ -86,7 +87,13 @@ async function main() {
     `
     import original from ${JSON.stringify(new URL("../astro.config.mjs", import.meta.url).href)};
     import cloudflare from ${JSON.stringify(import.meta.resolve("@astrojs/cloudflare"))};
-    export default {...original, adapter: cloudflare({configPath: ${JSON.stringify(configPath)}, imageService: 'passthrough', persistState: false, inspectorPort: false})};
+    import { purchaseValuationFixture } from ${JSON.stringify(new URL("./fixtures/purchase-valuation.mjs", import.meta.url).href)};
+    const valuationFixture = purchaseValuationFixture(${JSON.stringify(scenario)});
+    export default {
+      ...original,
+      vite: {...original.vite, plugins: [...original.vite.plugins, ...valuationFixture]},
+      adapter: cloudflare({configPath: ${JSON.stringify(configPath)}, imageService: 'passthrough', persistState: false, inspectorPort: false}),
+    };
   `,
   );
   const app = spawn(
@@ -170,21 +177,27 @@ async function main() {
       contentType = "application/json",
       raw,
       method = input === undefined ? "GET" : "POST",
+      id,
     } = {},
   ) => {
     const headers = { "content-type": contentType };
     if (who !== null) headers.cookie = cookies[who];
     if (originHeader !== undefined && originHeader !== false) headers.origin = originHeader;
-    const response = await fetch(origin + "/api/purchases", {
+    const path = id === undefined ? "/api/purchases" : `/api/purchases/${id}`;
+    const response = await fetch(origin + path, {
       method,
       headers,
       redirect: "manual",
-      body: method === "POST" ? (raw ?? JSON.stringify(input)) : undefined,
+      body: method === "GET" ? undefined : (raw ?? JSON.stringify(input)),
     });
     requireThat(response.headers.get("content-type")?.includes("application/json"), "API always returns JSON");
     requireThat(response.headers.get("cache-control")?.includes("no-store"), "API prevents response caching");
     return { status: response.status, body: await response.json() };
   };
+  if (scenario !== "baseline") {
+    await verifyPurchaseEditHttp({ scenario, owner, request, requireThat, pass });
+    return;
+  }
   const expectStatus = async (input, options, status) =>
     requireThat((await request(input, options)).status === status, `API expected HTTP ${status}`);
   await expectStatus(undefined, { who: null }, 401);

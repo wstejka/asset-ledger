@@ -44,6 +44,10 @@ export interface PurchaseSubmission extends PurchaseInput {
   submissionId: string;
 }
 
+export interface PurchaseEdit extends PurchaseInput {
+  expectedRevision: string;
+}
+
 export interface ValuationMetadata {
   valuationDate: string;
   engineVersion: string;
@@ -70,6 +74,7 @@ export interface StoredPurchase extends PurchaseInput {
 export interface ValuedPurchase extends PurchaseInput {
   id: string;
   createdAt: string;
+  revision: string;
   valuation: PurchaseValuation;
 }
 
@@ -81,4 +86,9 @@ export interface PurchaseList extends ValuationMetadata {
 export interface CreatePurchaseResult {
   purchase: StoredPurchase;
   created: boolean;
+}
+
+export interface EditPurchaseResult {
+  purchaseId: string;
+  revision: string;
 }

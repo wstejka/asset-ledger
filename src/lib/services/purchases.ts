@@ -1,7 +1,10 @@
 import { z } from "zod";
 import type {
   CreatePurchaseResult,
+  EditPurchaseResult,
   InflationResolver,
+  PurchaseEdit,
+  PurchaseInput,
   PurchaseList,
   PurchaseSubmission,
   PurchaseValuation,
@@ -68,8 +71,9 @@ const storedPurchaseSchema = z.object({
   createdAt: z.string(),
   valuation: snapshotSchema.nullable(),
 });
-const purchaseListSchema = z.object({ purchases: z.array(storedPurchaseSchema) });
+const purchaseListSchema = z.object({ purchases: z.array(storedPurchaseSchema.extend({ revision: z.uuid() })) });
 const createResultSchema = z.object({ purchase: storedPurchaseSchema, created: z.boolean() });
+const editResultSchema = z.object({ purchaseId: z.uuid(), revision: z.uuid() });
 
 export class PurchaseSubmissionConflict extends Error {
   constructor() {
@@ -82,6 +86,20 @@ export class PurchaseSessionInvalid extends Error {
   constructor() {
     super("Purchase session is invalid");
     this.name = "PurchaseSessionInvalid";
+  }
+}
+
+export class PurchaseNotFound extends Error {
+  constructor() {
+    super("Purchase is not available to the current user");
+    this.name = "PurchaseNotFound";
+  }
+}
+
+export class PurchaseRevisionConflict extends Error {
+  constructor() {
+    super("Purchase was modified after the requested revision");
+    this.name = "PurchaseRevisionConflict";
   }
 }
 
@@ -139,17 +157,22 @@ export async function getPurchases(
   };
 }
 
+function preparePurchase(parameters: PurchaseInput, context: PurchaseCalculationContext) {
+  const input = purchaseInputSchema(context.valuationDate).parse(parameters);
+  const { capitalPln: _capital, ...result } = calculatePurchase(input, context.valuationDate, context.resolveCpi);
+  return { input, valuation: { ...metadata(context), ...result } };
+}
+
 export async function createPurchase(
   database: PurchaseDatabase,
   input: PurchaseSubmission,
   context = purchaseCalculationContext(),
 ): Promise<CreatePurchaseResult> {
   const { submissionId, ...parameters } = input;
-  const normalized = purchaseInputSchema(context.valuationDate).parse(parameters);
-  const { capitalPln: _capital, ...result } = calculatePurchase(normalized, context.valuationDate, context.resolveCpi);
+  const prepared = preparePurchase(parameters, context);
   const { data, error } = await database.rpc("create_purchase_with_valuation", {
-    p_input: { ...normalized, submissionId },
-    p_valuation: { ...metadata(context), ...result },
+    p_input: { ...prepared.input, submissionId },
+    p_valuation: prepared.valuation,
   });
   if (error) {
     checkSessionError(error);
@@ -157,4 +180,29 @@ export async function createPurchase(
     throw new Error("Purchase write outcome is uncertain");
   }
   return createResultSchema.parse(data);
+}
+
+export async function editPurchase(
+  database: PurchaseDatabase,
+  purchaseId: string,
+  input: PurchaseEdit,
+  context = purchaseCalculationContext(),
+): Promise<EditPurchaseResult> {
+  const { expectedRevision, ...parameters } = input;
+  const prepared = preparePurchase(parameters, context);
+  const { data, error } = await database.rpc("update_purchase_with_valuation", {
+    p_id: purchaseId,
+    p_expected_revision: expectedRevision,
+    p_input: prepared.input,
+    p_valuation: prepared.valuation,
+  });
+  if (error) {
+    checkSessionError(error);
+    if (error.code === "P0001" && error.message === "purchase_not_found") throw new PurchaseNotFound();
+    if (error.code === "P0001" && error.message === "purchase_revision_conflict") {
+      throw new PurchaseRevisionConflict();
+    }
+    throw new Error("Purchase edit outcome is uncertain");
+  }
+  return editResultSchema.parse(data);
 }
