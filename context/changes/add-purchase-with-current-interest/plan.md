@@ -359,13 +359,13 @@ Stan po zapisaniu planu: change.md ma `planned`, S-01 w roadmapie `planning`. Zg
 
 #### Automated
 
-- [x] 1.1 Katalog zgadza się z bieżącym rejestrem: `node scripts/build-bond-issues.mjs --check`.
-- [x] 1.2 Historia i mapowanie okresów przechodzą kontrolę: `npm run validate:inflation-history`.
-- [x] 1.3 Kontrakt F-01 pozostaje poprawny: `npm run validate:bond-references`.
+- [x] 1.1 Katalog zgadza się z bieżącym rejestrem: `node scripts/build-bond-issues.mjs --check`. — bcd1ae2
+- [x] 1.2 Historia i mapowanie okresów przechodzą kontrolę: `npm run validate:inflation-history`. — bcd1ae2
+- [x] 1.3 Kontrakt F-01 pozostaje poprawny: `npm run validate:bond-references`. — bcd1ae2
 
 #### Manual
 
-- [x] 1.4 Odebrano raport pokrycia CPI z dowodami źródeł; sprawdzono dolną granicę, rewizje styczniowe D8 oraz ostatni wymagany okres.
+- [x] 1.4 Odebrano raport pokrycia CPI z dowodami źródeł; sprawdzono dolną granicę, rewizje styczniowe D8 oraz ostatni wymagany okres. — bcd1ae2
 
 ### Phase 2: Silnik wyceny
 

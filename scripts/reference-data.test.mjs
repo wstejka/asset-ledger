@@ -10,6 +10,7 @@ import {
   datasetVersion,
   sha256,
   releaseLinks,
+  addMonths,
 } from "./inflation-source.mjs";
 import { validateInflationHistory } from "./validate-inflation-history.mjs";
 import { parseCsvComparison } from "./prepare-inflation-history.mjs";
@@ -18,7 +19,7 @@ const realHistory = JSON.parse(
   readFileSync(new URL("../src/data/inflation-publications.json", import.meta.url), "utf8"),
 );
 const registry = readFileSync(new URL("../docs/reference/bond-calculation-rules.md", import.meta.url), "utf8");
-const asOf = "2026-11-20";
+const asOf = realHistory.preparedForDate;
 
 function source(title, body, date = "15.10.2015") {
   const bytes = Buffer.from(
@@ -111,17 +112,62 @@ test("archive discovery excludes contrast links and deduplicates archive fragmen
   );
 });
 
-test("complete manifest covers required periods and the latest discovered release", () => {
-  assert.deepEqual(validateInflationHistory(realHistory, asOf), {
-    observations: 134,
-    rateFixings: 134,
+function assertManifestCoverage(history) {
+  const lastMonth = history.observations
+    .map(({ dataMonth }) => dataMonth)
+    .sort()
+    .at(-1);
+  const [year, month] = lastMonth.split("-").map(Number);
+  const expectedMonths = (year - 2015) * 12 + month - 9 + 1;
+  assert.deepEqual(validateInflationHistory(history, history.preparedForDate), {
+    observations: expectedMonths,
+    rateFixings: expectedMonths,
     dataFrom: "2015-09",
-    dataThrough: "2026-10",
-    requiredThrough: "2026-09",
+    dataThrough: lastMonth,
+    requiredThrough: addMonths(history.preparedForDate.slice(0, 7), -2),
   });
+  const firstMissingPeriod = addMonths(lastMonth, 3);
   assert.throws(
-    () => validateInflationHistory(realHistory, "2027-01-01"),
-    /Missing publication for period starting 2027-01/,
+    () => validateInflationHistory(history, `${firstMissingPeriod}-01`),
+    new RegExp(`Missing publication for period starting ${firstMissingPeriod}`),
+  );
+}
+
+test("complete manifest covers required periods and the latest discovered release", () => {
+  assertManifestCoverage(realHistory);
+});
+
+test("manifest coverage assertions accept a later publication without changing test expectations", () => {
+  // Hypothetical extension in memory only: no invented release is saved as reference data.
+  const extended = mutated((data) => {
+    const last = [...data.observations].sort((a, b) => a.dataMonth.localeCompare(b.dataMonth)).at(-1);
+    const dataMonth = addMonths(last.dataMonth, 1);
+    const publicationDate = `${addMonths(dataMonth, 1)}-15`;
+    const observation = {
+      ...last,
+      id: `gus-cpi-${dataMonth}-published-${publicationDate}`,
+      dataMonth,
+      publicationDate,
+      sourceId: `gus-standard-cpi-${dataMonth}`,
+      url: `https://stat.gov.pl/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-test-${dataMonth},2,999999.html`,
+      index: "103.5",
+      retrievedAt: `${publicationDate}T12:00:00Z`,
+      evidence: { kind: "narrative-yoy", direction: "increase", reportedChangePct: "3.5" },
+    };
+    data.observations.push(observation);
+    data.rateFixings.push({
+      periodStartMonth: addMonths(dataMonth, 2),
+      observationId: observation.id,
+      basis: "standard-monthly-release-in-preceding-calendar-month",
+    });
+    data.preparedForDate = publicationDate;
+    data.discovery.latestReleaseUrl = observation.url;
+  });
+  assertManifestCoverage(extended);
+  assert.equal(extended.observations.length, realHistory.observations.length + 1);
+  assert.throws(
+    () => validateInflationHistory(extended, `${extended.preparedForDate.slice(0, 7)}-14`),
+    /Invalid preparation date/,
   );
 });
 
