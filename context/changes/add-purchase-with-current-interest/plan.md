@@ -383,14 +383,14 @@ Stan po zapisaniu planu: change.md ma `planned`, S-01 w roadmapie `planning`. Zg
 
 #### Automated
 
-- [ ] 3.1 Migracja stosuje się do lokalnej bazy bez resetowania danych: `npx supabase migration up`.
-- [ ] 3.2 Walidacja i kontrakty odpowiedzi przechodzą: `npm run test:purchases:unit`.
-- [ ] 3.3 Atomowość, ponowienia, pełna lista i izolacja przechodzą w uruchomionym local: `npm run test:purchases:local` oraz `npm run test:rls:local`.
-- [ ] 3.4 Lint, typy i dotychczasowe testy przechodzą: `npm run verify:cloudflare`.
+- [x] 3.1 Migracja stosuje się do lokalnej bazy bez resetowania danych: `npx supabase migration up`.
+- [x] 3.2 Walidacja i kontrakty odpowiedzi przechodzą: `npm run test:purchases:unit`.
+- [x] 3.3 Atomowość, ponowienia, pełna lista i izolacja przechodzą w uruchomionym local: `npm run test:purchases:local` oraz `npm run test:rls:local`.
+- [x] 3.4 Lint, typy i dotychczasowe testy przechodzą: `npm run verify:cloudflare`.
 
 #### Manual
 
-- [ ] 3.5 Odebrano kontrakt API i próbę błędu/ponowienia bez podwójnego zapisu; potwierdzono, że klucz uprzywilejowany nie trafił do aplikacji.
+- [x] 3.5 Odebrano kontrakt API i próbę błędu/ponowienia bez podwójnego zapisu; potwierdzono, że klucz uprzywilejowany nie trafił do aplikacji.
 
 ### Phase 4: Interfejs
 

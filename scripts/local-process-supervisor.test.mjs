@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
+import { supervise, localProcessEnvironment } from "./local-process-supervisor.mjs";
+
+// A failed runtime bootstrap never supplies a handle and leaves a descendant alive.
+test("startup timeout kills the complete process group before a runtime handle exists", async () => {
+  let descendant;
+  const source = `
+    const {spawn} = require('node:child_process');
+    const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)']);
+    process.send({pid: child.pid});
+    setInterval(() => {}, 1000);
+  `;
+  const started = Date.now();
+  await assert.rejects(
+    supervise(process.execPath, ["-e", source], {
+      timeoutMs: 1000,
+      env: localProcessEnvironment(),
+      onMessage: (message) => {
+        descendant = message.pid;
+      },
+    }),
+    /complete lifecycle deadline/,
+  );
+  assert.ok(Date.now() - started < 5000);
+  assert.ok(descendant, "controlled bootstrap reached its pre-handle failure");
+  await delay(100);
+  assert.throws(() => process.kill(descendant, 0), { code: "ESRCH" });
+});

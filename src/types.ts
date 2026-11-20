@@ -39,3 +39,46 @@ export interface InflationDataset {
 }
 
 export type InflationResolver = (periodStart: string) => InflationObservation | null;
+
+export interface PurchaseSubmission extends PurchaseInput {
+  submissionId: string;
+}
+
+export interface ValuationMetadata {
+  valuationDate: string;
+  engineVersion: string;
+  datasetVersion: string;
+}
+
+export type PurchaseValuation = (
+  | ValuationResult
+  | {
+      status: "unavailable";
+      capitalPln: string;
+      interestPln: null;
+      unavailableReason: "invalid_purchase_data";
+    }
+) &
+  ValuationMetadata;
+
+export interface StoredPurchase extends PurchaseInput {
+  id: string;
+  createdAt: string;
+  valuation: (ValuationResult & ValuationMetadata) | null;
+}
+
+export interface ValuedPurchase extends PurchaseInput {
+  id: string;
+  createdAt: string;
+  valuation: PurchaseValuation;
+}
+
+export interface PurchaseList extends ValuationMetadata {
+  serverInstantUtc: string;
+  purchases: ValuedPurchase[];
+}
+
+export interface CreatePurchaseResult {
+  purchase: StoredPurchase;
+  created: boolean;
+}

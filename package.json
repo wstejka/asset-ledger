@@ -22,7 +22,9 @@
     "validate:inflation-history": "node --test scripts/reference-data.test.mjs && node scripts/validate-inflation-history.mjs",
     "test:reference-data": "node --test scripts/reference-data.test.mjs",
     "test:bonds": "node --test scripts/bond-calculation.test.mjs",
-    "test:bonds:workerd": "node scripts/test-bonds-workerd.mjs"
+    "test:bonds:workerd": "node scripts/test-bonds-workerd.mjs",
+    "test:purchases:unit": "node --test scripts/purchase-api.test.mjs scripts/local-process-supervisor.test.mjs",
+    "test:purchases:local": "node scripts/test-purchases.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
