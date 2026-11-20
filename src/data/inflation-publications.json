@@ -1,0 +1,3038 @@
+{
+  "schemaVersion": 1,
+  "datasetVersion": "inflation-sha256-1a274f760f032340c0d6d2a4a2e4e1968a109cff9b889f863d23b906df6677ab",
+  "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+  "preparedForDate": "2026-11-20",
+  "discovery": {
+    "index": {
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/",
+      "sha256": "20fedc52f232e20e933e706bb0be29c06c50bd6a17980536f38deda24bdc927d",
+      "retrievedAt": "2026-11-20T08:01:27.336Z",
+      "cacheFile": "20fedc52f232e20e933e706bb0be29c06c50bd6a17980536f38deda24bdc927d.html"
+    },
+    "latestReleaseUrl": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-pazdzierniku-2026-r-,2,180.html"
+  },
+  "observations": [
+    {
+      "id": "gus-cpi-2015-09-published-2015-10-15",
+      "dataMonth": "2015-09",
+      "publicationDate": "2015-10-15",
+      "index": "99.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2015-09",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-we-wrzesniu-2015-r-,2,46.html",
+      "locator": "article table 1; OGÓŁEM; IX 2014=100",
+      "retrievedAt": "2026-11-20T07:56:25.791531Z",
+      "sha256": "dc0be0a7eaf5ccf4c83399b62729bf1de5eba766742e32d19f8ffea412823542",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "IX 2014=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2015-10-published-2015-11-13",
+      "dataMonth": "2015-10",
+      "publicationDate": "2015-11-13",
+      "index": "99.3",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2015-10",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-pazdzierniku-2015-r-,2,47.html",
+      "locator": "article table 1; OGÓŁEM; X 2014=100",
+      "retrievedAt": "2026-11-20T07:57:32.210320Z",
+      "sha256": "24f506d7dc987ad41efa88f72583116d7bd6fe36adb54f5909e99064ee739b42",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "X 2014=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2015-11-published-2015-12-15",
+      "dataMonth": "2015-11",
+      "publicationDate": "2015-12-15",
+      "index": "99.4",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2015-11",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-listopadzie-2015-r-,2,48.html",
+      "locator": "article table 1; OGÓŁEM; XI 2014=100",
+      "retrievedAt": "2026-11-20T07:57:31.976127Z",
+      "sha256": "18e395a44faa3ed4fb5a1484ebef566bfe8511e3016987821635e5886c3130d4",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "XI 2014=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2015-12-published-2016-01-15",
+      "dataMonth": "2015-12",
+      "publicationDate": "2016-01-15",
+      "index": "99.5",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2015-12",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-grudniu-2015-roku,2,49.html",
+      "locator": "article table 1; OGÓŁEM; XII 2014=100",
+      "retrievedAt": "2026-11-20T07:57:31.669627Z",
+      "sha256": "e834acc28fe013bfef0f959345505d9458b6d5ca2c764135aecb401215bbf834",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "XII 2014=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2016-01-published-2016-02-12",
+      "dataMonth": "2016-01",
+      "publicationDate": "2016-02-12",
+      "index": "99.3",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2016-01",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-styczniu-2016-roku,2,50.html",
+      "locator": "article table 1; OGÓŁEM; I 2015=100",
+      "retrievedAt": "2026-11-20T07:57:31.529444Z",
+      "sha256": "6c9f3016cb94b64c1b988e7b75469dddb60bdc93a47404948af4882cc10b3547",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "I 2015=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2016-02-published-2016-03-15",
+      "dataMonth": "2016-02",
+      "publicationDate": "2016-03-15",
+      "index": "99.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2016-02",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lutym-2016-roku,2,51.html",
+      "locator": "article table 1; OGÓŁEM; II 2015=100",
+      "retrievedAt": "2026-11-20T07:57:31.400599Z",
+      "sha256": "1f0a5b64095cedaafd9138f40b5757c062283f6bf648f64da495e16f7f6019c2",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "II 2015=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2016-03-published-2016-04-11",
+      "dataMonth": "2016-03",
+      "publicationDate": "2016-04-11",
+      "index": "99.1",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2016-03",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-marcu-2016-roku,2,52.html",
+      "locator": "article table 1; OGÓŁEM; III 2015=100",
+      "retrievedAt": "2026-11-20T07:57:31.053875Z",
+      "sha256": "d2010531d3778b5bb93b6cc7db5c87a1e577e9e60d1f856db87bfbe9773ffec3",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "III 2015=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2016-04-published-2016-05-12",
+      "dataMonth": "2016-04",
+      "publicationDate": "2016-05-12",
+      "index": "98.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2016-04",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-kwietniu-2016-roku,2,53.html",
+      "locator": "article table 1; OGÓŁEM; IV 2015=100",
+      "retrievedAt": "2026-11-20T07:57:30.993793Z",
+      "sha256": "077168bdf6f7e5de43f853831d4f4542c8d0b7600a46e9f3714bc956724c1067",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "IV 2015=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2016-05-published-2016-06-13",
+      "dataMonth": "2016-05",
+      "publicationDate": "2016-06-13",
+      "index": "99.1",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2016-05",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-maju-2016-roku,2,54.html",
+      "locator": "article table 1; OGÓŁEM; V 2015=100",
+      "retrievedAt": "2026-11-20T07:57:30.757795Z",
+      "sha256": "1fabf4f8cc96e18cc5ba3cca392e8e89a17441e76e2b9391e271ea3b39c39492",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "V 2015=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2016-06-published-2016-07-11",
+      "dataMonth": "2016-06",
+      "publicationDate": "2016-07-11",
+      "index": "99.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2016-06",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-czerwcu-2016-roku,2,55.html",
+      "locator": "article table 1; OGÓŁEM; VI 2015=100",
+      "retrievedAt": "2026-11-20T07:57:30.415946Z",
+      "sha256": "ccb6a7b8b7a8f724a1d6949ba77ec6f9b10b3e801cb69814d789774febf932e1",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "VI 2015=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2016-07-published-2016-08-12",
+      "dataMonth": "2016-07",
+      "publicationDate": "2016-08-12",
+      "index": "99.1",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2016-07",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lipcu-2016-roku,2,56.html",
+      "locator": "article table 1; OGÓŁEM; VII 2015=100",
+      "retrievedAt": "2026-11-20T07:57:30.377542Z",
+      "sha256": "7c8e8d16464483876d65aa7a82cac26f7b93a5ff35b170a9a916d8313f85c953",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "VII 2015=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2016-08-published-2016-09-12",
+      "dataMonth": "2016-08",
+      "publicationDate": "2016-09-12",
+      "index": "99.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2016-08",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-sierpniu-2016-roku,2,57.html",
+      "locator": "article table 1; OGÓŁEM; VIII 2015=100",
+      "retrievedAt": "2026-11-20T07:57:30.128233Z",
+      "sha256": "1d51cc6426be86da24f7b7965e89d93905e60911b3bfbce66f91292519cc8f80",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "VIII 2015=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2016-09-published-2016-10-11",
+      "dataMonth": "2016-09",
+      "publicationDate": "2016-10-11",
+      "index": "99.5",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2016-09",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-we-wrzesniu-2016-roku,2,58.html",
+      "locator": "article table 1; OGÓŁEM; IX 2015=100",
+      "retrievedAt": "2026-11-20T07:57:32.824517Z",
+      "sha256": "7631fab5fd044e3d711b2df86c9a6b978f1bb573ca976153799d45461b9b02ca",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "IX 2015=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2016-10-published-2016-11-14",
+      "dataMonth": "2016-10",
+      "publicationDate": "2016-11-14",
+      "index": "99.8",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2016-10",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-pazdzierniku-2016-roku,2,59.html",
+      "locator": "article table 1; OGÓŁEM; X 2015=100",
+      "retrievedAt": "2026-11-20T07:57:29.770118Z",
+      "sha256": "a76ef931f74f1ef1775ab9b3245f2057f21e42060e37aa1803e8fb3ef167d1cc",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "X 2015=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2016-11-published-2016-12-12",
+      "dataMonth": "2016-11",
+      "publicationDate": "2016-12-12",
+      "index": "100.0",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2016-11",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-listopadzie-2016-roku,2,60.html",
+      "locator": "article table 1; OGÓŁEM; XI 2015=100",
+      "retrievedAt": "2026-11-20T07:57:29.783306Z",
+      "sha256": "118b41bb9b99b15359dde1f325c4ca5e4a3c5d539e786565033863985c78b617",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "XI 2015=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2016-12-published-2017-01-13",
+      "dataMonth": "2016-12",
+      "publicationDate": "2017-01-13",
+      "index": "100.8",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2016-12",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-grudniu-2016-roku,2,62.html",
+      "locator": "article table 1; OGÓŁEM; XII 2015=100",
+      "retrievedAt": "2026-11-20T07:57:29.513146Z",
+      "sha256": "55061de58f67350ea02807661742555959324cf0e085898bb7cdd4c5e6d7922b",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "XII 2015=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2017-01-published-2017-02-13",
+      "dataMonth": "2017-01",
+      "publicationDate": "2017-02-13",
+      "index": "101.8",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2017-01",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-styczniu-2017-roku,2,63.html",
+      "locator": "article table 1; OGÓŁEM; I 2016=100",
+      "retrievedAt": "2026-11-20T07:57:29.522267Z",
+      "sha256": "7e17f09b7569b5208eaa9b81e69793228f212236c732b24cd12dcad68db4b98d",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "I 2016=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2017-02-published-2017-03-14",
+      "dataMonth": "2017-02",
+      "publicationDate": "2017-03-14",
+      "index": "102.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2017-02",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lutym-2017-roku,2,64.html",
+      "locator": "article table 1; OGÓŁEM; II 2016=100",
+      "retrievedAt": "2026-11-20T07:57:29.178511Z",
+      "sha256": "9ed650892ec13dbfe97ed1e70e368401a80dd01014d4deca1a7cc5a3613a0d1f",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "II 2016=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2017-03-published-2017-04-11",
+      "dataMonth": "2017-03",
+      "publicationDate": "2017-04-11",
+      "index": "102.0",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2017-03",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-marcu-2017-roku,2,65.html",
+      "locator": "article table 1; OGÓŁEM; III 2016=100",
+      "retrievedAt": "2026-11-20T07:57:29.177711Z",
+      "sha256": "da99b8f7ff3d7cc9e4bd673c295f40bedcb73ade41b8ccdc08bc9cbfa576b2e5",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "III 2016=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2017-04-published-2017-05-12",
+      "dataMonth": "2017-04",
+      "publicationDate": "2017-05-12",
+      "index": "102.0",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2017-04",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-kwietniu-2017-roku,2,66.html",
+      "locator": "article table 1; OGÓŁEM; IV 2016=100",
+      "retrievedAt": "2026-11-20T07:57:28.993085Z",
+      "sha256": "4bf3d09a103cc28ed3e1493f3aedc8f7857cff9e7de16e96fa938d9436261ac2",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "IV 2016=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2017-05-published-2017-06-12",
+      "dataMonth": "2017-05",
+      "publicationDate": "2017-06-12",
+      "index": "101.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2017-05",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-maju-2017-roku,2,67.html",
+      "locator": "article table 1; OGÓŁEM; V 2016=100",
+      "retrievedAt": "2026-11-20T07:57:28.884848Z",
+      "sha256": "dd6ddc45787c6d83a7312fa90cde1c0870594e0309bfb486fbc1eafb694f104d",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "V 2016=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2017-06-published-2017-07-11",
+      "dataMonth": "2017-06",
+      "publicationDate": "2017-07-11",
+      "index": "101.5",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2017-06",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-czerwcu-2017-roku,2,68.html",
+      "locator": "article table 1; OGÓŁEM; VI 2016=100",
+      "retrievedAt": "2026-11-20T07:57:28.574019Z",
+      "sha256": "30e4db36bdd8c21942db7e9069f3e165db3221b9c374fface421ed794cd4f51b",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "VI 2016=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2017-07-published-2017-08-11",
+      "dataMonth": "2017-07",
+      "publicationDate": "2017-08-11",
+      "index": "101.7",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2017-07",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lipcu-2017-roku,2,69.html",
+      "locator": "article table 1; OGÓŁEM; VII 2016=100",
+      "retrievedAt": "2026-11-20T07:57:28.572161Z",
+      "sha256": "45de16742a946bb2c4ba5d77fe93fa6c020f54016f22fa392d2831819e985103",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "VII 2016=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2017-08-published-2017-09-11",
+      "dataMonth": "2017-08",
+      "publicationDate": "2017-09-11",
+      "index": "101.8",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2017-08",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-sierpniu-2017-roku,2,70.html",
+      "locator": "article table 1; OGÓŁEM; VIII 2016=100",
+      "retrievedAt": "2026-11-20T07:57:28.336946Z",
+      "sha256": "04739d717ed52dc367245aa36e51ca77919629323b6fdc5dac412bd8346a622b",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "VIII 2016=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2017-09-published-2017-10-12",
+      "dataMonth": "2017-09",
+      "publicationDate": "2017-10-12",
+      "index": "102.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2017-09",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-we-wrzesniu-2017-roku,2,71.html",
+      "locator": "article table 1; OGÓŁEM; IX 2016=100",
+      "retrievedAt": "2026-11-20T07:57:28.230496Z",
+      "sha256": "8e37d4aa73ecc8fe290162d17589c5c84ec6426a31d1031a3f34f4f931dd3739",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "IX 2016=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2017-10-published-2017-11-13",
+      "dataMonth": "2017-10",
+      "publicationDate": "2017-11-13",
+      "index": "102.1",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2017-10",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-pazdzierniku-2017-roku,2,72.html",
+      "locator": "article table 1; OGÓŁEM; X 2016=100",
+      "retrievedAt": "2026-11-20T07:57:27.920749Z",
+      "sha256": "3cd1f8c69201cc880d52aa85f43d1db34eaae25d69577da92ac8933c43b9c122",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "X 2016=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2017-11-published-2017-12-11",
+      "dataMonth": "2017-11",
+      "publicationDate": "2017-12-11",
+      "index": "102.5",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2017-11",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-listopadzie-2017-roku,2,73.html",
+      "locator": "article table 1; OGÓŁEM; XI 2016=100",
+      "retrievedAt": "2026-11-20T07:57:27.890811Z",
+      "sha256": "61ed7ea75857f1112e3cbd375e43113c17f58fd9295a7814fd5bdaa723b7d8d8",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "XI 2016=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2017-12-published-2018-01-15",
+      "dataMonth": "2017-12",
+      "publicationDate": "2018-01-15",
+      "index": "102.1",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2017-12",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-grudniu-2017-roku,2,74.html",
+      "locator": "article table 1; OGÓŁEM; XII 2016=100",
+      "retrievedAt": "2026-11-20T07:57:27.742744Z",
+      "sha256": "40e0d3f589af7deaf7d8a199c3bef719fbf266d54ef84b12f66254d95b9d654d",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "XII 2016=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2018-01-published-2018-02-15",
+      "dataMonth": "2018-01",
+      "publicationDate": "2018-02-15",
+      "index": "101.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2018-01",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-styczniu-2018-roku,2,75.html",
+      "locator": "article table 1; OGÓŁEM; I 2017=100",
+      "retrievedAt": "2026-11-20T07:56:25.790198Z",
+      "sha256": "93ad43876cfc30ca1c797e93bc59bdd60d7052bf96fb1ebe55e1f698dd640650",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "I 2017=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2018-02-published-2018-03-15",
+      "dataMonth": "2018-02",
+      "publicationDate": "2018-03-15",
+      "index": "101.4",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2018-02",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lutym-2018-roku,2,76.html",
+      "locator": "article table 1; OGÓŁEM; II 2017=100",
+      "retrievedAt": "2026-11-20T07:57:27.628661Z",
+      "sha256": "1b24ba33cafa58a395787390da6e85c59a7e5ce2a0441e5422b7d467cf6694eb",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "II 2017=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2018-03-published-2018-04-13",
+      "dataMonth": "2018-03",
+      "publicationDate": "2018-04-13",
+      "index": "101.3",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2018-03",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-marcu-2018-roku,2,77.html",
+      "locator": "article table 1; OGÓŁEM; III 2017=100",
+      "retrievedAt": "2026-11-20T07:57:27.301824Z",
+      "sha256": "13dc23a710d1348f2f7481db79ffa9159c09efeaa233e1a77849204eeec9bfa1",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "III 2017=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2018-04-published-2018-05-15",
+      "dataMonth": "2018-04",
+      "publicationDate": "2018-05-15",
+      "index": "101.6",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2018-04",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-kwietniu-2018-roku,2,78.html",
+      "locator": "article table 1; OGÓŁEM; IV 2017=100",
+      "retrievedAt": "2026-11-20T07:57:27.262188Z",
+      "sha256": "1d7a4448e628534e5c84d9af97e2cdb100ac67e5fd24ea74f5c2b22e2f21fde8",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "IV 2017=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2018-05-published-2018-06-14",
+      "dataMonth": "2018-05",
+      "publicationDate": "2018-06-14",
+      "index": "101.7",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2018-05",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-maju-2018-roku,2,79.html",
+      "locator": "article table 1; OGÓŁEM; V 2017=100",
+      "retrievedAt": "2026-11-20T07:57:27.099931Z",
+      "sha256": "e171a0fd1b1274538c768ebdbed8675491d6ca60127befdaf30c45bafd3865c6",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "V 2017=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2018-06-published-2018-07-13",
+      "dataMonth": "2018-06",
+      "publicationDate": "2018-07-13",
+      "index": "102.0",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2018-06",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-czerwcu-2018-roku,2,80.html",
+      "locator": "article table 1; OGÓŁEM; VI 2017=100",
+      "retrievedAt": "2026-11-20T07:57:26.993720Z",
+      "sha256": "95c382fb78729fb86d27d26339c848d18df90200f11a44611710388cc81c5295",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "VI 2017=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2018-07-published-2018-08-14",
+      "dataMonth": "2018-07",
+      "publicationDate": "2018-08-14",
+      "index": "102.0",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2018-07",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lipcu-2018-roku,2,81.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:26.697150Z",
+      "sha256": "4494417b172fe7a9e1e74d90ca33c4429d2fee33278f867d5261bd7eb74b0eb5",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.0"
+      }
+    },
+    {
+      "id": "gus-cpi-2018-08-published-2018-09-13",
+      "dataMonth": "2018-08",
+      "publicationDate": "2018-09-13",
+      "index": "102.0",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2018-08",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-sierpniu-2018-roku,2,82.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:26.673910Z",
+      "sha256": "6b3afd7342b6535bead0deed0816e903e883130e7172f547ae6c6c1409ae86c6",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.0"
+      }
+    },
+    {
+      "id": "gus-cpi-2018-09-published-2018-10-15",
+      "dataMonth": "2018-09",
+      "publicationDate": "2018-10-15",
+      "index": "101.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2018-09",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-we-wrzesniu-2018-roku,2,83.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:26.517764Z",
+      "sha256": "45d4ba29031c27140f4975e524f552599dd36418a0791e56d61caf310c0a104c",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "1.9"
+      }
+    },
+    {
+      "id": "gus-cpi-2018-10-published-2018-11-14",
+      "dataMonth": "2018-10",
+      "publicationDate": "2018-11-14",
+      "index": "101.8",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2018-10",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-pazdzierniku-2018-roku,2,84.html",
+      "locator": "article table 1; OGÓŁEM; X 2017=100",
+      "retrievedAt": "2026-11-20T07:57:26.375717Z",
+      "sha256": "d5a2b0b189a388e5e6c16d35d93ffd9f7e48aaec376ea65de7e51ce43e2b5eca",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "X 2017=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2018-11-published-2018-12-14",
+      "dataMonth": "2018-11",
+      "publicationDate": "2018-12-14",
+      "index": "101.3",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2018-11",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-listopadzie-2018-roku,2,85.html",
+      "locator": "article table 1; OGÓŁEM; XI 2017=100",
+      "retrievedAt": "2026-11-20T07:57:26.093665Z",
+      "sha256": "b62aff97302bbd2e284235638a7a661f03aca69922d0fc029b53b710baba8924",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "XI 2017=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2018-12-published-2019-01-15",
+      "dataMonth": "2018-12",
+      "publicationDate": "2019-01-15",
+      "index": "101.1",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2018-12",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-grudniu-2018-roku,2,86.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:26.050995Z",
+      "sha256": "3d309b1958fba56e1e0e4a68d427a4773af571fda79e12df3658e7748c651bd3",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "1.1"
+      }
+    },
+    {
+      "id": "gus-cpi-2019-01-published-2019-02-15",
+      "dataMonth": "2019-01",
+      "publicationDate": "2019-02-15",
+      "index": "100.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2019-01",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-styczniu-2019-roku,2,87.html",
+      "locator": "article table 1; OGÓŁEM; I 2018=100",
+      "retrievedAt": "2026-11-20T07:56:25.345663Z",
+      "sha256": "63d646238b2bbaea70612af6cc2a3fe07862b9cc03a0b84ee2aff391d10d3491",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "I 2018=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2019-02-published-2019-03-15",
+      "dataMonth": "2019-02",
+      "publicationDate": "2019-03-15",
+      "index": "101.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2019-02",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lutym-2019-roku,2,88.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:25.936603Z",
+      "sha256": "221d1754149b87bf1e5688ee6acaf2c6c1c878cef4e26c813ca0d188924af22c",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "1.2"
+      }
+    },
+    {
+      "id": "gus-cpi-2019-03-published-2019-04-15",
+      "dataMonth": "2019-03",
+      "publicationDate": "2019-04-15",
+      "index": "101.7",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2019-03",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-marcu-2019-roku,2,89.html",
+      "locator": "article table 1; OGÓŁEM; III 2018=100",
+      "retrievedAt": "2026-11-20T07:57:25.773937Z",
+      "sha256": "a9056fb49fe150b029fa2e158189bfc67a313e84e3edef91ea9e37035cdf5d2f",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "III 2018=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2019-04-published-2019-05-15",
+      "dataMonth": "2019-04",
+      "publicationDate": "2019-05-15",
+      "index": "102.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2019-04",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-kwietniu-2019-roku,2,90.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:25.416339Z",
+      "sha256": "22332112aa0de1583957cf3ae2d209a66bc5c3ba01c5740d94d8fdb842290f92",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.2"
+      }
+    },
+    {
+      "id": "gus-cpi-2019-05-published-2019-06-14",
+      "dataMonth": "2019-05",
+      "publicationDate": "2019-06-14",
+      "index": "102.4",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2019-05",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-maju-2019-roku,2,91.html",
+      "locator": "article table 1; OGÓŁEM; V 2018=100",
+      "retrievedAt": "2026-11-20T07:57:25.367445Z",
+      "sha256": "6dcea420d6575f4cb90f1a4f1bdf391789f117ea6585a223443b6816c765f55e",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "V 2018=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2019-06-published-2019-07-15",
+      "dataMonth": "2019-06",
+      "publicationDate": "2019-07-15",
+      "index": "102.6",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2019-06",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-czerwcu-2019-roku,2,92.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:25.292192Z",
+      "sha256": "717b12b9669f50a8e6e1f6ddc6eb9e9d86c04c491caa921edce8b4aafbae22f7",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.6"
+      }
+    },
+    {
+      "id": "gus-cpi-2019-07-published-2019-08-14",
+      "dataMonth": "2019-07",
+      "publicationDate": "2019-08-14",
+      "index": "102.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2019-07",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lipcu-2019-roku,2,93.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:25.140421Z",
+      "sha256": "b77ce86f2a627da90b898dddc7085aca5e66a852fe220d7c66ef714a1ae469dc",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.9"
+      }
+    },
+    {
+      "id": "gus-cpi-2019-08-published-2019-09-13",
+      "dataMonth": "2019-08",
+      "publicationDate": "2019-09-13",
+      "index": "102.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2019-08",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-sierpniu-2019-roku,2,94.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:24.764198Z",
+      "sha256": "f60b33fd581031e0532932ee961c91c8c041797954400e46b87f3060fdb89609",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.9"
+      }
+    },
+    {
+      "id": "gus-cpi-2019-09-published-2019-10-15",
+      "dataMonth": "2019-09",
+      "publicationDate": "2019-10-15",
+      "index": "102.6",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2019-09",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-we-wrzesniu-2019-roku,2,95.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:24.759625Z",
+      "sha256": "be8475d390221797c80b8a9fe3e06fbe6624606b981e1277db1f587ec4446e97",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.6"
+      }
+    },
+    {
+      "id": "gus-cpi-2019-10-published-2019-11-14",
+      "dataMonth": "2019-10",
+      "publicationDate": "2019-11-14",
+      "index": "102.5",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2019-10",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-pazdzierniku-2019-roku,2,96.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:24.682070Z",
+      "sha256": "43999ba3a516e203b8589eb9ed4047077026b5169f3606aec6b4f757460e35a4",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.5"
+      }
+    },
+    {
+      "id": "gus-cpi-2019-11-published-2019-12-13",
+      "dataMonth": "2019-11",
+      "publicationDate": "2019-12-13",
+      "index": "102.6",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2019-11",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-listopadzie-2019-roku,2,97.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:24.485606Z",
+      "sha256": "49217fdb7e622be85193597a031f46ce6dadab5eb4a4042e5790d83922e13763",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.6"
+      }
+    },
+    {
+      "id": "gus-cpi-2019-12-published-2020-01-15",
+      "dataMonth": "2019-12",
+      "publicationDate": "2020-01-15",
+      "index": "103.4",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2019-12",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-grudniu-2019-roku,2,98.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:24.048554Z",
+      "sha256": "5a0120122bfaa832e26cbf4719581b8b8690c4a37f7f4f183128fb4b473ee07c",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "3.4"
+      }
+    },
+    {
+      "id": "gus-cpi-2020-01-published-2020-02-14",
+      "dataMonth": "2020-01",
+      "publicationDate": "2020-02-14",
+      "index": "104.4",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2020-01",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-styczniu-2020-roku-dane-wstepne,2,99.html",
+      "locator": "article table 1; OGÓŁEM; I 2019=100",
+      "retrievedAt": "2026-11-20T07:57:24.097553Z",
+      "sha256": "322ab7b23a09cfc833f16a7887d709db5327d03054832cf3345917f7eda84806",
+      "evidence": {
+        "kind": "table-yoy",
+        "header": "I 2019=100",
+        "row": "OGÓŁEM"
+      }
+    },
+    {
+      "id": "gus-cpi-2020-02-published-2020-03-13",
+      "dataMonth": "2020-02",
+      "publicationDate": "2020-03-13",
+      "index": "104.7",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2020-02",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lutym-2020-roku,2,100.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:24.093557Z",
+      "sha256": "aa595e15cb16fe7a33e590716424d612bf1cb3be9ced0bc4f2886d9e0c636142",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "4.7"
+      }
+    },
+    {
+      "id": "gus-cpi-2020-03-published-2020-04-15",
+      "dataMonth": "2020-03",
+      "publicationDate": "2020-04-15",
+      "index": "104.6",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2020-03",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-marcu-2020-roku,2,101.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:23.852176Z",
+      "sha256": "d8661cc780ddbe48589ec9d06d914258fae160219720b4d217dc0f12052c59e0",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "4.6"
+      }
+    },
+    {
+      "id": "gus-cpi-2020-04-published-2020-05-15",
+      "dataMonth": "2020-04",
+      "publicationDate": "2020-05-15",
+      "index": "103.4",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2020-04",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-kwietniu-2020-roku,2,102.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:23.428857Z",
+      "sha256": "88e477b0932d0afc592b7eae9f7fe056000a3bf97d490230456908a1d3ab4375",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "3.4"
+      }
+    },
+    {
+      "id": "gus-cpi-2020-05-published-2020-06-15",
+      "dataMonth": "2020-05",
+      "publicationDate": "2020-06-15",
+      "index": "102.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2020-05",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-maju-2020-roku,2,103.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:23.415817Z",
+      "sha256": "957626d16f9912a67c201827771451e9436b29f8a01edff37a08a1e50b1175e9",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.9"
+      }
+    },
+    {
+      "id": "gus-cpi-2020-06-published-2020-07-15",
+      "dataMonth": "2020-06",
+      "publicationDate": "2020-07-15",
+      "index": "103.3",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2020-06",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-czerwcu-2020-roku,2,104.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:23.443096Z",
+      "sha256": "3784e08bc5fdd86fd33ca9ebe757ad08198d2644094e3cd6f7f2687be5858565",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "3.3"
+      }
+    },
+    {
+      "id": "gus-cpi-2020-07-published-2020-08-14",
+      "dataMonth": "2020-07",
+      "publicationDate": "2020-08-14",
+      "index": "103.0",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2020-07",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lipcu-2020-roku,2,105.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:23.180224Z",
+      "sha256": "56b402a9ea756d4054549299d4a45ac0ef8fd60eeae390e83042ff3950da7755",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "3.0"
+      }
+    },
+    {
+      "id": "gus-cpi-2020-08-published-2020-09-15",
+      "dataMonth": "2020-08",
+      "publicationDate": "2020-09-15",
+      "index": "102.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2020-08",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-sierpniu-2020-roku,2,106.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:22.767389Z",
+      "sha256": "c9cbd2a704dcaefc05ec1dce1f0e341ea8553a99774e6a6b3e43acbdb343203d",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.9"
+      }
+    },
+    {
+      "id": "gus-cpi-2020-09-published-2020-10-15",
+      "dataMonth": "2020-09",
+      "publicationDate": "2020-10-15",
+      "index": "103.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2020-09",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-we-wrzesniu-2020-roku,2,107.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:22.820686Z",
+      "sha256": "89a98e8f40812c2327644386da99cc0beecd94e68c5934525a1cf5ba642fea22",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "3.2"
+      }
+    },
+    {
+      "id": "gus-cpi-2020-10-published-2020-11-13",
+      "dataMonth": "2020-10",
+      "publicationDate": "2020-11-13",
+      "index": "103.1",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2020-10",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-pazdzierniku-2020-roku,2,108.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:22.758327Z",
+      "sha256": "c11fb21f8e2ac0af2c8a270b92e081c4e0bfaead1ec48055933af2a59f1b1802",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "3.1"
+      }
+    },
+    {
+      "id": "gus-cpi-2020-11-published-2020-12-15",
+      "dataMonth": "2020-11",
+      "publicationDate": "2020-12-15",
+      "index": "103.0",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2020-11",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-listopadzie-2020-roku,2,109.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:22.523890Z",
+      "sha256": "8099cccdcf7955f340236f66c1d00292af0295bf792f20826d1d697ee8af2b1a",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "3.0"
+      }
+    },
+    {
+      "id": "gus-cpi-2020-12-published-2021-01-15",
+      "dataMonth": "2020-12",
+      "publicationDate": "2021-01-15",
+      "index": "102.4",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2020-12",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-grudniu-2020-roku,2,110.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:22.157907Z",
+      "sha256": "9d955410a0e9a39da64ee565bc218ca768ee03544297522837845abdab824083",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.4"
+      }
+    },
+    {
+      "id": "gus-cpi-2021-01-published-2021-02-15",
+      "dataMonth": "2021-01",
+      "publicationDate": "2021-02-15",
+      "index": "102.7",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2021-01",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-styczniu-2021-roku-dane-wstepne,2,111.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:56:25.188650Z",
+      "sha256": "2460cfe276546aaa570874d86b3f98123f58f326d2fd7ac55b583a554ea77d64",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.7"
+      }
+    },
+    {
+      "id": "gus-cpi-2021-02-published-2021-03-15",
+      "dataMonth": "2021-02",
+      "publicationDate": "2021-03-15",
+      "index": "102.4",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2021-02",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lutym-2021-roku,2,112.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:22.159403Z",
+      "sha256": "92f300ff03771d528d7c700e851f552451600f4e8a7ec660fad3d9e93442e324",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.4"
+      }
+    },
+    {
+      "id": "gus-cpi-2021-03-published-2021-04-15",
+      "dataMonth": "2021-03",
+      "publicationDate": "2021-04-15",
+      "index": "103.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2021-03",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-marcu-2021-roku,2,113.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:22.083157Z",
+      "sha256": "a4459e8f6b4a0f92b56011d92c7ea2a479dbe232db636a7bfedf7c57245a6192",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "3.2"
+      }
+    },
+    {
+      "id": "gus-cpi-2021-04-published-2021-05-14",
+      "dataMonth": "2021-04",
+      "publicationDate": "2021-05-14",
+      "index": "104.3",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2021-04",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-kwietniu-2021-roku,2,114.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:21.837126Z",
+      "sha256": "10eb4aba43efe868bc45d668da06e856059597ee44a2dbcc87a298ffacf7176a",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "4.3"
+      }
+    },
+    {
+      "id": "gus-cpi-2021-05-published-2021-06-15",
+      "dataMonth": "2021-05",
+      "publicationDate": "2021-06-15",
+      "index": "104.7",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2021-05",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-maju-2021-roku,2,115.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:21.495163Z",
+      "sha256": "c3e32064c5f08ed0c20c2515b130db7718070f54919e0b73e0fb1498fdf7e9c1",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "4.7"
+      }
+    },
+    {
+      "id": "gus-cpi-2021-06-published-2021-07-15",
+      "dataMonth": "2021-06",
+      "publicationDate": "2021-07-15",
+      "index": "104.4",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2021-06",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-czerwcu-2021-roku,2,117.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:21.490784Z",
+      "sha256": "c952b41fbf33fe67a11b5215441befa82ab174f529200e04fb1e150a1238eb7c",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "4.4"
+      }
+    },
+    {
+      "id": "gus-cpi-2021-07-published-2021-08-13",
+      "dataMonth": "2021-07",
+      "publicationDate": "2021-08-13",
+      "index": "105.0",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2021-07",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lipcu-2021-roku,2,116.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:21.316886Z",
+      "sha256": "46b06b5fcba5a5aa1b893a75f498f02e38fd0c9e0721fbeb4e98691ebb054fa5",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "5.0"
+      }
+    },
+    {
+      "id": "gus-cpi-2021-08-published-2021-09-15",
+      "dataMonth": "2021-08",
+      "publicationDate": "2021-09-15",
+      "index": "105.5",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2021-08",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-sierpniu-2021-roku,2,118.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:21.247723Z",
+      "sha256": "172407d153e144d870714afb723aa0ef05250df3589ef0f90658421cb3255799",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "5.5"
+      }
+    },
+    {
+      "id": "gus-cpi-2021-09-published-2021-10-15",
+      "dataMonth": "2021-09",
+      "publicationDate": "2021-10-15",
+      "index": "105.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2021-09",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-we-wrzesniu-2021-roku,2,119.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:20.882973Z",
+      "sha256": "e5b11e1efd35ffd19ca33309eb86884ca8df86b7df7cdcabeae50a632198c794",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "5.9"
+      }
+    },
+    {
+      "id": "gus-cpi-2021-10-published-2021-11-15",
+      "dataMonth": "2021-10",
+      "publicationDate": "2021-11-15",
+      "index": "106.8",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2021-10",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-pazdzierniku-2021-roku,2,120.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:20.847677Z",
+      "sha256": "9bbfdc8fa955cbb52192e282b8b18f307070fb98bbc9701a6d46f37b5c998aa5",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "6.8"
+      }
+    },
+    {
+      "id": "gus-cpi-2021-11-published-2021-12-15",
+      "dataMonth": "2021-11",
+      "publicationDate": "2021-12-15",
+      "index": "107.8",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2021-11",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-listopadzie-2021-roku,2,121.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:20.667867Z",
+      "sha256": "98d6a925e65e69923945f2c76a4a359f65f87ea3ee5d698081861cbfdc0387a6",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "7.8"
+      }
+    },
+    {
+      "id": "gus-cpi-2021-12-published-2022-01-14",
+      "dataMonth": "2021-12",
+      "publicationDate": "2022-01-14",
+      "index": "108.6",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2021-12",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-grudniu-2021-roku,2,122.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:20.606689Z",
+      "sha256": "d931465f384dee346bb723d06c24c4b355c395b73cc3bef17d9bb400c734a139",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "8.6"
+      }
+    },
+    {
+      "id": "gus-cpi-2022-01-published-2022-02-15",
+      "dataMonth": "2022-01",
+      "publicationDate": "2022-02-15",
+      "index": "109.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2022-01",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-styczniu-2022-roku-dane-wstepne,2,123.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:56:25.196789Z",
+      "sha256": "324fc968650b55c4f16debbeec25db7a6a65aeac55428691a5d8240f70149c71",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "9.2"
+      }
+    },
+    {
+      "id": "gus-cpi-2022-02-published-2022-03-15",
+      "dataMonth": "2022-02",
+      "publicationDate": "2022-03-15",
+      "index": "108.5",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2022-02",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lutym-2022-roku,2,124.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:20.285585Z",
+      "sha256": "9fd6d0238e3df1ee902e988503f545a7a55e43439ef2b0cae1b25bea3ebabf2a",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "8.5"
+      }
+    },
+    {
+      "id": "gus-cpi-2022-03-published-2022-04-15",
+      "dataMonth": "2022-03",
+      "publicationDate": "2022-04-15",
+      "index": "111.0",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2022-03",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-marcu-2022-roku,2,125.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:20.225067Z",
+      "sha256": "50c98c78135bf0a84dc9c733b79d569fd04f1252dc73805aa456534b3ffe3d82",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "11.0"
+      }
+    },
+    {
+      "id": "gus-cpi-2022-04-published-2022-05-13",
+      "dataMonth": "2022-04",
+      "publicationDate": "2022-05-13",
+      "index": "112.4",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2022-04",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-kwietniu-2022-roku,2,126.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:20.068799Z",
+      "sha256": "200a5470e75f4cd9e3a39031410b171fce8871c87c6948dd0f089f8c3d4258c5",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "12.4"
+      }
+    },
+    {
+      "id": "gus-cpi-2022-05-published-2022-06-15",
+      "dataMonth": "2022-05",
+      "publicationDate": "2022-06-15",
+      "index": "113.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2022-05",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-maju-2022-roku,2,127.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:19.936175Z",
+      "sha256": "83927af5a8e4398befbb611f5671304b0bb06039d4f252aac2883431016a3ac6",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "13.9"
+      }
+    },
+    {
+      "id": "gus-cpi-2022-06-published-2022-07-15",
+      "dataMonth": "2022-06",
+      "publicationDate": "2022-07-15",
+      "index": "115.5",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2022-06",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-czerwcu-2022-roku,2,128.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:19.661007Z",
+      "sha256": "52ba1988628827164caaa97399beff845a277345a678aa304cb6fd7daa6e39f7",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "15.5"
+      }
+    },
+    {
+      "id": "gus-cpi-2022-07-published-2022-08-12",
+      "dataMonth": "2022-07",
+      "publicationDate": "2022-08-12",
+      "index": "115.6",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2022-07",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lipcu-2022-roku,2,129.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:19.618947Z",
+      "sha256": "65579c42bb0f2cf541ca1d49bb6484d05b9e11c570bd6c28e893c546d9dc7627",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "15.6"
+      }
+    },
+    {
+      "id": "gus-cpi-2022-08-published-2022-09-15",
+      "dataMonth": "2022-08",
+      "publicationDate": "2022-09-15",
+      "index": "116.1",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2022-08",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-sierpniu-2022-roku,2,130.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:19.372988Z",
+      "sha256": "be878c11e55131b0ab46a82d2719704f10cf167e740f04e6dcf6d1d1ef7bd785",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "16.1"
+      }
+    },
+    {
+      "id": "gus-cpi-2022-09-published-2022-10-14",
+      "dataMonth": "2022-09",
+      "publicationDate": "2022-10-14",
+      "index": "117.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2022-09",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-we-wrzesniu-2022-roku,2,131.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:19.338545Z",
+      "sha256": "3e0a6a67cd0fb5a5fe6d5a91f4836aadfc673674d10098ab9866f851cb846316",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "17.2"
+      }
+    },
+    {
+      "id": "gus-cpi-2022-10-published-2022-11-15",
+      "dataMonth": "2022-10",
+      "publicationDate": "2022-11-15",
+      "index": "117.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2022-10",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-pazdzierniku-2022-roku,2,132.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:19.083136Z",
+      "sha256": "44ca2a58c98f17ef62eed8f6b138affc5dd1c2c03bba01f40e4cdf5337e9dde4",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "17.9"
+      }
+    },
+    {
+      "id": "gus-cpi-2022-11-published-2022-12-15",
+      "dataMonth": "2022-11",
+      "publicationDate": "2022-12-15",
+      "index": "117.5",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2022-11",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-listopadzie-2022-roku,2,133.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:18.970707Z",
+      "sha256": "e482940d7b2853917b085a63f45f70a862a1f64f25b548c972b754a7216aed77",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "17.5"
+      }
+    },
+    {
+      "id": "gus-cpi-2022-12-published-2023-01-13",
+      "dataMonth": "2022-12",
+      "publicationDate": "2023-01-13",
+      "index": "116.6",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2022-12",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-grudniu-2022-roku,2,134.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:18.776231Z",
+      "sha256": "22a911d696808cbad09ec3049fec7e1f5824fe25dc2a2e648cd73c873b460444",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "16.6"
+      }
+    },
+    {
+      "id": "gus-cpi-2023-01-published-2023-02-15",
+      "dataMonth": "2023-01",
+      "publicationDate": "2023-02-15",
+      "index": "117.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2023-01",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-styczniu-2023-roku-dane-wstepne,2,135.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:56:25.159975Z",
+      "sha256": "9c3bfa7a10604bdee32cbd388729916bf7808e174bd76c0d291d690b0b87dc86",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "17.2"
+      }
+    },
+    {
+      "id": "gus-cpi-2023-02-published-2023-03-15",
+      "dataMonth": "2023-02",
+      "publicationDate": "2023-03-15",
+      "index": "118.4",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2023-02",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lutym-2023-roku,2,136.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:18.515630Z",
+      "sha256": "37cc0d65500f6bd837918c1e513a0a283c9abfdb37a6a499174d086f2034b444",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "18.4"
+      }
+    },
+    {
+      "id": "gus-cpi-2023-03-published-2023-04-14",
+      "dataMonth": "2023-03",
+      "publicationDate": "2023-04-14",
+      "index": "116.1",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2023-03",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-marcu-2023-roku,2,137.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:18.367480Z",
+      "sha256": "9da9d0a62dd6004cbf38c040c769fe660bd7d3aa3c018ddab4ec40266fa0c2c4",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "16.1"
+      }
+    },
+    {
+      "id": "gus-cpi-2023-04-published-2023-05-15",
+      "dataMonth": "2023-04",
+      "publicationDate": "2023-05-15",
+      "index": "114.7",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2023-04",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-kwietniu-2023-roku,2,138.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:18.325486Z",
+      "sha256": "51ca47d37aab339be777e7c9afb23a361df9ae7f719d73867f9bf5f820bb6730",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "14.7"
+      }
+    },
+    {
+      "id": "gus-cpi-2023-05-published-2023-06-15",
+      "dataMonth": "2023-05",
+      "publicationDate": "2023-06-15",
+      "index": "113.0",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2023-05",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-maju-2023-roku,2,139.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:18.043812Z",
+      "sha256": "67b09439150d2f532f0e25956d482c8367b62a92b7ee7d1f15df8974a71d5a67",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "13.0"
+      }
+    },
+    {
+      "id": "gus-cpi-2023-06-published-2023-07-14",
+      "dataMonth": "2023-06",
+      "publicationDate": "2023-07-14",
+      "index": "111.5",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2023-06",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-czerwcu-2023-roku,2,140.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:17.903468Z",
+      "sha256": "9c72a1f5c5b3a2aca4380c872bf02a86c3831c5888bb3b81f62a2502a170d9c6",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "11.5"
+      }
+    },
+    {
+      "id": "gus-cpi-2023-07-published-2023-08-14",
+      "dataMonth": "2023-07",
+      "publicationDate": "2023-08-14",
+      "index": "110.8",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2023-07",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lipcu-2023-roku,2,141.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:17.707875Z",
+      "sha256": "4c97673c0f387999c1b9a2fb949b38b1ad902691d1fa8b0b43f3334ea0de0a90",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "10.8"
+      }
+    },
+    {
+      "id": "gus-cpi-2023-08-published-2023-09-15",
+      "dataMonth": "2023-08",
+      "publicationDate": "2023-09-15",
+      "index": "110.1",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2023-08",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-sierpniu-2023-roku,2,142.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:17.749450Z",
+      "sha256": "24d67e98d403b7bd687f25b11829911342c46d4047ba6b7783bd958048074f50",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "10.1"
+      }
+    },
+    {
+      "id": "gus-cpi-2023-09-published-2023-10-13",
+      "dataMonth": "2023-09",
+      "publicationDate": "2023-10-13",
+      "index": "108.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2023-09",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-we-wrzesniu-2023-roku,2,143.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:17.268211Z",
+      "sha256": "7aa122b8d7b5c4d719512a46d08a465daa40a4970a02faf36dea5dc3c5e4b02d",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "8.2"
+      }
+    },
+    {
+      "id": "gus-cpi-2023-10-published-2023-11-15",
+      "dataMonth": "2023-10",
+      "publicationDate": "2023-11-15",
+      "index": "106.6",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2023-10",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-pazdzierniku-2023-roku,2,144.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:17.416770Z",
+      "sha256": "ce83227eb5ea26cd98c56b46e7cac1ebee913180c53732cf537d34d776e2226a",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "6.6"
+      }
+    },
+    {
+      "id": "gus-cpi-2023-11-published-2023-12-15",
+      "dataMonth": "2023-11",
+      "publicationDate": "2023-12-15",
+      "index": "106.6",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2023-11",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-listopadzie-2023-roku,2,145.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:17.126917Z",
+      "sha256": "04eb570c0120fe355889d5023d037891b63a39da26a4044dea28e8b5e539e118",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "6.6"
+      }
+    },
+    {
+      "id": "gus-cpi-2023-12-published-2024-01-15",
+      "dataMonth": "2023-12",
+      "publicationDate": "2024-01-15",
+      "index": "106.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2023-12",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-grudniu-2023-roku,2,146.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:17.102886Z",
+      "sha256": "1dffd6c3379fb280ab529b359bc641772d100dbca141a47b0a4a02bd702c8381",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "6.2"
+      }
+    },
+    {
+      "id": "gus-cpi-2024-01-published-2024-02-15",
+      "dataMonth": "2024-01",
+      "publicationDate": "2024-02-15",
+      "index": "103.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2024-01",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-styczniu-2024-roku-dane-wstepne,2,147.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:56:24.764265Z",
+      "sha256": "b39ce5f7885cab41e18bdf1efc17da1a999eb6b08236e3192e4047dc623b450e",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "3.9"
+      }
+    },
+    {
+      "id": "gus-cpi-2024-02-published-2024-03-15",
+      "dataMonth": "2024-02",
+      "publicationDate": "2024-03-15",
+      "index": "102.8",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2024-02",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lutym-2024-roku,2,148.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:16.639539Z",
+      "sha256": "f7c3933ebb4cdef3446a251ffc9ec4b6d5e2c1ad724b05fc7ff7ebb68135d201",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.8"
+      }
+    },
+    {
+      "id": "gus-cpi-2024-03-published-2024-04-15",
+      "dataMonth": "2024-03",
+      "publicationDate": "2024-04-15",
+      "index": "102.0",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2024-03",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-marcu-2024-roku,2,149.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:16.487224Z",
+      "sha256": "75fd2e999e3182745e0bb8c0a5b26036ee5f1f15a9f1d5b47b5353ecab4bd0e5",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.0"
+      }
+    },
+    {
+      "id": "gus-cpi-2024-04-published-2024-05-15",
+      "dataMonth": "2024-04",
+      "publicationDate": "2024-05-15",
+      "index": "102.4",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2024-04",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-kwietniu-2024-roku,2,150.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:16.539798Z",
+      "sha256": "e703e222494542cf24078faa5db1b5009352cdadb79d627f0107b70a72a35af9",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.4"
+      }
+    },
+    {
+      "id": "gus-cpi-2024-05-published-2024-06-14",
+      "dataMonth": "2024-05",
+      "publicationDate": "2024-06-14",
+      "index": "102.5",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2024-05",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-maju-2024-roku,2,151.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:16.477524Z",
+      "sha256": "5012fb74dcfd51493d9728c9976095d4638f584983fb1f2d1d6863522ea6cb36",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.5"
+      }
+    },
+    {
+      "id": "gus-cpi-2024-06-published-2024-07-15",
+      "dataMonth": "2024-06",
+      "publicationDate": "2024-07-15",
+      "index": "102.6",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2024-06",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-czerwcu-2024-roku,2,152.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:16.027036Z",
+      "sha256": "7e1a9c89fa92985f63f39c1eb5a8dc59928768ae8ed9713be84e8fafcd8f0c63",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.6"
+      }
+    },
+    {
+      "id": "gus-cpi-2024-07-published-2024-08-14",
+      "dataMonth": "2024-07",
+      "publicationDate": "2024-08-14",
+      "index": "104.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2024-07",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lipcu-2024-roku,2,153.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:15.902142Z",
+      "sha256": "e3e40e734c8a9f2bde91fb6d3152e49050601cfd63e6ff7b5d80840cc495048c",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "4.2"
+      }
+    },
+    {
+      "id": "gus-cpi-2024-08-published-2024-09-13",
+      "dataMonth": "2024-08",
+      "publicationDate": "2024-09-13",
+      "index": "104.3",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2024-08",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-sierpniu-2024-roku,2,154.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:15.883403Z",
+      "sha256": "9528f4a8749accde4fbf67bac16b24e6f2f0be9a27600e037ef5d81bdcce2793",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "4.3"
+      }
+    },
+    {
+      "id": "gus-cpi-2024-09-published-2024-10-15",
+      "dataMonth": "2024-09",
+      "publicationDate": "2024-10-15",
+      "index": "104.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2024-09",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-we-wrzesniu-2024-roku,2,155.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:15.406600Z",
+      "sha256": "9e0a01b35935aaffa8c0289ce2d46b643ca46c587c5c377ce21ea29454ba9ad6",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "4.9"
+      }
+    },
+    {
+      "id": "gus-cpi-2024-10-published-2024-11-15",
+      "dataMonth": "2024-10",
+      "publicationDate": "2024-11-15",
+      "index": "105.0",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2024-10",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-pazdzierniku-2024-roku,2,156.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:15.821220Z",
+      "sha256": "b9df7a561cdfca8d342a1966669cca4c18e217b588c14efacbb347e212cb62f6",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "5.0"
+      }
+    },
+    {
+      "id": "gus-cpi-2024-11-published-2024-12-13",
+      "dataMonth": "2024-11",
+      "publicationDate": "2024-12-13",
+      "index": "104.7",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2024-11",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-listopadzie-2024-roku,2,157.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:15.162833Z",
+      "sha256": "0044057b7c59a0bd2f8e5b574fa089f779ba00751aa1c5da878e095e7753f99b",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "4.7"
+      }
+    },
+    {
+      "id": "gus-cpi-2024-12-published-2025-01-15",
+      "dataMonth": "2024-12",
+      "publicationDate": "2025-01-15",
+      "index": "104.7",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2024-12",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-grudniu-2024-r-,2,158.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:15.262275Z",
+      "sha256": "2cef5c2a4a90902605777c01ea9e95b5c3adbc6f8bf7dd097a7d84f941f225ba",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "4.7"
+      }
+    },
+    {
+      "id": "gus-cpi-2025-01-published-2025-02-14",
+      "dataMonth": "2025-01",
+      "publicationDate": "2025-02-14",
+      "index": "105.3",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2025-01",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-styczniu-2025-r-dane-wstepne,2,159.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:56:24.512280Z",
+      "sha256": "e4cc6e84d6498f1d7ac9ab0ac602f64fd97790e88718808a98eb4c9eb233c2ff",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "5.3"
+      }
+    },
+    {
+      "id": "gus-cpi-2025-02-published-2025-03-14",
+      "dataMonth": "2025-02",
+      "publicationDate": "2025-03-14",
+      "index": "104.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2025-02",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lutym-2025-r-,2,160.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:15.173833Z",
+      "sha256": "d0c68b5309fbab052ca69c61c52445ebbc2e2ffa30cec3047de0586e53271065",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "4.9"
+      }
+    },
+    {
+      "id": "gus-cpi-2025-03-published-2025-04-15",
+      "dataMonth": "2025-03",
+      "publicationDate": "2025-04-15",
+      "index": "104.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2025-03",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-marcu-2025-r-,2,161.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:15.210573Z",
+      "sha256": "02292f6e02663c0dbd4de4569f780a0aa2d6825672424d48e3753e4d7cfb3a11",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "4.9"
+      }
+    },
+    {
+      "id": "gus-cpi-2025-04-published-2025-05-15",
+      "dataMonth": "2025-04",
+      "publicationDate": "2025-05-15",
+      "index": "104.3",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2025-04",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-kwietniu-2025-r-,2,162.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:14.550804Z",
+      "sha256": "17abea0b4de7282a284b298c2c9cd2dd5bac519a8127b463f2ef120a597e4788",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "4.3"
+      }
+    },
+    {
+      "id": "gus-cpi-2025-05-published-2025-06-13",
+      "dataMonth": "2025-05",
+      "publicationDate": "2025-06-13",
+      "index": "104.0",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2025-05",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-maju-2025-r-,2,163.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:14.594614Z",
+      "sha256": "2b5fbef7722fda8ceeda59c1c57765257b46cc972a0d0b62eec9b8bf87f4314f",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "4.0"
+      }
+    },
+    {
+      "id": "gus-cpi-2025-06-published-2025-07-15",
+      "dataMonth": "2025-06",
+      "publicationDate": "2025-07-15",
+      "index": "104.1",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2025-06",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-czerwcu-2025-r-,2,164.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:14.589877Z",
+      "sha256": "9cde73e24a7d33c432c1d18f0be5dce5a102f1c43cc840c2decc287c5b701ee0",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "4.1"
+      }
+    },
+    {
+      "id": "gus-cpi-2025-07-published-2025-08-14",
+      "dataMonth": "2025-07",
+      "publicationDate": "2025-08-14",
+      "index": "103.1",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2025-07",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lipcu-2025-r-,2,165.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:14.545402Z",
+      "sha256": "69cb51e653cfdc9237f3dae980d7fb81a564650451a9613edb259005d516481c",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "3.1"
+      }
+    },
+    {
+      "id": "gus-cpi-2025-08-published-2025-09-15",
+      "dataMonth": "2025-08",
+      "publicationDate": "2025-09-15",
+      "index": "102.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2025-08",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-sierpniu-2025-r-,2,166.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:13.998644Z",
+      "sha256": "23ddc823e7b83f5b17531f324318e0ec8ed43f2b5b162ee2c12feb1081065d8b",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.9"
+      }
+    },
+    {
+      "id": "gus-cpi-2025-09-published-2025-10-15",
+      "dataMonth": "2025-09",
+      "publicationDate": "2025-10-15",
+      "index": "102.9",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2025-09",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-we-wrzesniu-2025-r-,2,167.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:13.993616Z",
+      "sha256": "3ea8fddee5ecc58799fc0b65577eddc6ce6a5740b0ceea8d13f002ea77c835a3",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.9"
+      }
+    },
+    {
+      "id": "gus-cpi-2025-10-published-2025-11-14",
+      "dataMonth": "2025-10",
+      "publicationDate": "2025-11-14",
+      "index": "102.8",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2025-10",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-pazdzierniku-2025-r-,2,168.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:13.988455Z",
+      "sha256": "5c66fe51c60b9d7dda690db340724b9ff0fa4d3a738aaf6074aa4d96dde065f8",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.8"
+      }
+    },
+    {
+      "id": "gus-cpi-2025-11-published-2025-12-15",
+      "dataMonth": "2025-11",
+      "publicationDate": "2025-12-15",
+      "index": "102.5",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2025-11",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-listopadzie-2025-r-,2,169.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:13.896459Z",
+      "sha256": "6f9e8f4e52edfe67ecadae553282675bb18eab7279aca7652787193e8be7e0fb",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.5"
+      }
+    },
+    {
+      "id": "gus-cpi-2025-12-published-2026-01-15",
+      "dataMonth": "2025-12",
+      "publicationDate": "2026-01-15",
+      "index": "102.4",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2025-12",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-grudniu-2025-r-,2,170.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:13.380710Z",
+      "sha256": "547fd0b87d68593b0ed6ebde5629453ad0498032f062d86c88fca2faae0b0861",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.4"
+      }
+    },
+    {
+      "id": "gus-cpi-2026-01-published-2026-02-13",
+      "dataMonth": "2026-01",
+      "publicationDate": "2026-02-13",
+      "index": "102.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2026-01",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-styczniu-2026-r-dane-wstepne,2,171.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:56:24.546763Z",
+      "sha256": "62a63cc238a2cace6b1e87855d529a21a4465c8d834dcc5ebc6970512b08c3e4",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.2"
+      }
+    },
+    {
+      "id": "gus-cpi-2026-02-published-2026-03-13",
+      "dataMonth": "2026-02",
+      "publicationDate": "2026-03-13",
+      "index": "102.1",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2026-02",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lutym-2026-r-,2,172.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:13.396892Z",
+      "sha256": "8252ffa4469fb0c2c835ec24badd2642a4fbe9c262b91b6c136410f0c8950377",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.1"
+      }
+    },
+    {
+      "id": "gus-cpi-2026-03-published-2026-04-15",
+      "dataMonth": "2026-03",
+      "publicationDate": "2026-04-15",
+      "index": "103.0",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2026-03",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-marcu-2026-r-,2,173.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:13.391022Z",
+      "sha256": "1dce8fad22118345b5d46942c16b238d75ef47e19d85026a3b1d24e473f3ad21",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "3.0"
+      }
+    },
+    {
+      "id": "gus-cpi-2026-04-published-2026-05-15",
+      "dataMonth": "2026-04",
+      "publicationDate": "2026-05-15",
+      "index": "103.2",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2026-04",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-kwietniu-2026-r-,2,174.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:13.336920Z",
+      "sha256": "f5643ad916eed2ca489a512831c4d6cec3fefca2305789b1df6d1296e0a09609",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "3.2"
+      }
+    },
+    {
+      "id": "gus-cpi-2026-05-published-2026-06-15",
+      "dataMonth": "2026-05",
+      "publicationDate": "2026-06-15",
+      "index": "103.1",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2026-05",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-maju-2026-r-,2,175.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:12.769728Z",
+      "sha256": "db8d75f6225e427831d85ddb6e15ae6528857e67e691f6fbb559bfd454ff8d8a",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "3.1"
+      }
+    },
+    {
+      "id": "gus-cpi-2026-06-published-2026-07-15",
+      "dataMonth": "2026-06",
+      "publicationDate": "2026-07-15",
+      "index": "102.5",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2026-06",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-czerwcu-2026-r-,2,176.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:12.781992Z",
+      "sha256": "e1d57a121ceb98fb210167e9a05240458a99c0af9c77c443625ccfb070a53a2b",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "2.5"
+      }
+    },
+    {
+      "id": "gus-cpi-2026-07-published-2026-08-13",
+      "dataMonth": "2026-07",
+      "publicationDate": "2026-08-13",
+      "index": "103.0",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2026-07",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-lipcu-2026-r-,2,177.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:12.771034Z",
+      "sha256": "56c8316d916c1ba6cdde7113ef09f32b4f7ded294227883046e3682e845856fe",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "3.0"
+      }
+    },
+    {
+      "id": "gus-cpi-2026-08-published-2026-09-15",
+      "dataMonth": "2026-08",
+      "publicationDate": "2026-09-15",
+      "index": "103.4",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2026-08",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-sierpniu-2026-r-,2,178.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:57:12.746147Z",
+      "sha256": "ac91c758dc879d5d09d18ec039517c71a2cda418b7df5d05310dc7fa7fdcec19",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "3.4"
+      }
+    },
+    {
+      "id": "gus-cpi-2026-09-published-2026-10-14",
+      "dataMonth": "2026-09",
+      "publicationDate": "2026-10-14",
+      "index": "104.1",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2026-09",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-we-wrzesniu-2026-r-,2,179.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:56:24.532972Z",
+      "sha256": "e06f8841b24c8188deadcc3c0a8f7ba436197347282a75891717ab1204bf97a2",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "4.1"
+      }
+    },
+    {
+      "id": "gus-cpi-2026-10-published-2026-11-13",
+      "dataMonth": "2026-10",
+      "publicationDate": "2026-11-13",
+      "index": "103.5",
+      "series": "CPI_ALL_ITEMS_YOY_BASE_100",
+      "sourceId": "gus-standard-cpi-2026-10",
+      "url": "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/wskazniki-cen-towarow-i-uslug-konsumpcyjnych-w-pazdzierniku-2026-r-,2,180.html",
+      "locator": "article introduction; overall consumer prices; comparison with analogous month of previous year",
+      "retrievedAt": "2026-11-20T07:56:24.176586Z",
+      "sha256": "a7dada6865446c13cff85e53e0ed40b0e3f4f3fae0e21ff822f5396078ae0ad1",
+      "evidence": {
+        "kind": "narrative-yoy",
+        "direction": "increase",
+        "reportedChangePct": "3.5"
+      }
+    }
+  ],
+  "rateFixings": [
+    {
+      "periodStartMonth": "2015-11",
+      "observationId": "gus-cpi-2015-09-published-2015-10-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2015-12",
+      "observationId": "gus-cpi-2015-10-published-2015-11-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2016-01",
+      "observationId": "gus-cpi-2015-11-published-2015-12-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2016-02",
+      "observationId": "gus-cpi-2015-12-published-2016-01-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2016-03",
+      "observationId": "gus-cpi-2016-01-published-2016-02-12",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2016-04",
+      "observationId": "gus-cpi-2016-02-published-2016-03-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2016-05",
+      "observationId": "gus-cpi-2016-03-published-2016-04-11",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2016-06",
+      "observationId": "gus-cpi-2016-04-published-2016-05-12",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2016-07",
+      "observationId": "gus-cpi-2016-05-published-2016-06-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2016-08",
+      "observationId": "gus-cpi-2016-06-published-2016-07-11",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2016-09",
+      "observationId": "gus-cpi-2016-07-published-2016-08-12",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2016-10",
+      "observationId": "gus-cpi-2016-08-published-2016-09-12",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2016-11",
+      "observationId": "gus-cpi-2016-09-published-2016-10-11",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2016-12",
+      "observationId": "gus-cpi-2016-10-published-2016-11-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2017-01",
+      "observationId": "gus-cpi-2016-11-published-2016-12-12",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2017-02",
+      "observationId": "gus-cpi-2016-12-published-2017-01-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2017-03",
+      "observationId": "gus-cpi-2017-01-published-2017-02-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2017-04",
+      "observationId": "gus-cpi-2017-02-published-2017-03-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2017-05",
+      "observationId": "gus-cpi-2017-03-published-2017-04-11",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2017-06",
+      "observationId": "gus-cpi-2017-04-published-2017-05-12",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2017-07",
+      "observationId": "gus-cpi-2017-05-published-2017-06-12",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2017-08",
+      "observationId": "gus-cpi-2017-06-published-2017-07-11",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2017-09",
+      "observationId": "gus-cpi-2017-07-published-2017-08-11",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2017-10",
+      "observationId": "gus-cpi-2017-08-published-2017-09-11",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2017-11",
+      "observationId": "gus-cpi-2017-09-published-2017-10-12",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2017-12",
+      "observationId": "gus-cpi-2017-10-published-2017-11-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2018-01",
+      "observationId": "gus-cpi-2017-11-published-2017-12-11",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2018-02",
+      "observationId": "gus-cpi-2017-12-published-2018-01-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2018-03",
+      "observationId": "gus-cpi-2018-01-published-2018-02-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2018-04",
+      "observationId": "gus-cpi-2018-02-published-2018-03-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2018-05",
+      "observationId": "gus-cpi-2018-03-published-2018-04-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2018-06",
+      "observationId": "gus-cpi-2018-04-published-2018-05-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2018-07",
+      "observationId": "gus-cpi-2018-05-published-2018-06-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2018-08",
+      "observationId": "gus-cpi-2018-06-published-2018-07-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2018-09",
+      "observationId": "gus-cpi-2018-07-published-2018-08-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2018-10",
+      "observationId": "gus-cpi-2018-08-published-2018-09-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2018-11",
+      "observationId": "gus-cpi-2018-09-published-2018-10-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2018-12",
+      "observationId": "gus-cpi-2018-10-published-2018-11-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2019-01",
+      "observationId": "gus-cpi-2018-11-published-2018-12-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2019-02",
+      "observationId": "gus-cpi-2018-12-published-2019-01-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2019-03",
+      "observationId": "gus-cpi-2019-01-published-2019-02-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2019-04",
+      "observationId": "gus-cpi-2019-02-published-2019-03-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2019-05",
+      "observationId": "gus-cpi-2019-03-published-2019-04-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2019-06",
+      "observationId": "gus-cpi-2019-04-published-2019-05-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2019-07",
+      "observationId": "gus-cpi-2019-05-published-2019-06-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2019-08",
+      "observationId": "gus-cpi-2019-06-published-2019-07-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2019-09",
+      "observationId": "gus-cpi-2019-07-published-2019-08-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2019-10",
+      "observationId": "gus-cpi-2019-08-published-2019-09-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2019-11",
+      "observationId": "gus-cpi-2019-09-published-2019-10-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2019-12",
+      "observationId": "gus-cpi-2019-10-published-2019-11-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2020-01",
+      "observationId": "gus-cpi-2019-11-published-2019-12-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2020-02",
+      "observationId": "gus-cpi-2019-12-published-2020-01-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2020-03",
+      "observationId": "gus-cpi-2020-01-published-2020-02-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2020-04",
+      "observationId": "gus-cpi-2020-02-published-2020-03-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2020-05",
+      "observationId": "gus-cpi-2020-03-published-2020-04-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2020-06",
+      "observationId": "gus-cpi-2020-04-published-2020-05-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2020-07",
+      "observationId": "gus-cpi-2020-05-published-2020-06-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2020-08",
+      "observationId": "gus-cpi-2020-06-published-2020-07-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2020-09",
+      "observationId": "gus-cpi-2020-07-published-2020-08-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2020-10",
+      "observationId": "gus-cpi-2020-08-published-2020-09-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2020-11",
+      "observationId": "gus-cpi-2020-09-published-2020-10-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2020-12",
+      "observationId": "gus-cpi-2020-10-published-2020-11-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2021-01",
+      "observationId": "gus-cpi-2020-11-published-2020-12-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2021-02",
+      "observationId": "gus-cpi-2020-12-published-2021-01-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2021-03",
+      "observationId": "gus-cpi-2021-01-published-2021-02-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2021-04",
+      "observationId": "gus-cpi-2021-02-published-2021-03-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2021-05",
+      "observationId": "gus-cpi-2021-03-published-2021-04-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2021-06",
+      "observationId": "gus-cpi-2021-04-published-2021-05-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2021-07",
+      "observationId": "gus-cpi-2021-05-published-2021-06-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2021-08",
+      "observationId": "gus-cpi-2021-06-published-2021-07-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2021-09",
+      "observationId": "gus-cpi-2021-07-published-2021-08-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2021-10",
+      "observationId": "gus-cpi-2021-08-published-2021-09-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2021-11",
+      "observationId": "gus-cpi-2021-09-published-2021-10-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2021-12",
+      "observationId": "gus-cpi-2021-10-published-2021-11-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2022-01",
+      "observationId": "gus-cpi-2021-11-published-2021-12-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2022-02",
+      "observationId": "gus-cpi-2021-12-published-2022-01-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2022-03",
+      "observationId": "gus-cpi-2022-01-published-2022-02-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2022-04",
+      "observationId": "gus-cpi-2022-02-published-2022-03-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2022-05",
+      "observationId": "gus-cpi-2022-03-published-2022-04-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2022-06",
+      "observationId": "gus-cpi-2022-04-published-2022-05-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2022-07",
+      "observationId": "gus-cpi-2022-05-published-2022-06-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2022-08",
+      "observationId": "gus-cpi-2022-06-published-2022-07-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2022-09",
+      "observationId": "gus-cpi-2022-07-published-2022-08-12",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2022-10",
+      "observationId": "gus-cpi-2022-08-published-2022-09-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2022-11",
+      "observationId": "gus-cpi-2022-09-published-2022-10-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2022-12",
+      "observationId": "gus-cpi-2022-10-published-2022-11-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2023-01",
+      "observationId": "gus-cpi-2022-11-published-2022-12-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2023-02",
+      "observationId": "gus-cpi-2022-12-published-2023-01-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2023-03",
+      "observationId": "gus-cpi-2023-01-published-2023-02-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2023-04",
+      "observationId": "gus-cpi-2023-02-published-2023-03-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2023-05",
+      "observationId": "gus-cpi-2023-03-published-2023-04-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2023-06",
+      "observationId": "gus-cpi-2023-04-published-2023-05-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2023-07",
+      "observationId": "gus-cpi-2023-05-published-2023-06-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2023-08",
+      "observationId": "gus-cpi-2023-06-published-2023-07-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2023-09",
+      "observationId": "gus-cpi-2023-07-published-2023-08-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2023-10",
+      "observationId": "gus-cpi-2023-08-published-2023-09-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2023-11",
+      "observationId": "gus-cpi-2023-09-published-2023-10-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2023-12",
+      "observationId": "gus-cpi-2023-10-published-2023-11-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2024-01",
+      "observationId": "gus-cpi-2023-11-published-2023-12-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2024-02",
+      "observationId": "gus-cpi-2023-12-published-2024-01-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2024-03",
+      "observationId": "gus-cpi-2024-01-published-2024-02-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2024-04",
+      "observationId": "gus-cpi-2024-02-published-2024-03-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2024-05",
+      "observationId": "gus-cpi-2024-03-published-2024-04-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2024-06",
+      "observationId": "gus-cpi-2024-04-published-2024-05-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2024-07",
+      "observationId": "gus-cpi-2024-05-published-2024-06-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2024-08",
+      "observationId": "gus-cpi-2024-06-published-2024-07-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2024-09",
+      "observationId": "gus-cpi-2024-07-published-2024-08-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2024-10",
+      "observationId": "gus-cpi-2024-08-published-2024-09-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2024-11",
+      "observationId": "gus-cpi-2024-09-published-2024-10-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2024-12",
+      "observationId": "gus-cpi-2024-10-published-2024-11-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2025-01",
+      "observationId": "gus-cpi-2024-11-published-2024-12-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2025-02",
+      "observationId": "gus-cpi-2024-12-published-2025-01-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2025-03",
+      "observationId": "gus-cpi-2025-01-published-2025-02-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2025-04",
+      "observationId": "gus-cpi-2025-02-published-2025-03-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2025-05",
+      "observationId": "gus-cpi-2025-03-published-2025-04-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2025-06",
+      "observationId": "gus-cpi-2025-04-published-2025-05-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2025-07",
+      "observationId": "gus-cpi-2025-05-published-2025-06-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2025-08",
+      "observationId": "gus-cpi-2025-06-published-2025-07-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2025-09",
+      "observationId": "gus-cpi-2025-07-published-2025-08-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2025-10",
+      "observationId": "gus-cpi-2025-08-published-2025-09-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2025-11",
+      "observationId": "gus-cpi-2025-09-published-2025-10-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2025-12",
+      "observationId": "gus-cpi-2025-10-published-2025-11-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2026-01",
+      "observationId": "gus-cpi-2025-11-published-2025-12-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2026-02",
+      "observationId": "gus-cpi-2025-12-published-2026-01-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2026-03",
+      "observationId": "gus-cpi-2026-01-published-2026-02-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2026-04",
+      "observationId": "gus-cpi-2026-02-published-2026-03-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2026-05",
+      "observationId": "gus-cpi-2026-03-published-2026-04-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2026-06",
+      "observationId": "gus-cpi-2026-04-published-2026-05-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2026-07",
+      "observationId": "gus-cpi-2026-05-published-2026-06-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2026-08",
+      "observationId": "gus-cpi-2026-06-published-2026-07-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2026-09",
+      "observationId": "gus-cpi-2026-07-published-2026-08-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2026-10",
+      "observationId": "gus-cpi-2026-08-published-2026-09-15",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2026-11",
+      "observationId": "gus-cpi-2026-09-published-2026-10-14",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    },
+    {
+      "periodStartMonth": "2026-12",
+      "observationId": "gus-cpi-2026-10-published-2026-11-13",
+      "basis": "standard-monthly-release-in-preceding-calendar-month"
+    }
+  ],
+  "comparison": {
+    "source": {
+      "url": "https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultstronaopisowa/4741/1/1/miesiecznewskaznikicentowarowiuslugkonsumpcyjnychod1982roku_9.csv",
+      "sha256": "ab5bc7d89d3cd53aa288a16d12da678368588a86d05d505de2449728a597dd04",
+      "retrievedAt": "2026-11-20T08:01:46.230Z",
+      "cacheFile": "ab5bc7d89d3cd53aa288a16d12da678368588a86d05d505de2449728a597dd04.csv"
+    },
+    "csvDifferences": [
+      {
+        "dataMonth": "2016-01",
+        "publishedIndex": "99.3",
+        "currentCsvIndex": "99.1",
+        "observationId": "gus-cpi-2016-01-published-2016-02-12"
+      },
+      {
+        "dataMonth": "2017-01",
+        "publishedIndex": "101.8",
+        "currentCsvIndex": "101.7",
+        "observationId": "gus-cpi-2017-01-published-2017-02-13"
+      },
+      {
+        "dataMonth": "2019-01",
+        "publishedIndex": "100.9",
+        "currentCsvIndex": "100.7",
+        "observationId": "gus-cpi-2019-01-published-2019-02-15"
+      },
+      {
+        "dataMonth": "2020-01",
+        "publishedIndex": "104.4",
+        "currentCsvIndex": "104.3",
+        "observationId": "gus-cpi-2020-01-published-2020-02-14"
+      },
+      {
+        "dataMonth": "2021-01",
+        "publishedIndex": "102.7",
+        "currentCsvIndex": "102.6",
+        "observationId": "gus-cpi-2021-01-published-2021-02-15"
+      },
+      {
+        "dataMonth": "2022-01",
+        "publishedIndex": "109.2",
+        "currentCsvIndex": "109.4",
+        "observationId": "gus-cpi-2022-01-published-2022-02-15"
+      },
+      {
+        "dataMonth": "2023-01",
+        "publishedIndex": "117.2",
+        "currentCsvIndex": "116.6",
+        "observationId": "gus-cpi-2023-01-published-2023-02-15"
+      },
+      {
+        "dataMonth": "2024-01",
+        "publishedIndex": "103.9",
+        "currentCsvIndex": "103.7",
+        "observationId": "gus-cpi-2024-01-published-2024-02-15"
+      },
+      {
+        "dataMonth": "2025-01",
+        "publishedIndex": "105.3",
+        "currentCsvIndex": "104.9",
+        "observationId": "gus-cpi-2025-01-published-2025-02-14"
+      },
+      {
+        "dataMonth": "2026-01",
+        "publishedIndex": "102.2",
+        "currentCsvIndex": "102.1",
+        "observationId": "gus-cpi-2026-01-published-2026-02-13"
+      }
+    ],
+    "rule": "comparison-only; published observations remain unchanged"
+  }
+}

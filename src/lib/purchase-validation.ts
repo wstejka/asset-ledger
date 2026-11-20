@@ -1,0 +1,15 @@
+import { z } from "zod";
+import { purchaseInputSchema } from "./bonds/validation.ts";
+
+export function purchaseSubmissionSchema(valuationDate: string) {
+  return purchaseInputSchema(valuationDate).safeExtend({ submissionId: z.uuid() });
+}
+
+export function purchaseFieldErrors(error: z.ZodError): Record<string, string[]> {
+  const errors: Record<string, string[]> = {};
+  for (const issue of error.issues) {
+    const field = typeof issue.path[0] === "string" ? issue.path[0] : "_form";
+    (errors[field] ??= []).push(issue.message);
+  }
+  return errors;
+}

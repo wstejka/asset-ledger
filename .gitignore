@@ -32,3 +32,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# public source acquisition cache
+.cache/inflation-history/
