@@ -359,6 +359,10 @@ Exit evidence: green local checks, preview version/URL, project-reference assert
 - For code recovery, roll back the preview Worker to `afa6067a-598e-431c-a939-d819e7bbf189` using the same verified preview configuration. Confirm the active version, Access and the sign-in flow after rollback. Keep the additive schema in place so legacy code can keep using its existing columns and owner policies. If the CPI dataset is at fault, deploy a compatible Worker build with the prior verified dataset and check the dataset version returned by GET. Existing first-valuation snapshots retain their versions. [Cloudflare rollback procedure](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)
 - The owner approved the preview-only release on 2026-11-20. Preview migration `20261120120000` passed schema readback, 25 RLS checks and 14 RPC checks. Deployment `e1f21621-ce37-4652-9a25-42df569fbaaa` serves commit `e017025` as version `91c61514-14f5-40d0-8a5b-6c3cb548fed2` at 100%. Anonymous dashboard, API and sign-in requests reach Access on both preview hostnames. The owner accepted the browser flow on two devices and confirmed separate PKO passes for principal and interest in the [S-01 report](../archive/2026-11-19-add-purchase-with-current-interest/verification.md). A push or merge to `master` triggers the two production Builds connections and has its own release procedure.
 
+### Wspólny odbiór preview i wydanie produkcyjne S-01 i S-02
+
+Właściciel odebrał wspólny przebieg na preview dla `8a3724a`: zapis zakupu oraz aktualizację listy i podsumowania. Dowód odbioru, sprawdzone warunki startu i kolejność działań zapisano w [planie wydania S-01 i S-02](s01-s02-production-release.md).
+
 ## Phase 6: Cloudflare-managed deployment after push to master
 
 Cloudflare Workers Builds is the only automatic deployment runner. Each push to `master` triggers a build, including a direct push and a merged PR. A failing build must stop that Worker's deployment. [Cloudflare production branch controls](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/).
