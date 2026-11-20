@@ -31,7 +31,11 @@ export default function Portfolio({ initial }: { initial: PortfolioInitialState 
   function closeForm() {
     const trigger = formTrigger.current;
     setEditor(null);
-    requestAnimationFrame(() => (trigger?.isConnected ? trigger : listHeading.current)?.focus());
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) {
+        (trigger?.isConnected ? trigger : listHeading.current)?.focus();
+      }
+    });
   }
 
   function handleSaved(result: "confirmed" | "matches" = "confirmed") {
