@@ -1,7 +1,7 @@
 ---
 change_id: current-portfolio-summary
 title: Podsumowanie stanu portfela na dziś
-status: implementing
+status: implemented
 created: 2026-11-20
 updated: 2026-11-20
 archived_at: null

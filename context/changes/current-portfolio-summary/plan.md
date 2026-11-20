@@ -161,12 +161,12 @@ Istniejące zakupy korzystają z bieżącego kontraktu `PurchaseList`, także pr
 
 #### Automated
 
-- [x] 2.1 Testy agregacji, czasu Warszawy, kolejności odczytów i odświeżania po potwierdzonym zapisie przechodzą w `npm run test:portfolio-ui`.
-- [x] 2.2 Kontrakt GET i POST, w tym odczyt właściciela i ponowienie, przechodzi w `npm run test:purchases:unit`.
-- [x] 2.3 Lint, typy i dotychczasowe kontrole konfiguracji oraz uwierzytelniania przechodzą w `npm run verify:cloudflare`.
+- [x] 2.1 Testy agregacji, czasu Warszawy, kolejności odczytów i odświeżania po potwierdzonym zapisie przechodzą w `npm run test:portfolio-ui`. — 527e893
+- [x] 2.2 Kontrakt GET i POST, w tym odczyt właściciela i ponowienie, przechodzi w `npm run test:purchases:unit`. — 527e893
+- [x] 2.3 Lint, typy i dotychczasowe kontrole konfiguracji oraz uwierzytelniania przechodzą w `npm run verify:cloudflare`. — 527e893
 
 #### Manual
 
-- [x] 2.4 W lokalnym dashboardzie nad listą są data i zgodne sumy dla portfela pustego, pełnego i niepełnego. Brak wszystkich wycen odsetek różni się od kompletnego zera. Widok działa na wąskim ekranie, a oznaczenia są czytelne bez koloru.
-- [x] 2.5 Na syntetycznym koncie zapis i ponowienie z tym samym kluczem dają jeden zakup i jedną aktualizację kwot po udanym odczycie. Opóźnienie lub porażka GET po potwierdzonym zapisie zachowuje ostatnią datę i kwoty z komunikatem, także tego samego dnia. Skuteczne ponowienie odczytu wymienia kwoty razem z listą.
-- [x] 2.6 Po kontrolowanym przejściu przez północ Warszawy poprzednia data jest jawnie nieaktualna do zaakceptowania bieżącego odczytu. Przy 401 podsumowanie i lista znikają, a użytkownik widzi możliwość ponownego logowania.
+- [x] 2.4 W lokalnym dashboardzie nad listą są data i zgodne sumy dla portfela pustego, pełnego i niepełnego. Brak wszystkich wycen odsetek różni się od kompletnego zera. Widok działa na wąskim ekranie, a oznaczenia są czytelne bez koloru. — 527e893
+- [x] 2.5 Na syntetycznym koncie zapis i ponowienie z tym samym kluczem dają jeden zakup i jedną aktualizację kwot po udanym odczycie. Opóźnienie lub porażka GET po potwierdzonym zapisie zachowuje ostatnią datę i kwoty z komunikatem, także tego samego dnia. Skuteczne ponowienie odczytu wymienia kwoty razem z listą. — 527e893
+- [x] 2.6 Po kontrolowanym przejściu przez północ Warszawy poprzednia data jest jawnie nieaktualna do zaakceptowania bieżącego odczytu. Przy 401 podsumowanie i lista znikają, a użytkownik widzi możliwość ponownego logowania. — 527e893
