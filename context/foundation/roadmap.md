@@ -48,7 +48,7 @@ North star oznacza tutaj najmniejszy działający przebieg od zapisu danych do w
 | ID   | Change ID                           | Outcome (user can …)                                                                                                                   | Prerequisites    | PRD refs                                                                                                               | Status      |
 | ---- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- |
 | F-01 | verified-bond-calculation-rules     | (foundation) Potwierdzono reguły i przypadki odniesienia potrzebne do pierwszej wyceny.                                                | —                | FR-002, FR-003, US-01; Business Logic / Calculation rules; Non-Functional Requirements: dokładność; Open Questions 1–2 | done        |
-| S-01 | add-purchase-with-current-interest  | Użytkownik dodaje zakup ROS, EDO lub ROD i po zalogowaniu widzi własną listę z odsetkami na dziś.                                      | F-01             | FR-001, FR-002, FR-003, US-01; Business Logic / Calculation rules; Access Control                                      | in-progress |
+| S-01 | add-purchase-with-current-interest  | Użytkownik dodaje zakup ROS, EDO lub ROD i po zalogowaniu widzi własną listę z odsetkami na dziś.                                      | F-01             | FR-001, FR-002, FR-003, US-01; Business Logic / Calculation rules; Access Control                                      | done        |
 | S-02 | current-portfolio-summary           | Użytkownik widzi nad listą datę stanu, sumę kapitału i sumę odsetek na dziś, z jawną informacją o niepełnych wynikach.                 | S-01             | FR-007, US-01; Business Logic                                                                                          | proposed    |
 | S-03 | edit-purchase-and-refresh-portfolio | Użytkownik otwiera własny zakup, poprawia dane i po zapisie widzi aktualne odsetki oraz podsumowanie.                                  | S-02             | FR-005, FR-003, FR-007; Access Control; Business Logic                                                                 | proposed    |
 | S-04 | filter-purchases-by-date            | Użytkownik zawęża własną listę zakupów według daty zakupu i wraca do pełnej listy.                                                     | S-01             | FR-004, FR-003                                                                                                         | proposed    |
@@ -108,7 +108,7 @@ Nie powstają osobne zadania na ponowne logowanie, całą bazę, całe API ani k
 - **Blockers:** —
 - **Unknowns:** —. Reguły i zakres danych z pytań 1–2 zostały potwierdzone w odebranym i zarchiwizowanym F-01.
 - **Risk:** Pierwszy widoczny wynik musi być wiarygodny; zapis zakupu pozostaje możliwy przy braku danych, lecz odsetki są wtedy jawnie niedostępne.
-- **Status:** in-progress
+- **Status:** done
 
 Zakres obejmuje obowiązkowe parametry z FR-002, nominał 100 PLN, obsługiwane zakupy od 2014-11-15 i trwałość danych po ponownym logowaniu. Istniejące logowanie oraz izolacja właściciela są użyte przez nową funkcję i ponownie sprawdzone dla jej przebiegu. Lista pokazuje wszystkie wymagane kolumny i przycisk "Dodaj nowe".
 
@@ -241,3 +241,4 @@ Priorytet szybkiego uruchomienia nie usuwa żadnego wymagania koniecznego z PRD.
 ## Done
 
 - **F-01: (foundation) Potwierdzono reguły i przypadki odniesienia potrzebne do pierwszej wyceny.** — Archived 2026-11-19 → `context/archive/2026-11-19-verified-bond-calculation-rules/`. Lesson: —.
+- **S-01: Użytkownik dodaje zakup ROS, EDO lub ROD i po zalogowaniu widzi własną listę z odsetkami na dziś.** — Archived 2026-11-20 → `context/archive/2026-11-19-add-purchase-with-current-interest/`. Lesson: —.
