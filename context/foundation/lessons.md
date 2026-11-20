@@ -15,3 +15,10 @@ Recurring rules and pitfalls.
 - **Problem**: Po odbiorze fazy 3 F-01 roadmapa nadal oczekiwała jej odbioru, a dokument zasad zapowiadał dowody dostarczone w fazie 2. Czytelnik otrzymywał nieaktualną informację mimo poprawnego zapisu w Progress.
 - **Rule**: Po potwierdzeniu odbioru sprawdź powiązane opisy przekazania i uaktualnij zapowiedzi wykonanych już prac. Zachowaj historyczne decyzje i wyraźnie odróżniaj odbiór od formalnego zamknięcia oraz archiwizacji.
 - **Applies to**: implement, impl-review
+
+## Ograniczaj czas całego przebiegu lokalnego runtime
+
+- **Context**: Runnery testowe uruchamiające lokalny runtime lub serwer w procesach potomnych, w tym Wrangler/workerd.
+- **Problem**: Timeout żądania nie obejmuje startu runtime. Gdy uruchomienie nie zwróci uchwytu, bramka może zawisnąć, a sprzątanie oparte na tym uchwycie nie zatrzyma procesów. W fazie 2 S-01 nieobsługiwana data zgodności workerd wymagała ręcznego Ctrl-C.
+- **Rule**: Ograniczaj czas całego przebiegu testowego, od uruchomienia runtime do jego zamknięcia. Nadzór musi zwrócić czytelny niezerowy status i posprzątać procesy także po nieudanym starcie, zanim powstanie uchwyt runtime; sam timeout fetch lub Promise.race nie zapewnia sprzątania. Sprawdzaj tę ścieżkę kontrolowanym błędem startu.
+- **Applies to**: plan, implement, impl-review

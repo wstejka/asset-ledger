@@ -9,11 +9,15 @@ import {
   calendarDaysBetween,
   isCalendarDate,
   selectValuationDate,
+  shiftCalendarMonth,
 } from "../src/lib/bonds/calendar.ts";
 import { createInflationResolver, resolveInflation } from "../src/lib/bonds/inflation.ts";
 import { MAX_QUANTITY, purchaseInputSchema, rateSchema } from "../src/lib/bonds/validation.ts";
 
 const fixtures = JSON.parse(await readFile(new URL("../docs/reference/bond-calculation-cases.json", import.meta.url)));
+const inflationHistory = JSON.parse(
+  await readFile(new URL("../src/data/inflation-publications.json", import.meta.url)),
+);
 const actual = runReferenceCases(fixtures);
 for (const [i, entry] of fixtures.cases.entries()) {
   test(`F-01 valuation: ${entry.id}`, () => {
@@ -162,7 +166,6 @@ test("missing CPI differs from zero inflation and a provider failure", () => {
 test("runtime manifest resolves original January publication, not the revised CSV", () => {
   assert.equal(resolveInflation("2025-03-01").index, "105.3");
   assert.equal(resolveInflation("2015-11-15").index, "99.2");
-  assert.equal(resolveInflation("2027-01-01"), null);
   assert.equal(
     calculatePurchase(
       {
@@ -178,6 +181,33 @@ test("runtime manifest resolves original January publication, not the revised CS
     ).interestPln,
     "9.19",
   );
+});
+
+test("CPI history can grow without fixing the missing-period assertion to a calendar date", () => {
+  const lastPeriod = inflationHistory.rateFixings
+    .map(({ periodStartMonth }) => periodStartMonth)
+    .sort()
+    .at(-1);
+  const nextPeriod = shiftCalendarMonth(lastPeriod, 1);
+  const observation = {
+    id: `test-growth-${nextPeriod}`,
+    dataMonth: shiftCalendarMonth(nextPeriod, -2),
+    publicationDate: `${shiftCalendarMonth(nextPeriod, -1)}-15`,
+    index: "103.5",
+    sourceId: "test-only-growth",
+  };
+  // Extend only an in-memory copy; this is not an acquired production publication.
+  const before = createInflationResolver(inflationHistory);
+  assert.equal(before(`${nextPeriod}-01`), null);
+  const after = createInflationResolver({
+    datasetVersion: "test-only-growth",
+    observations: [...inflationHistory.observations, observation],
+    rateFixings: [...inflationHistory.rateFixings, { periodStartMonth: nextPeriod, observationId: observation.id }],
+  });
+  assert.deepEqual(after(`${nextPeriod}-01`), observation);
+  assert.equal(after(`${shiftCalendarMonth(nextPeriod, 1)}-01`), null);
+  assert.deepEqual(after("2025-03-01"), before("2025-03-01"));
+  assert.equal(before(`${nextPeriod}-01`), null);
 });
 
 test("CPI selection follows explicit ids and publication month rather than a data-month offset", () => {

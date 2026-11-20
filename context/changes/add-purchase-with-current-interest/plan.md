@@ -371,13 +371,13 @@ Stan po zapisaniu planu: change.md ma `planned`, S-01 w roadmapie `planning`. Zg
 
 #### Automated
 
-- [x] 2.1 Silnik przechodzi przypadki F-01 i walidację granic wejścia: `npm run test:bonds`.
-- [x] 2.2 Ten sam silnik i konwersja UTC przechodzą przypadki F-01 w lokalnym workerd: `npm run test:bonds:workerd`.
-- [x] 2.3 Lint, typy i dotychczasowe testy przechodzą: `npm run verify:cloudflare`.
+- [x] 2.1 Silnik przechodzi przypadki F-01 i walidację granic wejścia: `npm run test:bonds`. — abea28f
+- [x] 2.2 Ten sam silnik i konwersja UTC przechodzą przypadki F-01 w lokalnym workerd: `npm run test:bonds:workerd`. — abea28f
+- [x] 2.3 Lint, typy i dotychczasowe testy przechodzą: `npm run verify:cloudflare`. — abea28f
 
 #### Manual
 
-- [x] 2.4 Odebrano wyniki silnika dla wszystkich grup; brak CPI, zaokrąglenie na sztukę i zatrzymanie po końcu są jawnie rozróżnione.
+- [x] 2.4 Odebrano wyniki silnika dla wszystkich grup; brak CPI, zaokrąglenie na sztukę i zatrzymanie po końcu są jawnie rozróżnione. — abea28f
 
 ### Phase 3: Baza i API
 
