@@ -2,12 +2,16 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
+import { deploymentTargets } from "../src/lib/deployment-config.ts";
+import { verifyPurchaseRpcs } from "./purchase-preview-rpcs.mjs";
 import { testTarget, testUsers } from "./security-test-support.mjs";
 import { supervise, localProcessEnvironment } from "./local-process-supervisor.mjs";
 
-if (process.argv.length !== 2) throw new Error("Purchase integration accepts local execution only");
-if (process.env.BASE_URL && process.env.BASE_URL !== "http://localhost:4321") {
-  throw new Error("Purchase integration requires canonical local origin");
+const args = process.argv.slice(2);
+const preview = args.length === 1 && args[0] === "--preview";
+if (args.length && !preview) throw new Error("Purchase integration accepts only --preview or no arguments");
+if (process.env.BASE_URL && (preview || process.env.BASE_URL !== "http://localhost:4321")) {
+  throw new Error("Purchase integration uses fixed targets; BASE_URL must be unset for preview");
 }
 // Bound every setup/cleanup HTTP operation independently of the app process deadline.
 const originalFetch = globalThis.fetch;
@@ -19,22 +23,38 @@ globalThis.fetch = (url, options = {}) =>
       ...(options.signal ? [options.signal] : []),
     ]),
   });
-const target = testTarget();
-await testUsers(target, 2, async (users) => {
-  const directory = await mkdtemp(join(tmpdir(), "purchase-integration-"));
-  try {
-    await supervise(process.execPath, [fileURLToPath(new URL("./purchase-integration-worker.mjs", import.meta.url))], {
-      timeoutMs: 180_000,
-      env: localProcessEnvironment(),
-      // The privileged key stays in this setup/cleanup process and never reaches Astro.
-      input: { target: { url: target.url, key: target.key }, users, directory },
-      onMessage: (message) => {
-        if (message.type === "pass" && typeof message.name === "string") console.log(`PASS ${message.name}`);
-        if (message.type === "failure" && typeof message.name === "string") console.error(`FAIL ${message.name}`);
-      },
-    });
-  } finally {
-    await rm(directory, { recursive: true, force: true });
+const target = testTarget(preview);
+if (preview) {
+  if (target.url !== `https://${deploymentTargets.preview.projectRef}.supabase.co`) {
+    throw new Error("Purchase preview integration requires the isolated Supabase preview project");
   }
-});
-console.log("Purchase integration passed; local runtime stopped and synthetic users removed.");
+  await testUsers(target, 2, (users) => verifyPurchaseRpcs(target, users));
+  console.log("Preview RPC checks passed; synthetic users and purchases removed.");
+} else {
+  await runLocal(target);
+}
+
+async function runLocal(target) {
+  await testUsers(target, 2, async (users) => {
+    const directory = await mkdtemp(join(tmpdir(), "purchase-integration-"));
+    try {
+      await supervise(
+        process.execPath,
+        [fileURLToPath(new URL("./purchase-integration-worker.mjs", import.meta.url))],
+        {
+          timeoutMs: 180_000,
+          env: localProcessEnvironment(),
+          // The privileged key stays in this setup/cleanup process and never reaches Astro.
+          input: { target: { url: target.url, key: target.key }, users, directory },
+          onMessage: (message) => {
+            if (message.type === "pass" && typeof message.name === "string") console.log(`PASS ${message.name}`);
+            if (message.type === "failure" && typeof message.name === "string") console.error(`FAIL ${message.name}`);
+          },
+        },
+      );
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+  console.log("Purchase integration passed; local runtime stopped and synthetic users removed.");
+}
