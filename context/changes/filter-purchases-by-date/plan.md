@@ -116,11 +116,11 @@ Istniejące zakupy używają tej samej kolumny daty i tego samego odczytu. Wycof
 
 #### Automated
 
-- [x] 1.1 Testy `npm run test:portfolio-ui` potwierdzają obie włączne granice, pojedynczy dzień, każdą otwartą granicę, zachowanie kolejności i duplikatów dat, pusty wynik, walidację i ponowne filtrowanie po wymianie pełnego odczytu.
-- [x] 1.2 Dotychczasowe testy podsumowania, odświeżania i edycji przechodzą w `npm run test:portfolio-ui`, kontrakt zakupów przechodzi w `npm run test:purchases:unit`, a lint i typy przechodzą w `npm run verify:cloudflare`.
+- [x] 1.1 Testy `npm run test:portfolio-ui` potwierdzają obie włączne granice, pojedynczy dzień, każdą otwartą granicę, zachowanie kolejności i duplikatów dat, pusty wynik, walidację i ponowne filtrowanie po wymianie pełnego odczytu. — 038819b
+- [x] 1.2 Dotychczasowe testy podsumowania, odświeżania i edycji przechodzą w `npm run test:portfolio-ui`, kontrakt zakupów przechodzi w `npm run test:purchases:unit`, a lint i typy przechodzą w `npm run verify:cloudflare`. — 038819b
 
 #### Manual
 
-- [x] 1.3 Na lokalnym dashboardzie pełna lista jest widoczna przy wejściu. Zmiana dat działa od razu, odwrócony zakres pokazuje błąd, brak dopasowań różni się od pustego portfela, a „Wyczyść filtr” przywraca pełną listę. Kontrolki działają na wąskim ekranie i z klawiatury.
-- [x] 1.4 Zastosowanie i wyczyszczenie filtra nie wysyła żądania odczytu. Data wyceny, kapitał, odsetki i liczba niedostępnych wycen w podsumowaniu odpowiadają pełnej liście także wtedy, gdy filtr ukrywa pozycję z brakiem CPI.
-- [x] 1.5 Po dodaniu i po zmianie daty zakupu zaakceptowany odczyt ponownie stosuje aktywny zakres. Jeśli edytowana pozycja wypada z zakresu, fokus wraca do nagłówka listy. Czyszczenie filtra działa również z otwartym formularzem, a wygaśnięcie sesji ukrywa kontrolki i dane.
+- [x] 1.3 Na lokalnym dashboardzie pełna lista jest widoczna przy wejściu. Zmiana dat działa od razu, odwrócony zakres pokazuje błąd, brak dopasowań różni się od pustego portfela, a „Wyczyść filtr” przywraca pełną listę. Kontrolki działają na wąskim ekranie i z klawiatury. — 038819b
+- [x] 1.4 Zastosowanie i wyczyszczenie filtra nie wysyła żądania odczytu. Data wyceny, kapitał, odsetki i liczba niedostępnych wycen w podsumowaniu odpowiadają pełnej liście także wtedy, gdy filtr ukrywa pozycję z brakiem CPI. — 038819b
+- [x] 1.5 Po dodaniu i po zmianie daty zakupu zaakceptowany odczyt ponownie stosuje aktywny zakres. Jeśli edytowana pozycja wypada z zakresu, fokus wraca do nagłówka listy. Czyszczenie filtra działa również z otwartym formularzem, a wygaśnięcie sesji ukrywa kontrolki i dane. — 038819b
