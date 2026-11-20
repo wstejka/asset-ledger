@@ -3,15 +3,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import { deploymentTargets } from "../src/lib/deployment-config.ts";
+import { verifyPurchaseMigration } from "./purchase-migration-test.mjs";
 import { verifyPurchaseRpcs } from "./purchase-preview-rpcs.mjs";
 import { testTarget, testUsers } from "./security-test-support.mjs";
 import { supervise, localProcessEnvironment } from "./local-process-supervisor.mjs";
 
 const args = process.argv.slice(2);
 const preview = args.length === 1 && args[0] === "--preview";
-if (args.length && !preview) throw new Error("Purchase integration accepts only --preview or no arguments");
-if (process.env.BASE_URL && (preview || process.env.BASE_URL !== "http://localhost:4321")) {
-  throw new Error("Purchase integration uses fixed targets; BASE_URL must be unset for preview");
+const migration = args.length === 1 && args[0] === "--migration";
+if (args.length && !preview && !migration) {
+  throw new Error("Purchase integration accepts only --preview, --migration, or no arguments");
+}
+if (process.env.BASE_URL && (preview || migration || process.env.BASE_URL !== "http://localhost:4322")) {
+  throw new Error("Purchase integration uses fixed targets; BASE_URL must be unset for preview and migration");
 }
 // Bound every setup/cleanup HTTP operation independently of the app process deadline.
 const originalFetch = globalThis.fetch;
@@ -23,15 +27,17 @@ globalThis.fetch = (url, options = {}) =>
       ...(options.signal ? [options.signal] : []),
     ]),
   });
-const target = testTarget(preview);
-if (preview) {
+if (migration) {
+  verifyPurchaseMigration();
+} else if (preview) {
+  const target = testTarget(true);
   if (target.url !== `https://${deploymentTargets.preview.projectRef}.supabase.co`) {
     throw new Error("Purchase preview integration requires the isolated Supabase preview project");
   }
   await testUsers(target, 2, (users) => verifyPurchaseRpcs(target, users));
   console.log("Preview RPC checks passed; synthetic users and purchases removed.");
 } else {
-  await runLocal(target);
+  await runLocal(testTarget());
 }
 
 async function runLocal(target) {

@@ -6,11 +6,12 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { once } from "node:events";
 import { createChunks, stringToBase64URL } from "@supabase/ssr";
+import { verifyPurchaseEdits } from "./purchase-edit-rpcs.mjs";
 import { client } from "./security-test-support.mjs";
 import { localProcessEnvironment } from "./local-process-supervisor.mjs";
 
 const [{ target, users, directory }] = await once(process, "message");
-const origin = "http://localhost:4321";
+const origin = "http://localhost:4322";
 const pass = (name) => process.send({ type: "pass", name });
 class IntegrationAssertion extends Error {}
 function requireThat(condition, message) {
@@ -53,7 +54,7 @@ async function main() {
   } catch {
     /* a free port refuses connection */
   }
-  requireThat(!busy, "Stop the existing local app before purchase integration");
+  requireThat(!busy, "Purchase integration requires its private port 4322 to be free");
   const configPath = join(directory, "wrangler.json");
   const bindings = {
     APP_ENV: "local",
@@ -85,7 +86,7 @@ async function main() {
     `
     import original from ${JSON.stringify(new URL("../astro.config.mjs", import.meta.url).href)};
     import cloudflare from ${JSON.stringify(import.meta.resolve("@astrojs/cloudflare"))};
-    export default {...original, adapter: cloudflare({configPath: ${JSON.stringify(configPath)}, imageService: 'passthrough', persistState: false})};
+    export default {...original, adapter: cloudflare({configPath: ${JSON.stringify(configPath)}, imageService: 'passthrough', persistState: false, inspectorPort: false})};
   `,
   );
   const app = spawn(
@@ -93,12 +94,13 @@ async function main() {
     [
       new URL("../node_modules/astro/bin/astro.mjs", import.meta.url).pathname,
       "dev",
+      "--ignore-lock",
       "--config",
       relative(process.cwd(), astroConfig),
       "--host",
       "127.0.0.1",
       "--port",
-      "4321",
+      new URL(origin).port,
     ],
     {
       env: {
@@ -429,6 +431,17 @@ async function main() {
     "One response shares its captured valuation date",
   );
   pass("snapshot invalidation, legacy recomputation, full 1001-row tied ordering, and owner isolation");
+
+  await verifyPurchaseEdits({
+    owner,
+    other,
+    anonymous: client(target),
+    ownerId: users[0].id,
+    input: newInput(),
+    request,
+    requireThat,
+    pass,
+  });
 }
 try {
   await main();

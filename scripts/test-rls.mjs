@@ -2,8 +2,9 @@ import { randomUUID } from "node:crypto";
 import { testTarget, testUsers, client, check } from "./security-test-support.mjs";
 
 if (process.argv.slice(2).some((arg) => arg !== "--preview")) throw new Error("Only --preview is supported");
-const target = testTarget(process.argv.includes("--preview"));
-console.log(process.argv.includes("--preview") ? "Testing isolated Supabase preview" : "Testing local Supabase");
+const preview = process.argv.includes("--preview");
+const target = testTarget(preview);
+console.log(preview ? "Testing isolated Supabase preview" : "Testing local Supabase");
 
 await testUsers(target, 2, async ([a, b]) => {
   const clients = [client(target), client(target)];
@@ -22,6 +23,7 @@ await testUsers(target, 2, async ([a, b]) => {
   };
   const aId = randomUUID();
   const bId = randomUUID();
+  const revisions = new Map();
   for (const [c, id, user] of [
     [owner, aId, a],
     [other, bId, b],
@@ -34,6 +36,7 @@ await testUsers(target, 2, async ([a, b]) => {
       !error && data?.length === 1 && data[0].user_id === user.id,
       "owner inserts purchase with authenticated default ownership",
     );
+    revisions.set(id, data[0].revision);
   }
   for (const [c, ownId, foreignId] of [
     [owner, aId, bId],
@@ -46,8 +49,20 @@ await testUsers(target, 2, async ([a, b]) => {
     );
     const foreignRead = await c.from("purchases").select("id").eq("id", foreignId);
     check(!foreignRead.error && foreignRead.data?.length === 0, "direct foreign ID read returns no rows");
-    const update = await c.from("purchases").update({ quantity: 3 }).eq("id", ownId).select("quantity");
+    const update = await c
+      .from("purchases")
+      .update({ quantity: 3 })
+      .eq("id", ownId)
+      .select(preview ? "quantity" : "quantity,revision");
     check(!update.error && update.data?.[0]?.quantity === 3, "owner updates own purchase");
+    if (!preview) {
+      const revision = update.data[0].revision;
+      check(
+        revisions.get(ownId) && revision && revision !== revisions.get(ownId),
+        "owner update advances row revision",
+      );
+      revisions.set(ownId, revision);
+    }
     const foreignUpdate = await c.from("purchases").update({ quantity: 99 }).eq("id", foreignId).select();
     check(!foreignUpdate.error && foreignUpdate.data?.length === 0, "foreign update matches no rows");
     const foreignDelete = await c.from("purchases").delete().eq("id", foreignId).select();
@@ -73,9 +88,16 @@ await testUsers(target, 2, async ([a, b]) => {
     [owner, aId, a],
     [other, bId, b],
   ]) {
-    const intact = await c.from("purchases").select("quantity,user_id").eq("id", id).single();
+    const intact = await c
+      .from("purchases")
+      .select(preview ? "quantity,user_id" : "quantity,user_id,revision")
+      .eq("id", id)
+      .single();
     check(
-      !intact.error && intact.data?.quantity === 3 && intact.data.user_id === user.id,
+      !intact.error &&
+        intact.data?.quantity === 3 &&
+        intact.data.user_id === user.id &&
+        (preview || intact.data.revision === revisions.get(id)),
       "denied attacks leave owner's data intact",
     );
     const deletion = await c.from("purchases").delete().eq("id", id).select("id");
