@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PurchaseList } from "@/types";
-import { createPortfolioClock, createPortfolioReader, type PortfolioReadError } from "@/lib/portfolio-client";
+import {
+  createPortfolioClock,
+  createPortfolioReader,
+  type PortfolioReadError,
+  type PortfolioRefreshMode,
+} from "@/lib/portfolio-client";
 
 export interface PortfolioInitialState {
   list: PurchaseList | null;
@@ -15,31 +20,49 @@ export function usePortfolio(initial: PortfolioInitialState) {
     today: initial.valuationDate,
     error: initial.error,
     refreshing: false,
+    awaitingSavedPurchase: false,
   }));
   const [reader] = useState(() => createPortfolioReader(initial.list));
   const clockRef = useRef<ReturnType<typeof createPortfolioClock>>(null);
+  const replacement = useRef(0);
 
   const refresh = useCallback(
-    async (replace = false): Promise<boolean> => {
+    async (mode?: PortfolioRefreshMode): Promise<boolean> => {
       const clock = clockRef.current;
       if (!clock) return false;
+      if (mode) replacement.current++;
+      const currentReplacement = replacement.current;
 
       // A read started before midnight can finish on the next Warsaw day.
-      for (const supersede of [replace, false]) {
-        const result = reader.read(supersede);
+      for (const readMode of [mode, undefined]) {
+        const result = reader.read(readMode);
         const observedDay = clock.today();
-        setState((current) => ({ ...current, today: observedDay, refreshing: true }));
+        const awaitingSavedPurchase = reader.awaitingSavedPurchase;
+        setState((current) => ({ ...current, today: observedDay, refreshing: true, awaitingSavedPurchase }));
         const next = await result;
-        if (!next) return false; // An in-flight or newer request owns the state.
+        if (!next || currentReplacement !== replacement.current || clockRef.current !== clock) return false;
         if (next.error) {
           const today = clock.today();
-          setState((current) => ({ ...current, today, error: next.error, refreshing: false }));
+          const error = next.error;
+          setState((current) => ({
+            ...current,
+            list: error === "session" ? null : current.list,
+            today,
+            error: current.error === "session" ? "session" : error,
+            refreshing: false,
+          }));
           return false;
         }
 
         clock.sync(next.list.serverInstantUtc, next.startedAt);
         const today = clock.today();
-        setState({ list: next.list, today, error: null, refreshing: false });
+        setState({
+          list: next.list,
+          today,
+          error: null,
+          refreshing: false,
+          awaitingSavedPurchase: reader.awaitingSavedPurchase,
+        });
         if (next.list.valuationDate >= today) return true;
       }
       return false;

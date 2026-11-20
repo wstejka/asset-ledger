@@ -189,17 +189,70 @@ test("a post-save refresh replaces the in-flight read and ignores its late respo
   );
   const older = reader.read();
   assert.equal(await reader.read(), null);
-  const newer = reader.read(true);
+  const newer = reader.read("after-save");
   assert.equal(requests.length, 2);
   assert.equal(requests[0].options.signal.aborted, true);
   assert.equal(requests[1].path, "/api/purchases");
   assert.equal(requests[1].options.cache, "no-store");
+  assert.equal(reader.awaitingSavedPurchase, true);
 
-  const fresh = list("2026-11-21", afterMidnight);
+  const fresh = { ...list(), purchases: [valuedPurchase(2, available("12.34"))] };
   requests[1].resolve(Response.json(fresh));
   assert.deepEqual(await newer, { list: fresh, startedAt: 123 });
-  requests[0].resolve(Response.json(list()));
+  assert.equal(reader.awaitingSavedPurchase, false);
+  const overwritten = { ...fresh, purchases: [valuedPurchase(1, available("0.00"))] };
+  requests[0].resolve(Response.json(overwritten));
   assert.equal(await older, null);
+});
+
+test("a same-day failed refresh leaves the purchase pending until a retry returns the updated portfolio", async () => {
+  const firstPurchase = valuedPurchase(1, available("0.00"));
+  const savedPurchase = valuedPurchase(2, available("12.34"));
+  const initial = { ...list(), purchases: [firstPurchase] };
+  const outdated = { ...initial, serverInstantUtc: "2026-11-20T22:59:59.700Z" };
+  const fresh = { ...initial, purchases: [firstPurchase, savedPurchase] };
+  const replies = [new Response(null, { status: 500 }), Response.json(outdated), Response.json(fresh)];
+  const reader = createPortfolioReader(
+    initial,
+    async () => replies.shift(),
+    () => 123,
+  );
+
+  assert.deepEqual(await reader.read("after-save"), { error: "read" });
+  assert.equal(reader.awaitingSavedPurchase, true);
+  assert.deepEqual(await reader.read(), { error: "read" });
+  assert.equal(reader.awaitingSavedPurchase, true);
+
+  const accepted = await reader.read();
+  assert.deepEqual(accepted.list.purchases, [firstPurchase, savedPurchase]);
+  assert.deepEqual(summarizePortfolio(accepted.list), {
+    valuationDate: initial.valuationDate,
+    capitalPln: "300.00",
+    interestPln: "12.34",
+    unavailableInterestCount: 0,
+  });
+  assert.equal(reader.awaitingSavedPurchase, false);
+});
+
+test("the next confirmed purchase keeps its pending status when an earlier post-save read is cancelled", async () => {
+  const requests = [];
+  const reader = createPortfolioReader(
+    null,
+    (_path, options) => new Promise((resolve) => requests.push({ signal: options.signal, resolve })),
+    () => 123,
+  );
+
+  const first = reader.read("after-save");
+  const second = reader.read("after-save");
+  assert.equal(requests[0].signal.aborted, true);
+  requests[0].resolve(Response.json({ ...list(), purchases: [valuedPurchase(1, available("0.00"))] }));
+  assert.equal(await first, null);
+  assert.equal(reader.awaitingSavedPurchase, true);
+
+  const fresh = { ...list(), purchases: [valuedPurchase(1, available("0.00")), valuedPurchase(2, available("12.34"))] };
+  requests[1].resolve(Response.json(fresh));
+  assert.deepEqual(await second, { list: fresh, startedAt: 123 });
+  assert.equal(reader.awaitingSavedPurchase, false);
 });
 
 test("read distinguishes expired sessions, invalid responses, and an empty successful list", async () => {

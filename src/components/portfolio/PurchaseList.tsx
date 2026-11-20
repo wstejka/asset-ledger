@@ -13,26 +13,17 @@ function Interest({ valuation }: { valuation: PurchaseValuation }) {
   );
 }
 
-export default function PurchaseList({ list, stale }: { list: PurchaseListData; stale: boolean }) {
+export default function PurchaseList({ list }: { list: PurchaseListData }) {
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-600">
-        <p>
-          Odsetki brutto na <time dateTime={list.valuationDate}>{formatPortfolioDate(list.valuationDate)}</time>
-        </p>
-        {stale && (
-          <p role="status" className="rounded-md bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-950">
-            Nieaktualna wycena
-          </p>
-        )}
-      </div>
+      <h2 className="text-lg font-semibold text-slate-900">Zapisane zakupy</h2>
       {list.purchases.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+        <p className="mt-3 rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
           Brak zapisanych zakupów.
         </p>
       ) : (
         <ul
-          className="mt-4 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+          className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
           aria-label="Lista zakupów"
         >
           {list.purchases.map(({ id, issue, purchaseDate, valuation }) => (

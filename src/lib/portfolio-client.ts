@@ -33,6 +33,7 @@ export function makeSubmission(input: PurchaseInput, uuid = () => crypto.randomU
 }
 
 export type PortfolioReadError = "session" | "read";
+export type PortfolioRefreshMode = "replace" | "after-save";
 export type PortfolioRead =
   { list: PurchaseList; startedAt: number; error?: never } | { list?: never; error: PortfolioReadError };
 
@@ -54,9 +55,14 @@ function isPortfolioList(value: unknown): value is PurchaseList {
 export function createPortfolioReader(initial: PurchaseList | null, request = fetch, now = Date.now) {
   let latest = initial;
   let active: AbortController | undefined;
+  let awaitingSavedPurchase = false;
   return {
-    async read(replace = false): Promise<PortfolioRead | null> {
-      if (active && !replace) return null;
+    get awaitingSavedPurchase() {
+      return awaitingSavedPurchase;
+    },
+    async read(mode?: PortfolioRefreshMode): Promise<PortfolioRead | null> {
+      if (active && !mode) return null;
+      if (mode === "after-save") awaitingSavedPurchase = true;
       active?.abort();
       const controller = new AbortController();
       active = controller;
@@ -76,6 +82,7 @@ export function createPortfolioReader(initial: PurchaseList | null, request = fe
           return { error: "read" };
         }
         latest = list;
+        awaitingSavedPurchase = false;
         return { list, startedAt };
       } catch {
         return cancelled() ? null : { error: "read" };
