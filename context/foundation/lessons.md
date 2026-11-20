@@ -22,3 +22,17 @@ Recurring rules and pitfalls.
 - **Problem**: Timeout żądania nie obejmuje startu runtime. Gdy uruchomienie nie zwróci uchwytu, bramka może zawisnąć, a sprzątanie oparte na tym uchwycie nie zatrzyma procesów. W fazie 2 S-01 nieobsługiwana data zgodności workerd wymagała ręcznego Ctrl-C.
 - **Rule**: Ograniczaj czas całego przebiegu testowego, od uruchomienia runtime do jego zamknięcia. Nadzór musi zwrócić czytelny niezerowy status i posprzątać procesy także po nieudanym starcie, zanim powstanie uchwyt runtime; sam timeout fetch lub Promise.race nie zapewnia sprzątania. Sprawdzaj tę ścieżkę kontrolowanym błędem startu.
 - **Applies to**: plan, implement, impl-review
+
+## Testuj brak danych przez pełną ścieżkę zapisu
+
+- **Context**: Testy integracyjne krytycznych stanów niedostępności danych, obejmujące handlery API, obliczenia i bazę w docelowym runtime.
+- **Problem**: Test handlera z atrapą bazy i osobny test RPC z gotowym wynikiem nie sprawdzają połączenia tych warstw. W fazie 3 S-01 snapshot missing_cpi trafiał do RPC bez obliczenia przez API w workerd.
+- **Rule**: Jeżeli plan wymaga integracyjnego odbioru braku danych, uruchom rzeczywiste handlery i zapis w docelowym runtime z kontrolowanym providerem testowym. Sprawdź odpowiedź HTTP, znany kapitał, null wyniku i powód niedostępności w bazie oraz ponowienie. Wstrzykuj provider w module testowym, bez parametrów produkcyjnego endpointu wybierających fikcyjne dane.
+- **Applies to**: plan, implement, impl-review
+
+## Sprawdzaj idempotencję przy zmianie wyniku wyceny
+
+- **Context**: Ponowienia zapisu z kluczem idempotencji i utrwalonym pierwszym snapshotem wyniku.
+- **Problem**: Ponowienie przy identycznej wycenie nie wykryje nadpisania snapshotu taką samą wartością. Atrapa RPC zwracająca stary snapshot nie chroni zachowania funkcji SQL.
+- **Rule**: W teście rzeczywistego RPC ponów ten sam klucz i parametry zakupu z inną poprawną datą wyceny, kwotą i wersją wyniku. Sprawdź ten sam ID, brak nowego zapisu oraz niezmieniony pierwszy snapshot w odpowiedzi i bazie. Użyj kontrolowanych danych zamiast czekania na rzeczywistą północ.
+- **Applies to**: plan, implement, impl-review
