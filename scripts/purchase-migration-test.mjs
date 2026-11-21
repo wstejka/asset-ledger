@@ -1,46 +1,16 @@
-import { execFileSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { URL } from "node:url";
-import { localProcessEnvironment } from "./local-process-supervisor.mjs";
+import { withIsolatedMigrationDatabase } from "./isolated-migration-database.mjs";
 
-const container = "supabase_db_asset-ledger";
 const readMigration = (name) => readFileSync(new URL(`../supabase/migrations/${name}.sql`, import.meta.url), "utf8");
 
 export function verifyPurchaseMigration() {
-  const env = localProcessEnvironment();
-  const options = { env, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"], timeout: 15_000 };
-  const host = execFileSync("docker", ["context", "inspect", "--format", "{{.Endpoints.docker.Host}}"], options).trim();
-  if (!/^unix:\/\/\/[^\r\n]+$/.test(host)) throw new Error("Migration test requires a local Docker socket");
-
-  const database = `asset_ledger_s03_${randomUUID().replaceAll("-", "")}`;
-  const docker = (args, input) => {
-    try {
-      return execFileSync("docker", ["--host", host, "exec", "-i", container, ...args], { ...options, input }).trim();
-    } catch (error) {
-      const diagnostic = error.stderr?.split("\n").find((line) => /(?:ERROR|FATAL):/.test(line));
-      throw new Error(`Isolated migration test: ${args[0]} failed${diagnostic ? ` (${diagnostic.trim()})` : ""}`, {
-        cause: error,
-      });
+  withIsolatedMigrationDatabase("s03", ({ database, authUid, sql }) => {
+    if (!sql(buildScenario(database, authUid)).includes("upgrade_verified")) {
+      throw new Error("Migration verification did not complete");
     }
-  };
-  const sqlAt = (db, sql) => docker(["psql", "-XqAt", "-U", "postgres", "-d", db, "-v", "ON_ERROR_STOP=1"], sql);
-  const exists = () => sqlAt("postgres", `select exists (select 1 from pg_database where datname = '${database}');`);
-  if (!/^asset_ledger_s03_[a-f0-9]{32}$/.test(database) || exists() !== "f") {
-    throw new Error("Could not reserve a fresh synthetic migration database");
-  }
-  const authUid = sqlAt("postgres", "select pg_get_functiondef('auth.uid()'::regprocedure);");
-  try {
-    docker(["createdb", "-U", "postgres", "--maintenance-db=postgres", "--template=template0", database]);
-    const output = sqlAt(database, buildScenario(database, authUid));
-    if (!output.includes("upgrade_verified")) throw new Error("Migration verification did not complete");
     console.log("PASS upgrade preserves the rows and distinguishes migrated and new submission results");
-  } finally {
-    // The guarded, fresh test database is the only database eligible for cleanup.
-    docker(["dropdb", "-U", "postgres", "--maintenance-db=postgres", "--if-exists", "--force", database]);
-  }
-  if (exists() !== "f") throw new Error("Synthetic migration database cleanup failed");
-  console.log("PASS removed isolated migration database");
+  });
 }
 
 function buildScenario(database, authUid) {
