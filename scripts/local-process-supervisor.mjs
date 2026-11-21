@@ -8,14 +8,23 @@ export async function supervise(
   args,
   {
     timeoutMs,
+    cwd,
     env,
     input,
+    inheritOutput = false,
+    onStdout,
     onMessage = () => {
       /* IPC reporting is optional. */
     },
   },
 ) {
-  const child = spawn(command, args, { detached: true, env, stdio: ["ignore", "ignore", "ignore", "ipc"] });
+  const stdout = onStdout ? "pipe" : inheritOutput ? "inherit" : "ignore";
+  const stderr = inheritOutput ? "inherit" : "ignore";
+  const child = spawn(command, args, { detached: true, cwd, env, stdio: ["ignore", stdout, stderr, "ipc"] });
+  if (onStdout) {
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", onStdout);
+  }
   const killGroup = (signal) => {
     if (!child.pid) return;
     try {
@@ -33,10 +42,10 @@ export async function supervise(
     await new Promise((resolve, reject) => {
       rejectInterrupted = reject;
       child.on("message", onMessage);
-      child.once("error", () => reject(new Error("Local test process failed to start")));
-      child.once("exit", (code) => {
+      child.once("error", () => reject(new Error("Child process failed to start")));
+      child.once(onStdout ? "close" : "exit", (code) => {
         if (code === 0) resolve();
-        else reject(new Error("Local purchase integration failed; child output withheld to protect sessions"));
+        else reject(new Error("Child process exited unsuccessfully"));
       });
       timer = setTimeout(() => {
         // Reject into the single cleanup path. Sending TERM here and again in

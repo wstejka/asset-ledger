@@ -227,7 +227,9 @@ Odbiór na preview obejmuje celowo pominięty przebieg, otrzymany alert i potwie
 - **Risk:** Sukces wdrożenia kodu nie potwierdza działania pełnego produktu w produkcji.
 - **Status:** blocked
 
-To końcowy odbiór funkcji z FR-001 i US-01 w docelowym środowisku, bez ponownego budowania istniejącego procesu wdrożeń. Obejmuje właściwy zakres dostępu Google, przygotowane dane i konfigurację, sprawdzenie prywatnego portfela na różnych urządzeniach oraz rzeczywiste ukończone automatyczne przeliczenie zgodne z widokiem aplikacji. Oddzielnie sprawdzamy dostęp anonimowy i drugiego użytkownika.
+To końcowy odbiór funkcji z FR-001 i US-01 w docelowym środowisku. Obejmuje właściwy zakres dostępu Google, przygotowane dane i konfigurację, sprawdzenie prywatnego portfela na różnych urządzeniach oraz rzeczywiste ukończone automatyczne przeliczenie zgodne z widokiem aplikacji. Oddzielnie sprawdzamy dostęp anonimowy i drugiego użytkownika.
+
+Wydanie na potrzeby S-06 korzysta z planowanego pipeline’u. Merge do `master` wdraża wersję na preview za Cloudflare Access, a po odbiorze właściciel ręcznie wdraża ten sam SHA na produkcję. W każdym środowisku migracje jego bazy Supabase poprzedzają wdrożenie Workerów. [Plan zmiany pipeline’u](../changes/preview-first-release-pipeline/plan.md)
 
 Odbiór S-06 obejmuje również działanie cyklicznej aktualizacji katalogu emisji w środowisku docelowym.
 
