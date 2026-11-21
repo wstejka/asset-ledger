@@ -235,10 +235,11 @@ Najpierw stosować i sprawdzić addytywną migrację i dane startowe S-05 w izol
 
 #### Automated
 
-- [ ] 3.1 Izolowany przebieg preview pokazuje w rejestrze udane wywołanie przez cron, kontrolowaną awarię i udane ponowienie. Zatwierdzony zestaw CPI i wyceny z bazy są zgodne z GET, a odczyt konfiguracji po próbie potwierdza pusty harmonogram preview.
+- [x] 3.1 Izolowany przebieg preview pokazuje w rejestrze udane wywołanie przez cron, kontrolowaną awarię i udane ponowienie. Zatwierdzony zestaw CPI i wyceny z bazy są zgodne z GET, a odczyt konfiguracji po próbie potwierdza pusty harmonogram preview. [Wyniki próby](verification.md#przebieg-crona-21-listopada-2026)
 - [x] 3.2 Pomiar workerd przy reprezentatywnej liczbie zakupów dokumentuje czas, CPU, pamięć i liczbę subrequestów w stosunku do limitów środowiska, z potwierdzeniem ograniczonej pracy przy ponowieniu.
 
 #### Manual
 
 - [ ] 3.3 Właściciel potwierdza odbiór alertu z niezależnego monitora po celowo pominiętym przebiegu preview oraz czytelny stan po powrocie zadania do działania.
 - [ ] 3.4 Właściciel potwierdza zgodność odsetek na dziś w widoku preview i w wyniku przebiegu dla kontrolowanych zakupów oraz sprawdza informację widoczną podczas awarii.
+  - Zgodność odsetek potwierdzona 21 listopada 2026. Właściciel odłożył sprawdzenie komunikatu podczas awarii na późniejszy termin.
