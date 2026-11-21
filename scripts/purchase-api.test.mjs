@@ -1,3 +1,4 @@
+import { seedCatalog, seedLookup } from "./fixtures/bond-catalog.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -48,6 +49,7 @@ function database(result = { purchases: [] }) {
     calls,
     rpc(name, args) {
       calls.push({ name, args });
+      if (name === "get_bond_catalog") return Promise.resolve({ data: { issues: seedCatalog }, error: null });
       return Promise.resolve({ data: typeof result === "function" ? result(name, args) : result, error: null });
     },
   };
@@ -113,11 +115,14 @@ test("POST distinguishes unsupported content type, malformed JSON and field erro
   const invalid = await handlers.POST(request(db, { body: { ...input, quantity: 0 } }));
   assert.equal(invalid.status, 400);
   assert.ok((await invalid.json()).fieldErrors.quantity.length);
-  assert.equal(db.calls.length, 0);
+  assert.deepEqual(
+    db.calls.map(({ name }) => name),
+    ["get_bond_catalog"],
+  );
 });
 
 test("request rejects forged owner, valuation, date, malformed token and invalid purchase parameters", async () => {
-  const schema = purchaseSubmissionSchema("2026-11-20");
+  const schema = purchaseSubmissionSchema("2026-11-20", seedLookup);
   for (const change of [
     { user_id: "forged" },
     { owner: "forged" },
@@ -159,9 +164,9 @@ test("POST computes snapshot on server, normalizes rates and returns 201 for new
       },
     },
   });
-  assert.deepEqual(db.calls[0].args.p_input, { ...input, firstYearRate: "6.8", margin: "1.25" });
-  assert.equal(db.calls[0].name, "create_purchase_with_valuation");
-  assert.equal(Object.hasOwn(db.calls[0].args.p_valuation, "capitalPln"), false);
+  assert.deepEqual(db.calls[1].args.p_input, { ...input, firstYearRate: "6.8", margin: "1.25" });
+  assert.equal(db.calls[1].name, "create_purchase_with_valuation");
+  assert.equal(Object.hasOwn(db.calls[1].args.p_valuation, "capitalPln"), false);
 });
 
 test("replay returns original snapshot unchanged with 200 even when current date differs", async () => {
@@ -182,7 +187,7 @@ test("replay returns original snapshot unchanged with 200 even when current date
   );
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { created: false, purchase: original });
-  assert.equal(db.calls[0].args.p_valuation.status, "unavailable");
+  assert.equal(db.calls[1].args.p_valuation.status, "unavailable");
 });
 
 test("missing CPI is a successful unavailable snapshot, never zero interest", async () => {
@@ -224,7 +229,10 @@ test("an explicitly invalid RPC session returns 401 even after middleware verifi
 test("conflict gives 409; database and transport errors give fixed uncertain-write 500", async () => {
   const handlers = createPurchaseHandlers({ origin, now: clock });
   const conflict = {
-    rpc: () => Promise.resolve({ data: null, error: { code: "P0001", message: "submission_id_conflict" } }),
+    rpc: (name) =>
+      name === "get_bond_catalog"
+        ? Promise.resolve({ data: { issues: seedCatalog }, error: null })
+        : Promise.resolve({ data: null, error: { code: "P0001", message: "submission_id_conflict" } }),
   };
   assert.equal((await handlers.POST(request(conflict))).status, 409);
   for (const db of [
@@ -273,12 +281,15 @@ test("GET recomputes current values independently of snapshots and captures one 
   assert.equal(body.serverInstantUtc, firstInstant.toISOString());
   assert.ok(body.purchases.every((purchase) => purchase.valuation.interestPln === "13.60"));
   assert.ok(body.purchases.every((purchase) => purchase.revision === revision));
-  assert.deepEqual(db.calls, [{ name: "get_own_purchases", args: undefined }]);
+  assert.deepEqual(
+    db.calls.map(({ name }) => name),
+    ["get_own_purchases", "get_bond_catalog"],
+  );
 });
 
 test("GET preserves invalid historical purchases with known capital and a distinct reason", async () => {
   const db = database({ purchases: [{ ...listedPurchase, issue: "EDO9999" }, listedPurchase] });
-  const result = await getPurchases(db, purchaseCalculationContext(missingInstant, missing));
+  const result = await getPurchases(db, missingInstant, missing);
   assert.equal(result.purchases.length, 2);
   assert.equal(result.purchases[0].valuation.unavailableReason, "invalid_purchase_data");
   assert.equal(result.purchases[0].valuation.capitalPln, "200.00");
@@ -326,12 +337,15 @@ test("service preserves full RPC list beyond REST row limit without paging or wr
     id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
   }));
   const db = database({ purchases });
-  const result = await getPurchases(db, purchaseCalculationContext(firstInstant));
+  const result = await getPurchases(db, firstInstant, resolveInflation);
   assert.deepEqual(
     result.purchases.map(({ id }) => id),
     purchases.map(({ id }) => id),
   );
-  assert.equal(db.calls.length, 1);
+  assert.deepEqual(
+    db.calls.map(({ name }) => name),
+    ["get_own_purchases", "get_bond_catalog"],
+  );
 });
 
 test("provider error before RPC cannot produce a partial write", async () => {
@@ -344,6 +358,7 @@ test("provider error before RPC cannot produce a partial write", async () => {
         purchaseCalculationContext(missingInstant, () => {
           throw new Error("provider failed");
         }),
+        seedLookup,
       ),
     /provider failed/,
   );
@@ -395,7 +410,7 @@ test("PATCH strictly validates editable fields, sale window and expected revisio
     assert.equal(body.error, "invalid_purchase");
     assert.ok(body.fieldErrors[field]?.length);
   }
-  assert.equal(db.calls.length, 0);
+  assert.deepEqual(new Set(db.calls.map(({ name }) => name)), new Set(["get_bond_catalog"]));
 });
 
 test("PATCH writes a server-computed valuation using the Warsaw date and returns the resulting revision", async () => {
@@ -419,6 +434,7 @@ test("PATCH writes a server-computed valuation using the Warsaw date and returns
   assert.deepEqual(await response.json(), result);
   assert.equal(captures, 1);
   assert.deepEqual(db.calls, [
+    { name: "get_bond_catalog", args: undefined },
     {
       name: "update_purchase_with_valuation",
       args: {
@@ -450,7 +466,16 @@ test("PATCH maps missing purchases, revision conflicts and uncertain writes with
     [500, "write_uncertain", () => Promise.reject(new Error("private-connection-detail"))],
     [500, "write_uncertain", () => Promise.resolve({ data: { purchaseId: basePurchase.id }, error: null })],
   ]) {
-    const response = await handlers.PATCH(request({ rpc }, { method: "PATCH" }), basePurchase.id);
+    const response = await handlers.PATCH(
+      request(
+        {
+          rpc: (name) =>
+            name === "get_bond_catalog" ? Promise.resolve({ data: { issues: seedCatalog }, error: null }) : rpc(),
+        },
+        { method: "PATCH" },
+      ),
+      basePurchase.id,
+    );
     assert.equal(response.status, status);
     const body = await response.json();
     assert.equal(body.error, code);
@@ -481,8 +506,13 @@ test("POST and PATCH reload CPI and recalculate once when the database rejects a
     for (const alwaysStale of [false, true]) {
       const reads = [];
       const writes = [];
+      let catalogReads = 0;
       const db = {
         async rpc(name, args) {
+          if (name === "get_bond_catalog") {
+            catalogReads++;
+            return { data: { issues: seedCatalog }, error: null };
+          }
           if (name === "get_portfolio_cpi") {
             reads.push(name);
             return { data: versions[reads.length - 1], error: null };
@@ -508,6 +538,7 @@ test("POST and PATCH reload CPI and recalculate once when the database rejects a
       };
       const response = await handlers[method](request(db, { method, body }), basePurchase.id);
       assert.equal(response.status, alwaysStale ? 500 : method === "POST" ? 201 : 200);
+      assert.equal(catalogReads, 1);
       assert.equal(reads.length, 2);
       assert.equal(writes.length, 2);
       assert.deepEqual(writes[0].p_input, writes[1].p_input);

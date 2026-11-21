@@ -1,10 +1,8 @@
 import { z } from "zod";
-import catalog from "../../data/bond-issues.json" with { type: "json" };
-import type { BondIssue } from "../../types.ts";
+import type { BondCatalog } from "../../types.ts";
 import { assertCalendarDate, isCalendarDate } from "./calendar.ts";
 
 export const MAX_QUANTITY = 2_147_483_647;
-const issues = new Map(catalog.issues.map((entry) => [entry.issue, entry]));
 
 /** API and domain rates have a dot separator and at most six fractional digits. */
 export const rateSchema = z
@@ -16,12 +14,8 @@ export const rateSchema = z
     return `${BigInt(whole).toString()}${trimmed ? `.${trimmed}` : ""}`;
   });
 
-export function getBondIssue(issue: string): BondIssue | undefined {
-  return issues.get(issue) as BondIssue | undefined;
-}
-
 /** The caller supplies the server-selected financial date, also allowing deterministic tests. */
-export function purchaseInputSchema(valuationDate: string) {
+export function purchaseInputSchema(valuationDate: string, catalog: BondCatalog) {
   assertCalendarDate(valuationDate);
   return z
     .object({
@@ -34,7 +28,7 @@ export function purchaseInputSchema(valuationDate: string) {
     })
     .strict()
     .superRefine((purchase, ctx) => {
-      const issue = getBondIssue(purchase.issue);
+      const issue = catalog.get(purchase.issue);
       if (!issue) {
         ctx.addIssue({ code: "custom", path: ["issue"], message: "Wybierz obsługiwaną emisję." });
       } else {

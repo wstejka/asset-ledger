@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { parseApprovedCpi } from "../../src/lib/bonds/approved-cpi.ts";
 import { calculatePurchase, ENGINE_VERSION } from "../../src/lib/bonds/calculate.ts";
+import { bondCatalogLookup, parseBondCatalog } from "../../src/lib/bonds/catalog.ts";
 import { selectValuationDate } from "../../src/lib/bonds/calendar.ts";
 import { purchaseInputSchema } from "../../src/lib/bonds/validation.ts";
 import { createInflationResolver } from "../../src/lib/bonds/inflation.ts";
@@ -124,30 +125,34 @@ async function collectSnapshots(
   date: string,
   resolve: ReturnType<typeof createInflationResolver>,
 ) {
-  const snapshots: Snapshot[] = [];
+  const inputs: z.infer<typeof purchasePageSchema> = [];
   let after: string | null = null;
   for (;;) {
     const page = purchasePageSchema.parse(
       await rpc("get_portfolio_job_purchases", { p_attempt_id: attemptId, p_after: after }),
     );
-    for (const { id, revision, ...fields } of page) {
-      if (after && id <= after) throw new Error("Daily job purchase page was not ordered");
-      after = id;
-      const parsed = purchaseInputSchema(date).safeParse(fields);
-      if (!parsed.success) {
-        snapshots.push({ id, revision, status: "invalid_purchase_data", interest_pln: null });
-        continue;
-      }
-      const result = calculatePurchase(parsed.data, date, resolve);
-      snapshots.push({
-        id,
-        revision,
-        status: result.status === "available" ? "available" : "missing_cpi",
-        interest_pln: result.interestPln,
-      });
+    for (const purchase of page) {
+      if (after && purchase.id <= after) throw new Error("Daily job purchase page was not ordered");
+      after = purchase.id;
+      inputs.push(purchase);
     }
-    if (page.length < 250) return snapshots;
+    if (page.length < 250) break;
   }
+
+  // Read after the pages: an issue purchased while paging was already in this append-only catalog.
+  const catalog = bondCatalogLookup(parseBondCatalog(await rpc("get_bond_catalog")));
+  const schema = purchaseInputSchema(date, catalog);
+  return inputs.map(({ id, revision, ...fields }): Snapshot => {
+    const parsed = schema.safeParse(fields);
+    if (!parsed.success) return { id, revision, status: "invalid_purchase_data", interest_pln: null };
+    const result = calculatePurchase(parsed.data, date, resolve, catalog);
+    return {
+      id,
+      revision,
+      status: result.status === "available" ? "available" : "missing_cpi",
+      interest_pln: result.interestPln,
+    };
+  });
 }
 
 function isPreviewFailure(env: JobsEnvironment, scheduledTime: number): boolean {

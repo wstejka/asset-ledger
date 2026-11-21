@@ -244,8 +244,8 @@ Stosować addytywne migracje w kolejności po S-05. Rejestrować brakujące hist
 
 #### Automated
 
-- [x] 2.1 `npm run test:catalog:import` w workerd i na izolowanym Supabase potwierdza odkrycie wczesnej zapowiedzi, późniejsze pojawienie się listu i publikację wyłącznie zweryfikowanych emisji. Powtórzenie i równoległe uruchomienie dają po jednym rekordzie, a zmieniona treść tego samego kodu zapisuje konflikt bez modyfikacji opublikowanej pozycji.
-- [x] 2.2 `npm run test:catalog:import` odróżnia oczekiwanie na następny miesiąc, brak zmian, brakującą emisję, zmianę formatu i awarię źródła. Wykrywa pominięty miesiąc po zmianie oferty, a import operatorski odzyskuje wskazaną pozycję z oficjalnego listu przez te same kontrole.
+- [x] 2.1 `npm run test:catalog:import` w workerd i na izolowanym Supabase potwierdza odkrycie wczesnej zapowiedzi, późniejsze pojawienie się listu i publikację wyłącznie zweryfikowanych emisji. Powtórzenie i równoległe uruchomienie dają po jednym rekordzie, a zmieniona treść tego samego kodu zapisuje konflikt bez modyfikacji opublikowanej pozycji. — a888810
+- [x] 2.2 `npm run test:catalog:import` odróżnia oczekiwanie na następny miesiąc, brak zmian, brakującą emisję, zmianę formatu i awarię źródła. Wykrywa pominięty miesiąc po zmianie oferty, a import operatorski odzyskuje wskazaną pozycję z oficjalnego listu przez te same kontrole. — a888810
 
 #### Manual
 
@@ -255,8 +255,8 @@ Stosować addytywne migracje w kolejności po S-05. Rejestrować brakujące hist
 
 #### Automated
 
-- [ ] 3.1 `npm run test:catalog:integration` na połączonym schemacie S-05 i S-07 odrzuca nowy zapis nieznanego kodu i podmianę kodu w SQL, zachowuje starszy wiersz przy edycji bez zmiany tożsamości i zwraca oryginalny rezultat ponowionego POST. Rzeczywiste SSR, GET, POST, PATCH i Worker wycen obsługują tę samą nową emisję obecną wyłącznie w bazie.
-- [ ] 3.2 `npm run test:catalog:integration` sprawdza zakup powstały podczas pobierania stron przez S-05, awarię odczytu katalogu bez wyczyszczenia snapshotów oraz zachowanie blokady rewizji, granicy dnia i aktualności CPI. Przechodzą także `npm run test:bonds`, `npm run test:bonds:workerd`, `npm run test:purchases:unit`, `npm run test:portfolio-ui` i `npm run verify:cloudflare`.
+- [x] 3.1 `npm run test:catalog:integration` na połączonym schemacie S-05 i S-07 odrzuca nowy zapis nieznanego kodu i podmianę kodu w SQL, zachowuje starszy wiersz przy edycji bez zmiany tożsamości i zwraca oryginalny rezultat ponowionego POST. Rzeczywiste SSR, GET, POST, PATCH i Worker wycen obsługują tę samą nową emisję obecną wyłącznie w bazie.
+- [x] 3.2 `npm run test:catalog:integration` sprawdza zakup powstały podczas pobierania stron przez S-05, awarię odczytu katalogu bez wyczyszczenia snapshotów oraz zachowanie blokady rewizji, granicy dnia i aktualności CPI. Przechodzą także `npm run test:bonds`, `npm run test:bonds:workerd`, `npm run test:purchases:unit`, `npm run test:portfolio-ui` i `npm run verify:cloudflare`.
 
 #### Manual
 

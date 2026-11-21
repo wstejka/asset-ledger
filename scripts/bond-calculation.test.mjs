@@ -1,9 +1,10 @@
+import { seedLookup } from "./fixtures/bond-catalog.ts";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
 import test from "node:test";
 import { runReferenceCases } from "./fixtures/bond-reference-runner.ts";
-import { calculatePurchase } from "../src/lib/bonds/calculate.ts";
+import { calculatePurchase as calculateWithCatalog } from "../src/lib/bonds/calculate.ts";
 import {
   addCalendarYears,
   calendarDaysBetween,
@@ -12,7 +13,10 @@ import {
   shiftCalendarMonth,
 } from "../src/lib/bonds/calendar.ts";
 import { createInflationResolver, resolveInflation } from "../src/lib/bonds/inflation.ts";
-import { MAX_QUANTITY, purchaseInputSchema, rateSchema } from "../src/lib/bonds/validation.ts";
+import { MAX_QUANTITY, purchaseInputSchema as schemaWithCatalog, rateSchema } from "../src/lib/bonds/validation.ts";
+
+const calculatePurchase = (purchase, date, resolver) => calculateWithCatalog(purchase, date, resolver, seedLookup);
+const purchaseInputSchema = (date) => schemaWithCatalog(date, seedLookup);
 
 const fixtures = JSON.parse(await readFile(new URL("../docs/reference/bond-calculation-cases.json", import.meta.url)));
 const inflationHistory = JSON.parse(

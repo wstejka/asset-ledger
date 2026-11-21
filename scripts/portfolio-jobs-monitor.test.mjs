@@ -1,3 +1,4 @@
+import { seedCatalog } from "./fixtures/bond-catalog.ts";
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
@@ -86,6 +87,8 @@ function fixture(t, options = {}) {
             return Response.json(true);
           case "get_portfolio_job_purchases":
             return Response.json([]);
+          case "get_bond_catalog":
+            return Response.json({ issues: seedCatalog });
           case "publish_portfolio_job":
             if (failPublications > 0) {
               failPublications--;
@@ -120,7 +123,7 @@ test("sends only the Warsaw date after published success and never sends on dupl
       event: "portfolio_job",
       valuationDate: "2026-11-21",
       wallMs: 420,
-      subrequests: 7,
+      subrequests: 8,
       attemptId,
       attemptNumber: 1,
       outcome: "completed",
@@ -194,8 +197,8 @@ test("counts every fetch and retries one publication conflict without signaling 
   assert.deepEqual(
     logs().map(({ willRetry, subrequests }) => [willRetry, subrequests]),
     [
-      [true, 7],
-      [false, 14],
+      [true, 8],
+      [false, 16],
     ],
   );
 });

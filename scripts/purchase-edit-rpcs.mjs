@@ -213,3 +213,28 @@ function verifyEditRollback({ id, ownerId, revision, parameters, valuation }) {
     return false;
   }
 }
+
+export async function verifyCatalogMembership({ request, ownedPurchase, legacyId, unknown }) {
+  const table = "/rest/v1/purchases";
+  const rejected = (response) =>
+    response.status === 400 &&
+    response.body.code === "23514" &&
+    response.body.message === "purchase_issue_not_in_catalog";
+  requireMembership(
+    rejected(await request(table, "POST", unknown)),
+    "Direct write must reject new purchases of an unpublished issue",
+  );
+  requireMembership(
+    rejected(await request(table + "?id=eq." + ownedPurchase, "PATCH", { issue: unknown.issue })),
+    "Direct write must reject identity changes to an unpublished issue",
+  );
+  const legacy = await request(table + "?id=eq." + legacyId, "PATCH", { issue: unknown.issue, quantity: 7 });
+  requireMembership(
+    legacy.status === 200 && legacy.body[0]?.issue === unknown.issue && legacy.body[0]?.quantity === 7,
+    "Legacy purchase retains its unpublished identity on unrelated changes",
+  );
+}
+
+function requireMembership(condition, message) {
+  if (!condition) throw new Error(message);
+}

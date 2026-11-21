@@ -1,3 +1,4 @@
+import { seedLookup } from "./bond-catalog.ts";
 import type { InflationObservation, PurchaseInput } from "../../src/types.ts";
 import { calculatePurchase } from "../../src/lib/bonds/calculate.ts";
 import { selectValuationDate, shiftCalendarMonth } from "../../src/lib/bonds/calendar.ts";
@@ -37,6 +38,7 @@ export function runReferenceCases(fixtures: ReferenceFixtures) {
           { bondType, issue, purchaseDate, quantity, firstYearRate, margin },
           entry.valuationDate,
           resolver,
+          seedLookup,
         ),
       };
     }),

@@ -117,6 +117,17 @@ withIsolatedMigrationDatabase("s07", ({ database, authUid, sql }) => {
       end if;
     end $$;
 
+    ${migration("20261121180003_check_purchase_catalog_membership")}
+    do $$ begin
+      if exists (
+        (select * from public.purchases except select * from purchases_before)
+        union all
+        (select * from purchases_before except select * from public.purchases)
+      ) then
+        raise exception 'membership migration changed an existing purchase';
+      end if;
+    end $$;
+
     set local role authenticated;
     select public.get_bond_catalog();
     reset role;
