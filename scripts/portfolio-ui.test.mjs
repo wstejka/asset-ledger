@@ -13,7 +13,7 @@ import {
   validatePurchaseDraft,
 } from "../src/lib/portfolio-client.ts";
 import { formatPln, formatPortfolioDate } from "../src/lib/portfolio-format.ts";
-import { summarizePortfolio } from "../src/lib/portfolio-summary.ts";
+import { portfolioJobStatus, summarizePortfolio } from "../src/lib/portfolio-summary.ts";
 import { filterPurchasesByDate } from "../src/lib/purchase-date-filter.ts";
 
 const { Response } = globalThis;
@@ -567,4 +567,33 @@ test("PATCH exposes conflict, missing, expired session, rejected fields and unce
     }),
     { status: "uncertain" },
   );
+});
+
+test("daily batch indicators distinguish the Warsaw deadline, missing runs and stale CPI", () => {
+  const base = {
+    valuationDate: "2026-11-21",
+    serverInstantUtc: "2026-11-20T23:10:00Z",
+    cpiStatus: { lastSourceCheckAt: "2026-11-20T03:00:00Z", latestRun: null },
+  };
+  assert.equal(portfolioJobStatus(base).outcome, "pending");
+  assert.equal(portfolioJobStatus(base).sourceStale, false);
+  const overdue = { ...base, serverInstantUtc: "2026-11-21T04:30:00Z" };
+  assert.equal(portfolioJobStatus(overdue).outcome, "missed");
+  assert.equal(portfolioJobStatus(overdue).sourceStale, true);
+  for (const [status, expected] of [
+    ["running", "overdue"],
+    ["failed", "failed"],
+    ["completed", "completed"],
+  ]) {
+    assert.equal(
+      portfolioJobStatus({
+        ...overdue,
+        cpiStatus: {
+          ...base.cpiStatus,
+          latestRun: { valuationDate: base.valuationDate, status, finishedAt: null },
+        },
+      }).outcome,
+      expected,
+    );
+  }
 });

@@ -78,7 +78,13 @@ export interface ValuedPurchase extends PurchaseInput {
   valuation: PurchaseValuation;
 }
 
+export interface PortfolioCpiStatus {
+  lastSourceCheckAt: string | null;
+  latestRun: { valuationDate: string; status: "running" | "completed" | "failed"; finishedAt: string | null } | null;
+}
+
 export interface PurchaseList extends ValuationMetadata {
+  cpiStatus?: PortfolioCpiStatus;
   serverInstantUtc: string;
   purchases: ValuedPurchase[];
 }

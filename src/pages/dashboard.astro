@@ -2,21 +2,22 @@
 import Portfolio from "@/components/portfolio/Portfolio";
 import type { PortfolioInitialState } from "@/components/hooks/usePortfolio";
 import Layout from "@/layouts/Layout.astro";
-import { getPurchases, purchaseCalculationContext, PurchaseSessionInvalid } from "@/lib/services/purchases";
+import { selectValuationDate } from "@/lib/bonds/calendar";
+import { getPurchases, loadPurchaseCalculationContext, PurchaseSessionInvalid } from "@/lib/services/purchases";
 
 const { user, supabase } = Astro.locals;
 if (!user || !supabase) return Astro.redirect("/auth/signin");
 
-const calculation = purchaseCalculationContext();
+const instant = new Date();
 const initial: PortfolioInitialState = {
   list: null,
   error: null,
-  valuationDate: calculation.valuationDate,
-  serverInstantUtc: calculation.serverInstantUtc,
+  valuationDate: selectValuationDate(instant),
+  serverInstantUtc: instant.toISOString(),
 };
 
 try {
-  initial.list = await getPurchases(supabase, calculation);
+  initial.list = await getPurchases(supabase, await loadPurchaseCalculationContext(supabase, instant));
 } catch (error) {
   initial.error = error instanceof PurchaseSessionInvalid ? "session" : "read";
 }

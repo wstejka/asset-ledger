@@ -3,6 +3,7 @@ import type {
   CreatePurchaseResult,
   EditPurchaseResult,
   InflationResolver,
+  PortfolioCpiStatus,
   PurchaseEdit,
   PurchaseInput,
   PurchaseList,
@@ -14,7 +15,8 @@ import type {
 import { calculatePurchase, ENGINE_VERSION } from "../bonds/calculate.ts";
 import { selectValuationDate } from "../bonds/calendar.ts";
 import { centsToPln } from "../bonds/exact-arithmetic.ts";
-import { INFLATION_DATASET_VERSION, resolveInflation } from "../bonds/inflation.ts";
+import { createInflationResolver, INFLATION_DATASET_VERSION, resolveInflation } from "../bonds/inflation.ts";
+import { parseApprovedCpi } from "../bonds/approved-cpi.ts";
 import { purchaseInputSchema } from "../bonds/validation.ts";
 
 export interface PurchaseDatabase {
@@ -29,19 +31,38 @@ export interface PurchaseDatabase {
 
 export interface PurchaseCalculationContext extends ValuationMetadata {
   serverInstantUtc: string;
+  cpiStatus?: PortfolioCpiStatus;
   resolveCpi: InflationResolver;
 }
 
 export function purchaseCalculationContext(
   instant = new Date(),
   resolveCpi: InflationResolver = resolveInflation,
+  datasetVersion = INFLATION_DATASET_VERSION,
 ): PurchaseCalculationContext {
   return {
     valuationDate: selectValuationDate(instant),
     serverInstantUtc: instant.toISOString(),
     engineVersion: ENGINE_VERSION,
-    datasetVersion: INFLATION_DATASET_VERSION,
+    datasetVersion,
     resolveCpi,
+  };
+}
+
+export async function loadPurchaseCalculationContext(
+  database: PurchaseDatabase,
+  instant = new Date(),
+  testResolver?: InflationResolver,
+): Promise<PurchaseCalculationContext> {
+  if (testResolver) return purchaseCalculationContext(instant, testResolver);
+
+  const { data, error } = await database.rpc("get_portfolio_cpi");
+  checkSessionError(error);
+  if (error) throw new Error("Approved CPI could not be loaded");
+  const { dataset, status } = await parseApprovedCpi(data);
+  return {
+    ...purchaseCalculationContext(instant, createInflationResolver(dataset), dataset.datasetVersion),
+    cpiStatus: status,
   };
 }
 
@@ -103,6 +124,8 @@ export class PurchaseRevisionConflict extends Error {
   }
 }
 
+export class PurchaseCpiChanged extends Error {}
+
 function checkSessionError(error: { code?: string; message?: string } | null): void {
   if (
     error &&
@@ -153,6 +176,7 @@ export async function getPurchases(
   return {
     ...metadata(context),
     serverInstantUtc: context.serverInstantUtc,
+    cpiStatus: context.cpiStatus,
     purchases: stored.purchases.map((purchase) => ({ ...purchase, valuation: currentValuation(purchase, context) })),
   };
 }
@@ -176,6 +200,7 @@ export async function createPurchase(
   });
   if (error) {
     checkSessionError(error);
+    if (error.code === "P0001" && error.message === "purchase_cpi_changed") throw new PurchaseCpiChanged();
     if (error.code === "P0001" && error.message === "submission_id_conflict") throw new PurchaseSubmissionConflict();
     throw new Error("Purchase write outcome is uncertain");
   }
@@ -198,6 +223,7 @@ export async function editPurchase(
   });
   if (error) {
     checkSessionError(error);
+    if (error.code === "P0001" && error.message === "purchase_cpi_changed") throw new PurchaseCpiChanged();
     if (error.code === "P0001" && error.message === "purchase_not_found") throw new PurchaseNotFound();
     if (error.code === "P0001" && error.message === "purchase_revision_conflict") {
       throw new PurchaseRevisionConflict();

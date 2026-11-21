@@ -34,11 +34,14 @@ export function usePortfolio(initial: PortfolioInitialState) {
     let mounted = true;
     refreshRef.current = createPortfolioRefresher(reader, clock, setState, () => mounted);
     let checkedDay = initial.valuationDate;
+    let checkedDeadline = Date.parse(initial.serverInstantUtc) >= Date.parse(`${checkedDay}T04:30:00Z`);
     const check = (resume: boolean) => {
       if (document.visibilityState !== "visible") return;
       const today = clock.today();
-      const changed = today !== checkedDay;
+      const deadlinePassed = clock.instant().getTime() >= Date.parse(`${today}T04:30:00Z`);
+      const changed = today !== checkedDay || deadlinePassed !== checkedDeadline;
       checkedDay = today;
+      checkedDeadline = deadlinePassed;
       if (resume || changed) void refresh();
     };
     const resume = () => {

@@ -28,3 +28,25 @@ export function summarizePortfolio({ valuationDate, purchases }: PurchaseList) {
     unavailableInterestCount,
   };
 }
+
+export function portfolioJobStatus(list: Pick<PurchaseList, "valuationDate" | "cpiStatus" | "serverInstantUtc">) {
+  if (!list.cpiStatus) return null;
+  const now = Date.parse(list.serverInstantUtc);
+  const deadline = Date.parse(`${list.valuationDate}T04:30:00Z`);
+  const { latestRun, lastSourceCheckAt } = list.cpiStatus;
+  const sourceStale = lastSourceCheckAt === null || now - Date.parse(lastSourceCheckAt) >= 86_400_000;
+  const sameDay = latestRun?.valuationDate === list.valuationDate;
+  const outcome =
+    latestRun?.status === "failed" && (sameDay || now < deadline)
+      ? "failed"
+      : sameDay && latestRun.status === "completed"
+        ? "completed"
+        : now >= deadline
+          ? sameDay
+            ? "overdue"
+            : "missed"
+          : sameDay
+            ? "running"
+            : "pending";
+  return { outcome, sourceStale, lastSourceCheckAt } as const;
+}

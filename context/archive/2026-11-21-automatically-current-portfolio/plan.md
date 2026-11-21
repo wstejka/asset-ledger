@@ -10,7 +10,7 @@ SSR i GET używają jednego serwisu, który przy odczycie przelicza pozycje z CP
 
 ## Desired End State
 
-Lista i podsumowanie pokazują odsetki na wspólną datę warszawską. Aplikacja wskazuje brak odsetek przy brakującym CPI, sygnalizuje nieudane lub przeterminowane sprawdzenie źródła i pokazuje, czy dzienny przebieg został ukończony. Wycena na dziś pozostaje możliwa przed cronem oraz po dodaniu lub edycji. Ukończenie zadania potwierdza trwały zapis w Supabase i niezależny monitor w preview. [Roadmapa](../../foundation/roadmap.md#s-05-automatycznie-aktualny-stan-portfela)
+Lista i podsumowanie pokazują odsetki na wspólną datę warszawską. Aplikacja wskazuje brak odsetek przy brakującym CPI, sygnalizuje nieudane lub przeterminowane sprawdzenie źródła i pokazuje, czy dzienny przebieg został ukończony. Wycena na dziś pozostaje możliwa przed cronem oraz po dodaniu lub edycji. Ukończenie zadania potwierdza trwały zapis w Supabase. Odbiór alertów należy do S-08. [Roadmapa](../../foundation/roadmap.md#s-05-automatycznie-aktualny-stan-portfela)
 
 ### Key Discoveries:
 
@@ -24,7 +24,7 @@ Włączenie stałego crona produkcyjnego, odbiór rzeczywistego przebiegu w prod
 
 ## Implementation Approach
 
-Faza 1 trafia do osobnego PR z migracją, importem historii, uprawnieniami i testami bazy. Faza 2 łączy Worker i aplikację. Aplikacja nadal przelicza na żądanie, teraz z zatwierdzonego zbioru w bazie. Dzięki temu kwoty przed cronem, po edycji i po awarii zadania pozostają wyceną bieżących parametrów. Worker używa tego samego silnika i zapisuje dzienne snapshoty w transakcji z publikacją wyniku i ukończeniem przebiegu. Faza 3 sprawdza harmonogram, odzyskanie i alert w izolowanym preview.
+Faza 1 trafia do osobnego PR z migracją, importem historii, uprawnieniami i testami bazy. Faza 2 łączy Worker i aplikację. Aplikacja nadal przelicza na żądanie, teraz z zatwierdzonego zbioru w bazie. Dzięki temu kwoty przed cronem, po edycji i po awarii zadania pozostają wyceną bieżących parametrów. Worker używa tego samego silnika i zapisuje dzienne snapshoty w transakcji z publikacją wyniku i ukończeniem przebiegu. Faza 3 sprawdza harmonogram i odzyskanie działania na izolowanym preview.
 
 ## Critical Implementation Details
 
@@ -130,11 +130,11 @@ Podłączyć GUS, dzienne wyceny, bezpieczną publikację i czytelny stan w apli
 
 **Implementation Note**: Po zaliczeniu testów automatycznych uzyskać odbiór ręczny tej fazy przed rozpoczęciem kolejnej.
 
-## Phase 3: Cron na preview i monitoring
+## Phase 3: Cron na preview i odzyskanie działania
 
 ### Overview
 
-Odtworzyć pełny przebieg od GUS do wyceny i odebranego alertu na zatwierdzonym preview. Udokumentować próbę i odtworzenie ustawień środowiska.
+Odtworzyć pełny przebieg od GUS do zapisanej wyceny na zatwierdzonym preview. Udokumentować próbę i odtworzenie ustawień środowiska.
 
 ### Changes Required:
 
@@ -146,13 +146,7 @@ Odtworzyć pełny przebieg od GUS do wyceny i odebranego alertu na zatwierdzonym
 
 **Contract**: Po zweryfikowaniu środowiska i migracji użyć tymczasowego crona wyłącznie w preview i syntetycznych zakupów. Sprawdzić pobranie GUS z Workera, kontrolowaną awarię, ponowienie ze wskazanym kluczem i przywrócenie konfiguracji z pustym harmonogramem. Potwierdzić ukończenie w bazie i zgodność SSR/GET. Chroniona procedura uruchomienia nie wymaga otwartego endpointu Workera zadań. Harmonogram produkcyjny do S-06 ma pozostać wyłączony. Proponowany harmonogram do wydania to `0 2 * * *`, czyli 02:00 UTC, 03:00 zimą i 04:00 latem w Warszawie. [Próba preview](../../deployment/deploy-plan.md#L346-L347), [cron i odbiór](../../deployment/deploy-plan.md#L406-L430)
 
-#### 2. Niezależny monitor ukończenia
-
-**File** `workers/jobs/`, `context/deployment/deploy-plan.md`, `context/changes/automatically-current-portfolio/verification.md` (dowody implementacji)
-
-**Intent**: Wykryć brak ukończenia także wtedy, gdy platforma w ogóle nie wywoła zadania.
-
-**Contract**: Po utrwalonym ukończeniu zadanie wysyła heartbeat bez danych portfela do monitora działającego poza harmonogramem Workera. Dobór i dopuszczenie usługi należy do właściciela przed odbiorem tej fazy. Oczekiwanie na przebieg ma wykryć brak ukończenia do 04:30 UTC w docelowym harmonogramie, a w próbie preview używa uzgodnionego tymczasowego okna. Heartbeat musi dotyczyć oczekiwanego dnia. Spóźniona lub ponowiona próba poprzedniego dnia nie może maskować pominięcia bieżącego. Właściciel potwierdza odbiór alertu po celowo pominiętym uruchomieniu. Awaria wysyłki heartbeat pozostawia trwały wynik zadania i daje się zdiagnozować w logach. [Plan monitorowania](../../deployment/deploy-plan.md#L284-L288), [odbiorca](../../deployment/deploy-plan.md#L720-L724)
+Wdrożenie i odbiór niezależnego monitoringu przeniesiono do [S-08](../../foundation/roadmap.md#s-08-alert-o-braku-dziennej-aktualizacji-portfela) 21 listopada 2026. Istniejący kod heartbeat pozostaje dostępny dla tej zmiany.
 
 ### Success Criteria:
 
@@ -163,8 +157,7 @@ Odtworzyć pełny przebieg od GUS do wyceny i odebranego alertu na zatwierdzonym
 
 #### Manual Verification:
 
-- Właściciel potwierdza odbiór alertu z niezależnego monitora po celowo pominiętym przebiegu preview oraz czytelny stan po powrocie zadania do działania.
-- Właściciel potwierdza zgodność odsetek na dziś w widoku preview i w wyniku przebiegu dla kontrolowanych zakupów oraz sprawdza informację widoczną podczas awarii.
+- Właściciel potwierdza zgodność odsetek na dziś w widoku preview i w wyniku przebiegu dla kontrolowanych zakupów.
 
 ## Testing Strategy
 
@@ -181,8 +174,8 @@ Odtworzyć pełny przebieg od GUS do wyceny i odebranego alertu na zatwierdzonym
 ### Manual Testing Steps:
 
 1. W preview sprawdzić zwykły przebieg, aktualizację portfela i odczyt prawdziwego GUS.
-2. Wywołać kontrolowaną awarię, potwierdzić komunikat, ponowić zadanie i odebrać przywrócenie aktualności.
-3. Celowo pominąć przebieg i potwierdzić alert, następnie przywrócić konfigurację preview.
+2. Wywołać kontrolowaną awarię, potwierdzić jej zapis w rejestrze, ponowić zadanie i odebrać przywrócenie aktualności.
+3. Przywrócić wyłączony harmonogram preview i zweryfikować konfigurację.
 
 ## Performance Considerations
 
@@ -223,22 +216,23 @@ Najpierw stosować i sprawdzić addytywną migrację i dane startowe S-05 w izol
 
 #### Automated
 
-- [ ] 2.1 Rzeczywisty handler w lokalnym workerd przy nowej publikacji aktywuje zwalidowany zbiór, zapisuje wyceny i ukończenie, a SSR i API używają zatwierdzonej wersji. Przy niezmienionym CPI zapisuje udane sprawdzenie i wyceny na nową datę bez nowego rekordu CPI.
-- [ ] 2.2 Błąd GUS i przerwanie publikacji zachowują ostatni zatwierdzony zestaw i oznaczają awarię. Ponowienie, nakładające się próby, przejęcie wygasłej blokady, opóźniona publikacja oraz dodanie, edycja lub usunięcie zakupu w trakcie przebiegu nie publikują przestarzałego ani częściowego wyniku jako ukończonego.
-- [ ] 2.3 Test pełnej ścieżki potwierdza zmianę dnia w Warszawie przed cronem, brakujące CPI, nieaktualne źródło przy dzisiejszej dacie, wspólny wynik listy i podsumowania, poprawny add/edit, replay POST i izolację właścicieli. Przechodzą `npm run test:bonds:workerd`, `npm run test:purchases:local`, `npm run test:portfolio-ui` i `npm run verify:cloudflare`.
+- [x] 2.1 Rzeczywisty handler w lokalnym workerd przy nowej publikacji aktywuje zwalidowany zbiór, zapisuje wyceny i ukończenie, a SSR i API używają zatwierdzonej wersji. Przy niezmienionym CPI zapisuje udane sprawdzenie i wyceny na nową datę bez nowego rekordu CPI. — c5d3134
+- [x] 2.2 Błąd GUS i przerwanie publikacji zachowują ostatni zatwierdzony zestaw i oznaczają awarię. Ponowienie, nakładające się próby, przejęcie wygasłej blokady, opóźniona publikacja oraz dodanie, edycja lub usunięcie zakupu w trakcie przebiegu nie publikują przestarzałego ani częściowego wyniku jako ukończonego. — c5d3134
+- [x] 2.3 Test pełnej ścieżki potwierdza zmianę dnia w Warszawie przed cronem, brakujące CPI, nieaktualne źródło przy dzisiejszej dacie, wspólny wynik listy i podsumowania, poprawny add/edit, replay POST i izolację właścicieli. Przechodzą `npm run test:bonds:workerd`, `npm run test:purchases:local`, `npm run test:portfolio-ui` i `npm run verify:cloudflare`. — c5d3134
 
 #### Manual
 
-- [ ] 2.4 W lokalnym widoku właściciel potwierdza, że potrafi odróżnić aktualną wycenę, awarię sprawdzenia CPI i brak odsetek dla części zakupów.
+- [x] 2.4 W lokalnym widoku właściciel potwierdza, że potrafi odróżnić aktualną wycenę, awarię sprawdzenia CPI i brak odsetek dla części zakupów. — c5d3134
 
-### Phase 3: Cron na preview i monitoring
+### Phase 3: Cron na preview i odzyskanie działania
 
 #### Automated
 
-- [ ] 3.1 Izolowany przebieg preview pokazuje w rejestrze udane wywołanie przez cron, kontrolowaną awarię i udane ponowienie. Zatwierdzony zestaw CPI i wyceny z bazy są zgodne z GET, a odczyt konfiguracji po próbie potwierdza pusty harmonogram preview.
-- [ ] 3.2 Pomiar workerd przy reprezentatywnej liczbie zakupów dokumentuje czas, CPU, pamięć i liczbę subrequestów w stosunku do limitów środowiska, z potwierdzeniem ograniczonej pracy przy ponowieniu.
+- [x] 3.1 Izolowany przebieg preview pokazuje w rejestrze udane wywołanie przez cron, kontrolowaną awarię i udane ponowienie. Zatwierdzony zestaw CPI i wyceny z bazy są zgodne z GET, a odczyt konfiguracji po próbie potwierdza pusty harmonogram preview. [Wyniki próby](verification.md#przebieg-crona-21-listopada-2026)
+- [x] 3.2 Pomiar workerd przy reprezentatywnej liczbie zakupów dokumentuje czas, CPU, pamięć i liczbę subrequestów w stosunku do limitów środowiska, z potwierdzeniem ograniczonej pracy przy ponowieniu.
 
 #### Manual
 
-- [ ] 3.3 Właściciel potwierdza odbiór alertu z niezależnego monitora po celowo pominiętym przebiegu preview oraz czytelny stan po powrocie zadania do działania.
-- [ ] 3.4 Właściciel potwierdza zgodność odsetek na dziś w widoku preview i w wyniku przebiegu dla kontrolowanych zakupów oraz sprawdza informację widoczną podczas awarii.
+- 3.3 Przeniesiony do [S-08](../../foundation/roadmap.md#s-08-alert-o-braku-dziennej-aktualizacji-portfela). Odbiór alertu pozostaje otwarty w nowym slice.
+- [x] 3.4 Właściciel potwierdza zgodność odsetek na dziś w widoku preview i w wyniku przebiegu dla kontrolowanych zakupów. — 7beccc1
+  - Zgodność odsetek potwierdzona 21 listopada 2026. Właściciel zrezygnował z odrębnego ręcznego sprawdzenia komunikatu podczas awarii na preview.

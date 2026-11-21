@@ -1,8 +1,15 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
-import { createPurchaseHandlers } from "../src/lib/purchase-api.ts";
+import { URL } from "node:url";
+import { cpiContentVersion } from "../src/lib/bonds/approved-cpi.ts";
+import { createPurchaseHandlers as createLivePurchaseHandlers } from "../src/lib/purchase-api.ts";
 import { createPurchase, getPurchases, purchaseCalculationContext } from "../src/lib/services/purchases.ts";
 import { purchaseSubmissionSchema } from "../src/lib/purchase-validation.ts";
+
+import { resolveInflation } from "../src/lib/bonds/inflation.ts";
+
+const createPurchaseHandlers = (options) => createLivePurchaseHandlers({ resolveCpi: resolveInflation, ...options });
 
 const origin = "http://localhost:4321";
 const input = {
@@ -448,5 +455,70 @@ test("PATCH maps missing purchases, revision conflicts and uncertain writes with
     const body = await response.json();
     assert.equal(body.error, code);
     assert.doesNotMatch(JSON.stringify(body), /private-/);
+  }
+});
+
+test("POST and PATCH reload CPI and recalculate once when the database rejects a stale version", async () => {
+  const manifest = JSON.parse(
+    readFileSync(new URL("../src/data/inflation-publications.json", import.meta.url), "utf8"),
+  );
+  const versions = await Promise.all(
+    ["2026-09", "2026-10"].map(async (through) => {
+      const observations = manifest.observations.filter(({ dataMonth }) => dataMonth <= through);
+      const content = JSON.stringify({ observations, rateFixings: manifest.rateFixings.slice(0, observations.length) });
+      return { content, datasetVersion: await cpiContentVersion(content), lastSourceCheckAt: null, latestRun: null };
+    }),
+  );
+  const handlers = createLivePurchaseHandlers({ origin, now: () => new Date("2026-12-10T12:00:00Z") });
+  const { submissionId: _key, ...parameters } = { ...input, issue: "EDO1235", purchaseDate: "2025-12-01" };
+
+  for (const method of ["POST", "PATCH"]) {
+    const rpcName = method === "POST" ? "create_purchase_with_valuation" : "update_purchase_with_valuation";
+    const body =
+      method === "POST"
+        ? { ...parameters, submissionId: input.submissionId }
+        : { ...parameters, expectedRevision: revision };
+    for (const alwaysStale of [false, true]) {
+      const reads = [];
+      const writes = [];
+      const db = {
+        async rpc(name, args) {
+          if (name === "get_portfolio_cpi") {
+            reads.push(name);
+            return { data: versions[reads.length - 1], error: null };
+          }
+          assert.equal(name, rpcName);
+          writes.push(args);
+          if (writes.length === 1 || alwaysStale) {
+            return { error: { code: "P0001", message: "purchase_cpi_changed" } };
+          }
+          const data =
+            method === "POST"
+              ? {
+                  created: true,
+                  purchase: {
+                    ...basePurchase,
+                    ...parameters,
+                    valuation: { ...args.p_valuation, capitalPln: "200.00" },
+                  },
+                }
+              : { purchaseId: basePurchase.id, revision: revised };
+          return { data, error: null };
+        },
+      };
+      const response = await handlers[method](request(db, { method, body }), basePurchase.id);
+      assert.equal(response.status, alwaysStale ? 500 : method === "POST" ? 201 : 200);
+      assert.equal(reads.length, 2);
+      assert.equal(writes.length, 2);
+      assert.deepEqual(writes[0].p_input, writes[1].p_input);
+      if (method === "PATCH") assert.equal(writes[1].p_expected_revision, revision);
+      assert.deepEqual(
+        writes.map(({ p_valuation }) => [p_valuation.datasetVersion, p_valuation.status]),
+        [
+          [versions[0].datasetVersion, "unavailable"],
+          [versions[1].datasetVersion, "available"],
+        ],
+      );
+    }
   }
 });

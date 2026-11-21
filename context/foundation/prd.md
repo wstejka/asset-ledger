@@ -49,7 +49,7 @@ Pierwszym odbiorcą jest sam pomysłodawca, właściciel portfela polskich oblig
 
 ## Functional Requirements
 
-Runda kontrargumentów zakończona dla wszystkich sześciu wymagań. FR-006 usunięte z MVP na polecenie użytkownika, pozostałe identyfikatory zachowane. FR-007 rozszerzone o podsumowanie nad listą. Użytkownik potwierdził, że podsumowanie i odsetki na liście są zawsze liczone na dziś.
+Runda kontrargumentów zakończona dla sześciu pierwotnych wymagań. FR-006 usunięte z MVP na polecenie użytkownika, pozostałe identyfikatory zachowane. FR-007 rozszerzone o podsumowanie nad listą. Użytkownik potwierdził, że podsumowanie i odsetki na liście są zawsze liczone na dziś.
 
 - FR-001: Użytkownik może zalogować się przez Google i korzystać wyłącznie z własnego portfela na różnych urządzeniach. Priority: must-have
   > Socrates: Rozważono koszt logowania i dostępu z różnych urządzeń. Logowanie obowiązkowe; aplikacja przeglądarkowa dostępna publicznie, z prywatnymi danymi po zalogowaniu. Użytkownik zapytał o zasadność kontrargumentu i warunkowo dopuścił limit jednej aktywnej sesji, jeśli upraszczałby wymagania. Limit nie jest zatwierdzonym wymaganiem.
@@ -63,6 +63,7 @@ Runda kontrargumentów zakończona dla wszystkich sześciu wymagań. FR-006 usun
   > Socrates: Rozważono utrudnione wyjaśnianie zmian wyliczeń po edycji danych. Edycja musi być zawsze możliwa, ponieważ użytkownik może popełnić błąd. Historia zmian nie jest potrzebna.
 - FR-007: Użytkownik może zobaczyć nad listą zakupów sekcję podsumowania stanu portfela na dziś, zawierającą datę tego stanu, sumę wszystkich aktywów oraz sumę wszystkich odsetek zgromadzonych na dziś. Priority: must-have
   > Socrates: Rozważono niejasne znaczenie aktywów i odsetek. Podsumowanie pozostaje; użytkownik potwierdził doprecyzowanie definicji w fazie zasad obliczeń.
+- FR-008: Aplikacja przechowuje katalog emisji ROS, EDO i ROD w bazie danych, która zastępuje plik JSON jako źródło katalogu. Aplikacja cyklicznie sprawdza, czy opublikowano emisje na nowy miesiąc. Dla każdej opublikowanej emisji, której brakuje w bazie, pobiera i zapisuje nazwę emisji, oprocentowanie pierwszego roku oraz zasady oprocentowania w kolejnych latach, w tym marżę dodawaną do inflacji. Priority: must-have
 
 ## Non-Functional Requirements
 
@@ -108,7 +109,7 @@ Logowanie przez konto Google. Jeden rodzaj użytkownika. Każdy użytkownik widz
 - Wybór historycznej daty wyceny i wykres zmian. MVP pokazuje stan na dziś.
 - Import zakupów z arkusza. W MVP wystarcza ręczne dodawanie.
 - Prognozy przyszłych wartości. MVP nie przyjmuje założeń przyszłej inflacji.
-- Sprawdzanie aktualnej oferty i rekomendacje zamian. To docelowe rozszerzenia poza pierwszą wersją.
+- Widok aktualnej oferty dla użytkownika i rekomendacje zamian. To docelowe rozszerzenia poza pierwszą wersją.
 - Obligacje 4-letnie. Użytkownik wyłączył je ze względu na potrzebę uwzględniania corocznych wypłat.
 - Wcześniejszy wykup. MVP zakłada utrzymanie obligacji do planowanego terminu.
 - Historia zmian danych zakupu. Wystarcza edycja umożliwiająca poprawienie błędów.
@@ -118,3 +119,4 @@ Logowanie przez konto Google. Jeden rodzaj użytkownika. Każdy użytkownik widz
 
 1. Rozstrzygnięte w F-01: najwcześniejszy wymagany miesiąc danych inflacji to **2015-09**. Zakup EDO1124 z dolnej granicy 2014-11-15 ma pierwszy indeksowany okres od 2015-11-15, wymagający publikacji z października 2015. GUS opublikował 2015-10-15 indeks za wrzesień 2015 równy 99,2. Późniejszy start ROS/ROD nie przesuwa granicy wstecz. Źródła i wyprowadzenie: [Inflation coverage](../../docs/reference/bond-calculation-rules.md#inflation-coverage). Historia musi zachować wersje publikacji właściwe przy ustalaniu stóp zgodnie z D8; zakres rośnie, bez usuwania dawnych odczytów. Wymaganie aktualności do 24 godzin i codzienne sprawdzanie pozostają bez zmian; ich pogodzenie, także przy awarii, jest nadal otwartym pytaniem 3 roadmapy.
 2. Rozstrzygnięte w F-01 w zakresie reguł i danych odniesienia: trzy grupy obejmują 389 emisji na 2026-11-19, a granice dat, kapitalizacja, deflacja i dokładnie pół grosza mają dowody w [rejestrze zasad](../../docs/reference/bond-calculation-rules.md#calculation-rules), [zestawie JSON v1](../../docs/reference/bond-calculation-cases.json) i [raporcie](../archive/2026-11-19-verified-bond-calculation-rules/verification.md). Oficjalne tabele pokrywają EDO, ROS i ROD; dwie prywatne kontrole PKO mają dokładną zgodność do grosza osobno dla kapitału i odsetek. Zachowano tolerancję 0,1% i dokładne zero przy zerowym odniesieniu. Ograniczenie cache EDO1125 i decyzja D6 pozostają jawne. Potwierdzenie reguł nie zastępuje testów implementacji S-01 ani końcowego odbioru F-01 przez właściciela.
+3. Z którego źródła i jak często pobierać informacje o nowych emisjach? Do ustalenia podczas planowania FR-008.

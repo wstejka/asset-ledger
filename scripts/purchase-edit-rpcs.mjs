@@ -3,18 +3,20 @@ import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 
 export async function verifyPurchaseEdits({ owner, other, anonymous, ownerId, input, request, requireThat, pass }) {
+  const approved = await owner.rpc("get_portfolio_cpi");
+  const legacy = approved.error?.code === "PGRST202";
+  requireThat(legacy || (!approved.error && approved.data?.datasetVersion), "Load approved CPI for stored snapshots");
   const firstValuation = {
     valuationDate: "2025-01-01",
     status: "available",
     interestPln: "50.12",
     engineVersion: "edit-fixture-engine",
-    datasetVersion: "edit-fixture-first",
+    datasetVersion: legacy ? "edit-fixture-first" : approved.data.datasetVersion,
   };
   const editedValuation = {
     ...firstValuation,
     valuationDate: "2025-01-02",
     interestPln: "75.33",
-    datasetVersion: "edit-fixture-current",
   };
   const save = (params, valuation) =>
     owner.rpc("create_purchase_with_valuation", { p_input: params, p_valuation: valuation });

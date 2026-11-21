@@ -1,4 +1,7 @@
 APP_ENV=local
 EXPECTED_SUPABASE_PROJECT_REF=local
 JOBS_ENABLED=false
-# The job credential is intentionally absent until its capability is reviewed.
+SUPABASE_URL=http://127.0.0.1:54321
+# Supply the public API key and a short-lived JWT for the asset_ledger_portfolio_job role.
+SUPABASE_KEY=
+SUPABASE_JOB_JWT=

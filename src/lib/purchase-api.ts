@@ -1,3 +1,4 @@
+import { selectValuationDate } from "./bonds/calendar.ts";
 import type { InflationResolver } from "../types.ts";
 import {
   purchaseEditSchema,
@@ -9,11 +10,13 @@ import {
   createPurchase,
   editPurchase,
   getPurchases,
-  purchaseCalculationContext,
+  loadPurchaseCalculationContext,
+  PurchaseCpiChanged,
   PurchaseNotFound,
   PurchaseRevisionConflict,
   PurchaseSubmissionConflict,
   PurchaseSessionInvalid,
+  type PurchaseCalculationContext,
   type PurchaseDatabase,
 } from "./services/purchases.ts";
 
@@ -69,6 +72,21 @@ function invalidPurchase(error: Parameters<typeof purchaseFieldErrors>[0]): Resp
 
 /** Injectable clock/provider are module dependencies, never request parameters. */
 export function createPurchaseHandlers(options: PurchaseApiOptions) {
+  async function writeWithCurrentCpi<T>(
+    database: PurchaseDatabase,
+    instant: Date,
+    write: (calculation: PurchaseCalculationContext) => Promise<T>,
+  ): Promise<T> {
+    const load = () => loadPurchaseCalculationContext(database, instant, options.resolveCpi);
+    const calculation = await load();
+    try {
+      return await write(calculation);
+    } catch (error) {
+      if (!(error instanceof PurchaseCpiChanged)) throw error;
+      return write(await load());
+    }
+  }
+
   return {
     async GET(context: PurchaseRequestContext): Promise<Response> {
       if (!context.locals.user || !context.locals.supabase) {
@@ -78,7 +96,11 @@ export function createPurchaseHandlers(options: PurchaseApiOptions) {
         return failure(400, "invalid_request", "Lista zakupów nie przyjmuje parametrów wyceny.");
       }
       try {
-        const calculation = purchaseCalculationContext(options.now?.(), options.resolveCpi);
+        const calculation = await loadPurchaseCalculationContext(
+          context.locals.supabase,
+          options.now?.(),
+          options.resolveCpi,
+        );
         return json(await getPurchases(context.locals.supabase, calculation));
       } catch (error) {
         if (error instanceof PurchaseSessionInvalid) return failure(401, "unauthorized", "Zaloguj się ponownie.");
@@ -89,10 +111,12 @@ export function createPurchaseHandlers(options: PurchaseApiOptions) {
       const request = await readWriteRequest(context, options.origin);
       if (request instanceof Response) return request;
       try {
-        const calculation = purchaseCalculationContext(options.now?.(), options.resolveCpi);
-        const parsed = purchaseSubmissionSchema(calculation.valuationDate).safeParse(request.body);
+        const instant = options.now?.() ?? new Date();
+        const parsed = purchaseSubmissionSchema(selectValuationDate(instant)).safeParse(request.body);
         if (!parsed.success) return invalidPurchase(parsed.error);
-        const result = await createPurchase(request.database, parsed.data, calculation);
+        const result = await writeWithCurrentCpi(request.database, instant, (calculation) =>
+          createPurchase(request.database, parsed.data, calculation),
+        );
         return json(result, result.created ? 201 : 200);
       } catch (error) {
         if (error instanceof PurchaseSessionInvalid) return failure(401, "unauthorized", "Zaloguj się ponownie.");
@@ -114,10 +138,14 @@ export function createPurchaseHandlers(options: PurchaseApiOptions) {
         return failure(400, "invalid_request", "Podaj poprawny identyfikator zakupu w ścieżce bez parametrów.");
       }
       try {
-        const calculation = purchaseCalculationContext(options.now?.(), options.resolveCpi);
-        const parsed = purchaseEditSchema(calculation.valuationDate).safeParse(request.body);
+        const instant = options.now?.() ?? new Date();
+        const parsed = purchaseEditSchema(selectValuationDate(instant)).safeParse(request.body);
         if (!parsed.success) return invalidPurchase(parsed.error);
-        return json(await editPurchase(request.database, purchaseId.data, parsed.data, calculation));
+        const id = purchaseId.data;
+        const result = await writeWithCurrentCpi(request.database, instant, (calculation) =>
+          editPurchase(request.database, id, parsed.data, calculation),
+        );
+        return json(result);
       } catch (error) {
         if (error instanceof PurchaseSessionInvalid) return failure(401, "unauthorized", "Zaloguj się ponownie.");
         if (error instanceof PurchaseNotFound) return failure(404, "purchase_not_found", "Zakup jest niedostępny.");

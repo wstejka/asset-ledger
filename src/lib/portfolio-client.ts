@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { PurchaseEdit, PurchaseInput, PurchaseList, PurchaseSubmission, ValuedPurchase } from "../types.ts";
+import { cpiStatusSchema } from "./bonds/approved-cpi.ts";
 import { isCalendarDate, selectValuationDate } from "./bonds/calendar.ts";
 import { getBondIssue, MAX_QUANTITY, purchaseInputSchema } from "./bonds/validation.ts";
 import { purchaseFieldErrors, purchaseIdSchema } from "./purchase-validation.ts";
@@ -58,6 +59,7 @@ const valuationMetadata = z.object({
 const valuation = valuationMetadata.extend({ capitalPln: money });
 const portfolioListSchema = valuationMetadata.extend({
   serverInstantUtc: z.iso.datetime(),
+  cpiStatus: cpiStatusSchema.optional(),
   purchases: z.array(
     z.object({
       id: purchaseIdSchema,
@@ -126,13 +128,15 @@ export function createPortfolioReader(initial: PurchaseList | null, request = fe
 export function createPortfolioClock(initialInstantUtc: string, startedAt: number, now = Date.now) {
   let serverTime = Date.parse(initialInstantUtc);
   let clientStart = startedAt;
+  const instant = () => new Date(serverTime + Math.max(0, now() - clientStart));
   return {
     sync(serverInstantUtc: string, requestStartedAt: number) {
       serverTime = Date.parse(serverInstantUtc);
       clientStart = requestStartedAt;
     },
+    instant,
     today() {
-      return selectValuationDate(new Date(serverTime + Math.max(0, now() - clientStart)));
+      return selectValuationDate(instant());
     },
   };
 }

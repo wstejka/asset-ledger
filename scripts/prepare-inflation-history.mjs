@@ -1,6 +1,5 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync } from "node:fs";
 import { Buffer } from "node:buffer";
-import { TextDecoder } from "node:util";
 import { pathToFileURL, URL } from "node:url";
 import { resolve } from "node:path";
 import {
@@ -9,6 +8,8 @@ import {
   addMonths,
   releaseLinks,
   parsePublication,
+  parseCsvComparison,
+  monthInUrl,
   preservePublishedObservations,
   datasetVersion,
   sha256,
@@ -52,62 +53,7 @@ async function source(url, key, offline) {
   return { bytes, metadata };
 }
 
-function monthInUrl(url) {
-  const names = [
-    "styczniu",
-    "lutym",
-    "marcu",
-    "kwietniu",
-    "maju",
-    "czerwcu",
-    "lipcu",
-    "sierpniu",
-    "wrzesniu",
-    "pazdzierniku",
-    "listopadzie",
-    "grudniu",
-  ];
-  const path = new URL(url).pathname;
-  const year = path.match(/-(20\d{2})-/)?.[1];
-  const month = names.findIndex((name) => path.includes("-" + name + "-"));
-  return year && month >= 0 ? `${year}-${String(month + 1).padStart(2, "0")}` : null;
-}
-
-export function parseCsvComparison(bytes) {
-  const text = new TextDecoder("windows-1250").decode(bytes);
-  const lines = text
-    .split(/\r?\n/)
-    .filter(Boolean)
-    .map((line) => line.split(";").map((cell) => cell.replace(/^"|"$/g, "").trim()));
-  const header = lines.shift();
-  const find = (name) => header.findIndex((cell) => cell.normalize("NFC") === name);
-  const columns = {
-    indicator: find("Sposób prezentacji"),
-    variable: find("Nazwa zmiennej"),
-    territory: find("Jednostka terytorialna"),
-    year: find("Rok"),
-    month: find("Miesiąc"),
-    value: find("Wartość"),
-  };
-  requireValue(
-    Object.values(columns).every((index) => index >= 0),
-    "Unrecognized GUS comparison CSV columns",
-  );
-  const values = new Map();
-  for (const row of lines) {
-    if (
-      row[columns.indicator] !== "Analogiczny miesiąc poprzedniego roku = 100" ||
-      row[columns.variable] !== "Wskaźnik cen towarów i usług konsumpcyjnych" ||
-      row[columns.territory] !== "Polska"
-    )
-      continue;
-    if (!/^\d+(?:,\d+)?$/.test(row[columns.value] ?? "")) continue;
-    const month = `${row[columns.year]}-${row[columns.month].padStart(2, "0")}`;
-    requireValue(!values.has(month), `Duplicate comparison CSV month ${month}`);
-    values.set(month, row[columns.value].replace(",", "."));
-  }
-  return values;
-}
+export { parseCsvComparison };
 
 export async function prepareHistory({ offline = false } = {}) {
   mkdirSync(cachePath, { recursive: true });
