@@ -1,7 +1,7 @@
 ---
 change_id: automatically-current-portfolio
 title: Automatically current portfolio
-status: implementing
+status: impl_reviewed
 created: 2026-11-21
 updated: 2026-11-21
 archived_at: null

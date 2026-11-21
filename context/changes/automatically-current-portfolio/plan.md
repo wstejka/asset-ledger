@@ -211,13 +211,13 @@ Najpierw stosować i sprawdzić addytywną migrację i dane startowe S-05 w izol
 
 #### Automated
 
-- [x] 1.1 Migracja na bazie po S-03 zachowuje zakupy, rewizje i pierwsze odpowiedzi POST. Import odtwarza obserwacje, przypisania i wersję zweryfikowanego manifestu.
-- [x] 1.2 Ponowny import jest idempotentny, konflikt publikacji pozostawia aktywną wersję bez zmian, a udane sprawdzenie bez nowej publikacji zmienia rejestr bez dodawania CPI.
-- [x] 1.3 Testy ról potwierdzają ograniczony odczyt przez aplikację i brak dostępu anon lub zwykłego użytkownika do zapisu CPI, operacji zadania i pełnego rejestru. Przechodzą `npm run test:reference-data` i `npm run verify:cloudflare`.
+- [x] 1.1 Migracja na bazie po S-03 zachowuje zakupy, rewizje i pierwsze odpowiedzi POST. Import odtwarza obserwacje, przypisania i wersję zweryfikowanego manifestu. — 47ba8fc
+- [x] 1.2 Ponowny import jest idempotentny, konflikt publikacji pozostawia aktywną wersję bez zmian, a udane sprawdzenie bez nowej publikacji zmienia rejestr bez dodawania CPI. — 47ba8fc
+- [x] 1.3 Testy ról potwierdzają ograniczony odczyt przez aplikację i brak dostępu anon lub zwykłego użytkownika do zapisu CPI, operacji zadania i pełnego rejestru. Przechodzą `npm run test:reference-data` i `npm run verify:cloudflare`. — 47ba8fc
 
 #### Manual
 
-- [ ] 1.4 Właściciel przegląda osobny PR fazy 1 i potwierdza zgodność importu historii oraz zakres uprawnień przed rozpoczęciem fazy 2.
+- [x] 1.4 Właściciel przegląda osobny PR fazy 1 i potwierdza zgodność importu historii oraz zakres uprawnień przed rozpoczęciem fazy 2. — 727668e
 
 ### Phase 2: Worker i widok portfela
 
