@@ -20,6 +20,8 @@
     "deploy:preview-release": "node scripts/release-preview.mjs",
     "lock:preview-release": "node scripts/preview-release-lock.mjs",
     "test:preview-release": "node --test scripts/preview-release.test.mjs scripts/release-migrations.test.mjs scripts/release-preview.test.mjs",
+    "release:production": "node scripts/release-production.mjs",
+    "test:production-release": "node --test scripts/release-production.test.mjs",
     "verify:cloudflare": "astro sync && npm run lint && astro check && npm run test:deployment && npm run test:auth",
     "test:rls:local": "node scripts/test-rls.mjs",
     "test:rls:preview": "node scripts/test-rls.mjs --preview",

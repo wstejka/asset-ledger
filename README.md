@@ -189,7 +189,7 @@ It needs disposable local Supabase with email confirmation disabled. The smoke s
 
 After the coordinated cutover, Workers Builds sends `master` to the stable preview origin through one connection. It validates and applies pending preview Supabase migrations, deploys jobs then app from the same SHA, and records the active versions. Use the cutover checklist to confirm which connections are active. [Preview cutover](context/deployment/deploy-plan.md#preview-cutover-checklist)
 
-The owner releases the accepted preview SHA to production manually and reviews the production migration plan first. GitHub Actions remains disabled. [Production release](context/deployment/deploy-plan.md#phase-7-first-production-deployment)
+The owner runs `npm run --silent release:production -- <approval-comment-url>` from the accepted preview SHA. The command verifies the preview versions and prints the production dry-run, pending migrations and current Worker pair. Applying a reviewed preflight is a separate command. [Production release](context/deployment/deploy-plan.md#phase-7-first-production-deployment)
 
 ## License
 

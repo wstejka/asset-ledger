@@ -160,7 +160,7 @@ Po odbiorze kroku zaznacz go i dopisz SHA commita implementacji lub odnośnik do
 
 #### Automated
 
-- [x] 2.1 Błędny ref, rozbieżna historia albo nieudana migracja zatrzymują wydanie przed publikacją któregoś Workera.
+- [x] 2.1 Błędny ref, rozbieżna historia albo nieudana migracja zatrzymują wydanie przed publikacją któregoś Workera. — 904c938
 - [ ] 2.2 Dwa szybkie pushe, ponowienie starszego buildu i przerwanie po pierwszym deployu wykazują wyłączność zapisu, odzyskiwalność i zgodność końcowej pary z aktualnym SHA.
 - [ ] 2.3 Po merge aktywne wersje obu Workerów preview mają pełny SHA z buildu, a wersje produkcyjne są takie same jak przed merge’em.
 
@@ -172,7 +172,7 @@ Po odbiorze kroku zaznacz go i dopisz SHA commita implementacji lub odnośnik do
 
 #### Automated
 
-- [ ] 3.1 Preflight odrzuca nieodebrane SHA, próbę zwykłego downgrade'u i rozbieżną historię produkcyjnej bazy, zanim pojawi się zapis.
+- [x] 3.1 Preflight odrzuca nieodebrane SHA, próbę zwykłego downgrade'u i rozbieżną historię produkcyjnej bazy, zanim pojawi się zapis.
 
 #### Manual
 

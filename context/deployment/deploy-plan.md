@@ -397,26 +397,45 @@ Exit evidence: GitHub App access, both `master` connections and exact commands, 
 
 ## Phase 7: first production deployment
 
-Run from a clean checkout of the full SHA accepted in preview. Verify the receipt and its Worker pair, capture compatible production rollback versions, and review the production Supabase history and exact dry-run. The owner starts the production migration and jobs/app deployment manually. The phase 6 production connections stay paused. Public ingress and scheduled jobs remain separate S-06 acceptance steps.
+### Record preview acceptance
 
-- [ ] Confirm approval, phase evidence, production project reference, secret installation method and no concurrent release. Capture existing version IDs if a maintenance deployment already exists. Ensure recovery can proceed without destructive schema changes.
-- [ ] Apply only the reviewed additive migrations to production using the phase 3 sequence. Bootstrap required historical inflation data through the validated ingestion process. Keep incomplete totals explicit until a complete valuation exists.
-- [ ] Produce the production app build with `CLOUDFLARE_ENV` unset and no `.env` file selecting preview. Verify the generated target says `asset-ledger` and points at production. Dry-run both bundles:
+Copy the `PREVIEW_RELEASE_RECEIPT` JSON from the successful Workers Builds log. Before and after testing on the stable preview origin, read the active app and jobs versions and compare them with the receipt. If either version changes during testing, restart acceptance with the new receipt. After testing, the repository owner posts one fenced `json` block in a comment on the related pull request. Save the build log link in the PR description or a separate comment. Later preview deployments can proceed while this accepted SHA is being prepared for production.
 
-```sh
-npm run build
-npx wrangler deploy --dry-run
-npx wrangler deploy --config workers/jobs/wrangler.jsonc --env "" --dry-run
+```json
+{
+  "result": "accepted",
+  "receipt": {
+    "environment": "preview",
+    "sha": "<full-checkout-sha>",
+    "buildId": "<preview-build-uuid>",
+    "appVersionId": "<preview-app-version-uuid>",
+    "jobsVersionId": "<preview-jobs-version-uuid>",
+    "migrations": ["<exact-ordered-filenames-from-the-build-receipt>"],
+    "access": "passed"
+  },
+  "before": { "appVersionId": "<preview-app-version-uuid>", "jobsVersionId": "<preview-jobs-version-uuid>" },
+  "after": { "appVersionId": "<preview-app-version-uuid>", "jobsVersionId": "<preview-jobs-version-uuid>" }
+}
 ```
 
-- [ ] First deploy the job Worker with `JOBS_ENABLED: "false"` and empty crons, then the app, attaching production secrets during first creation:
+### Review and apply the production preflight
+
+1. Check that both production Builds connections are paused, their queues are terminal and no other production release is underway. Pausing prevents new automatic builds and leaves existing builds in the queue. Recheck the queues just before applying the preflight. [Cloudflare Builds API](https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/)
+2. Use a clean checkout of the accepted SHA with the pinned Node version and dependencies installed through `npm ci`. Load the production project connection as `PRODUCTION_SUPABASE_DB_URL` and the local Cloudflare token as `PRODUCTION_CLOUDFLARE_API_TOKEN`. Give the local Cloudflare token access to read routing and deploy the production pair. If it lacks Workers Builds access, supply the local management credential separately as `PRODUCTION_BUILDS_API_TOKEN`. The preflight uses `ASSET_LEDGER_GITHUB_READ_TOKEN` to read the PR comment. Authenticate Git separately for the private repository. Use the preview Worker tokens `PREVIEW_APP_CLOUDFLARE_API_TOKEN` and `PREVIEW_JOBS_CLOUDFLARE_API_TOKEN` for historical version readback. Keep production credentials local.
+3. For a wholly untagged current production pair, read both active version IDs with `wrangler deployments status` from their explicit production targets. Find the successful native Builds record and log for each exact active version. Check that each log identifies that version and both builds show the same full GitHub SHA. Record `sha`, `appVersionId`, `jobsVersionId`, `appBuildId` and `jobsBuildId` in a JSON file outside the checkout. Pass it on both commands as `--baseline /path/to/baseline.json`. Retain the two Builds links with the release evidence. The preflight compares the IDs with live readback and uses the checked Builds SHA for ancestry. Later tagged releases read their baseline SHA from Cloudflare.
+4. Copy the URL of the owner comment, including its `#issuecomment-…` fragment, into `APPROVAL_URL`. Run the preflight and review the saved JSON. Verify the current Worker pair can run with the post-migration schema and use the recorded version IDs for rollback. For a candidate carrying S-07 migrations, assess compatibility of the catalog-aware app and valuation Worker before releasing. Coordinate any catalog import separately. Run the apply command only after approving the first actual production deployment.
 
 ```sh
-npx wrangler deploy --config workers/jobs/wrangler.jsonc --env "" --secrets-file /private/tmp/asset-ledger-jobs-production-secrets.json
-npx wrangler deploy --secrets-file /private/tmp/asset-ledger-production-secrets.json
+asset_ledger_preflight=$(mktemp)
+npm run --silent release:production -- "$APPROVAL_URL" > "$asset_ledger_preflight"
+npm run --silent release:production -- "$APPROVAL_URL" --apply "$asset_ledger_preflight"
 ```
 
-- [ ] Remove transient files and verify secret names without printing values. Check the returned app URL, assets, protected routes, runtime config, Google login/logout/refresh and cross-user data denial. Use synthetic owner-approved test purchases only. Never point the current signup smoke script at production.
+The first command verifies the owner’s comment, preview version IDs and SHA tags, the candidate’s ancestry on GitHub `master` and the active production pair. It builds the production targets, runs both Wrangler dry-runs and reads the validated production Supabase migration plan. Apply repeats those checks and compares the resulting preflight with the reviewed JSON before writing. It applies the exact pending migrations, verifies the resulting schema and deploys jobs before app. Save the successful JSON with the SHA, active Worker version IDs and applied migration set. Both Workers have no public routes, Version URLs or scheduled invocations during this release. [Worker versions and deployments](https://developers.cloudflare.com/workers/versions-and-deployments/)
+
+### Separate production activation in S-06
+
+- [ ] Before opening ingress, check runtime secret names, hosted authentication, assets, protected routes and cross-user isolation using owner-approved test data.
 - [ ] After product and job acceptance, set the production job's `JOBS_ENABLED` true and `triggers.crons` to `["0 2 * * *"]` in the reviewed configuration. Preview stays disabled. Deploy the trigger change explicitly:
 
 ```sh
@@ -440,6 +459,8 @@ Exit evidence: deployment timestamp, SHA, both version IDs, live origin, applied
 4. Resume or retry the current `master` preview build and verify both active preview versions and Access. Keep production automation paused. An interrupted build may leave one newer Worker active. The script reuses a verified same-SHA Worker that it previously deployed and publishes its missing partner.
 
 ### Production acceptance and recovery
+
+If a production release fails after starting migration or deployment, keep both native production Builds connections paused and preserve the reviewed preflight. Read back migration history and both active versions, their tags, bindings, routes and schedules. A mixed or partially tagged pair stops the ordinary preflight. Verify the previously active pair in the reviewed preflight against the current schema and CPI/catalog data before rolling back Workers. Keep the applied migrations. After restoring a compatible pair, run and review a fresh preflight for the same accepted SHA, which accounts for any already applied migrations. If the old pair cannot serve the current schema, reconcile the release with a reviewed forward recovery before publishing anything else. [Worker rollback limits](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)
 
 - [ ] Observe one real production scheduled run and its complete persisted result. Compare its Warsaw date, dataset version and values with the app. Verify stale/incomplete display on an injected preview failure, then successful recovery. Do not mark this step complete from configuration or logs alone.
 - [ ] Verify the independent missed-run check and owner notification from S-08. Review CPU, errors, Supabase capacity and actual billing after the first representative workload. Record limits and the point at which batching or paid Supabase capacity needs review.
