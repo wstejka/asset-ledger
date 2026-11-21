@@ -17,7 +17,7 @@ Stan z 21 listopada 2026.
 - **Sprzątanie.** Wdrożono kanoniczną konfigurację preview. Odczyt konfiguracji z Cloudflare potwierdził `JOBS_ENABLED=false`, pustą listę cronów, brak ustawienia kontrolowanej awarii i brak sekretu `SUPABASE_JOB_JWT`. Usunięto też lokalne kopie tokenu. Operacje dotyczyły wyłącznie preview.
 - **Dashboard po ponowieniu.** Właściciel potwierdził, że na preview dla 21 listopada widzi obie kwoty zgodne z bazą: 85,40 zł dla EDO0236 i 75,44 zł dla EDO0632.
 - **Odczyt przez API.** Właściciel potwierdził zgodność obu kwot z uwierzytelnionego `GET /api/purchases` z zapisanymi wycenami oraz zgodność `datasetVersion` z odczytanym z bazy aktywnym zestawem CPI do października 2026. Punkt 3.1 jest zaliczony.
-- **Pozostały odbiór.** W trakcie próby Cloudflare Access wymagał ponownego logowania. Po zalogowaniu właściciela rejestr nadal wskazywał ukończony przebieg na 21 listopada. Właściciel odłożył sprawdzenie komunikatu podczas awarii. Punkt 3.4 pozostaje otwarty.
+- **Pozostały odbiór.** W trakcie próby Cloudflare Access wymagał ponownego logowania. Po zalogowaniu właściciela rejestr nadal wskazywał ukończony przebieg na 21 listopada. Właściciel odłożył sprawdzenie komunikatu podczas awarii. Punkt 3.4 pozostaje otwarty. Odbiór alertu po pominiętym przebiegu przeniesiono do [S-08](../../foundation/roadmap.md#s-08-alert-o-braku-dziennej-aktualizacji-portfela).
 
 ## Lokalne sprawdzenia
 

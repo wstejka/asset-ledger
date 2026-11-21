@@ -45,16 +45,17 @@ North star oznacza tutaj najmniejszy działający przebieg od zapisu danych do w
 
 ## At a glance
 
-| ID   | Change ID                           | Outcome (user can …)                                                                                                                   | Prerequisites          | PRD refs                                                                                                               | Status      |
-| ---- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- |
-| F-01 | verified-bond-calculation-rules     | (foundation) Potwierdzono reguły i przypadki odniesienia potrzebne do pierwszej wyceny.                                                | —                      | FR-002, FR-003, US-01; Business Logic / Calculation rules; Non-Functional Requirements: dokładność; Open Questions 1–2 | done        |
-| S-01 | add-purchase-with-current-interest  | Użytkownik dodaje zakup ROS, EDO lub ROD i po zalogowaniu widzi własną listę z odsetkami na dziś.                                      | F-01                   | FR-001, FR-002, FR-003, US-01; Business Logic / Calculation rules; Access Control                                      | done        |
-| S-02 | current-portfolio-summary           | Użytkownik widzi nad listą datę stanu, sumę kapitału i sumę odsetek na dziś, z jawną informacją o niepełnych wynikach.                 | S-01                   | FR-007, US-01; Business Logic                                                                                          | done        |
-| S-03 | edit-purchase-and-refresh-portfolio | Użytkownik otwiera własny zakup, poprawia dane i po zapisie widzi aktualne odsetki oraz podsumowanie.                                  | S-02                   | FR-005, FR-003, FR-007; Access Control; Business Logic                                                                 | done        |
-| S-04 | filter-purchases-by-date            | Użytkownik zawęża własną listę zakupów według daty zakupu i wraca do pełnej listy.                                                     | S-01                   | FR-004, FR-003                                                                                                         | done        |
-| S-05 | automatically-current-portfolio     | Użytkownik widzi stan na dziś po automatycznej aktualizacji inflacji i wycen, a przy awarii rozpoznaje nieaktualny lub niepełny wynik. | S-02                   | FR-003, FR-007, US-01; Non-Functional Requirements: aktualność inflacji; Business Logic                                | in-progress |
-| S-07 | automatically-current-bond-catalog  | Użytkownik może wybrać nową emisję ROS, EDO lub ROD i zapisać jej zakup po automatycznym uzupełnieniu katalogu.                        | S-01                   | FR-008                                                                                                                 | ready       |
-| S-06 | use-production-portfolio            | Użytkownik korzysta z uruchomionej aplikacji i własnego aktualnego portfela przez Google na różnych urządzeniach.                      | S-03, S-04, S-05, S-07 | FR-001, US-01; Access Control; Non-Functional Requirements                                                             | blocked     |
+| ID   | Change ID                           | Outcome (user can …)                                                                                                                   | Prerequisites                | PRD refs                                                                                                               | Status      |
+| ---- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------- |
+| F-01 | verified-bond-calculation-rules     | (foundation) Potwierdzono reguły i przypadki odniesienia potrzebne do pierwszej wyceny.                                                | —                            | FR-002, FR-003, US-01; Business Logic / Calculation rules; Non-Functional Requirements: dokładność; Open Questions 1–2 | done        |
+| S-01 | add-purchase-with-current-interest  | Użytkownik dodaje zakup ROS, EDO lub ROD i po zalogowaniu widzi własną listę z odsetkami na dziś.                                      | F-01                         | FR-001, FR-002, FR-003, US-01; Business Logic / Calculation rules; Access Control                                      | done        |
+| S-02 | current-portfolio-summary           | Użytkownik widzi nad listą datę stanu, sumę kapitału i sumę odsetek na dziś, z jawną informacją o niepełnych wynikach.                 | S-01                         | FR-007, US-01; Business Logic                                                                                          | done        |
+| S-03 | edit-purchase-and-refresh-portfolio | Użytkownik otwiera własny zakup, poprawia dane i po zapisie widzi aktualne odsetki oraz podsumowanie.                                  | S-02                         | FR-005, FR-003, FR-007; Access Control; Business Logic                                                                 | done        |
+| S-04 | filter-purchases-by-date            | Użytkownik zawęża własną listę zakupów według daty zakupu i wraca do pełnej listy.                                                     | S-01                         | FR-004, FR-003                                                                                                         | done        |
+| S-05 | automatically-current-portfolio     | Użytkownik widzi stan na dziś po automatycznej aktualizacji inflacji i wycen, a przy awarii rozpoznaje nieaktualny lub niepełny wynik. | S-02                         | FR-003, FR-007, US-01; Non-Functional Requirements: aktualność inflacji; Business Logic                                | in-progress |
+| S-07 | automatically-current-bond-catalog  | Użytkownik może wybrać nową emisję ROS, EDO lub ROD i zapisać jej zakup po automatycznym uzupełnieniu katalogu.                        | S-01                         | FR-008                                                                                                                 | ready       |
+| S-08 | monitor-portfolio-job-completion    | Właściciel otrzymuje alert, gdy dzienna aktualizacja portfela nie zakończy się w uzgodnionym oknie.                                    | S-05                         | Non-Functional Requirements: aktualność inflacji; plan wdrożenia                                                       | proposed    |
+| S-06 | use-production-portfolio            | Użytkownik korzysta z uruchomionej aplikacji i własnego aktualnego portfela przez Google na różnych urządzeniach.                      | S-03, S-04, S-05, S-07, S-08 | FR-001, US-01; Access Control; Non-Functional Requirements                                                             | blocked     |
 
 ## Streams
 
@@ -64,7 +65,7 @@ Pomoc w czytaniu równoległych prac. Wiążące pozostają pola Prerequisites; 
 | ------ | --------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------ |
 | A      | Pierwszy wynik i obsługa portfela | `F-01` → `S-01` → `S-02` → `S-03` → `S-06` | S-06 łączy wyniki strumieni B, C i D.                                    |
 | B      | Filtrowanie zakupów               | `S-04`                                     | Odgałęzienie po S-01, niezależne od podsumowania i automatyzacji.        |
-| C      | Aktualność portfela               | `S-05`                                     | Odgałęzienie po S-02, równoległe do edycji i filtra.                     |
+| C      | Aktualność portfela               | `S-05` → `S-08`                            | Po S-02. Monitoring ma osobny odbiór po S-05.                            |
 | D      | Aktualność katalogu emisji        | `S-07`                                     | Korzysta z przebiegu dodawania zakupu z S-01 i trafia do odbioru w S-06. |
 
 ## Baseline
@@ -173,14 +174,13 @@ Filtrowanie dotyczy listy zakupów. Podsumowanie nadal przedstawia cały portfel
 - **Prerequisites:** S-02
 - **Parallel with:** S-03, S-04, S-07
 - **Blockers:** —
-- **Unknowns:**
-  - Które niezależne monitorowanie zostanie wybrane i dopuszczone przez właściciela? Nie blokuje zaplanowania funkcji, lecz jego konfiguracja i potwierdzenie odbioru alertu są warunkiem zakończenia zadania. Owner: użytkownik. Block: no.
+- **Unknowns:** —
 - **Risk:** Nieudana lub częściowa aktualizacja nie może zostać pokazana jako kompletny stan na dziś.
 - **Status:** in-progress
 
 Sprawdzanie zatwierdzonej serii GUS i przeliczanie odbywają się raz dziennie. Funkcja używa tej samej zweryfikowanej logiki co zapis i edycja. Obejmuje zachowanie ostatnich poprawnych danych, wykrycie braków, kontrolowany ponowny przebieg i ochronę przed nadpisaniem nowszej edycji. Po zmianie dnia wynik jest przeliczany albo jawnie niedostępny, również przed wykonaniem zadania automatycznego.
 
-Ewidencja ukończenia, niezależne wykrywanie pominiętego uruchomienia i potwierdzony alert są minimalnym warunkiem wiarygodności tej funkcji, zgodnie z planem wdrożenia. Odbiór błędów i odzyskania działania odbywa się w odizolowanym środowisku. S-06 potwierdza później rzeczywiste zaplanowane wykonanie w produkcji. Jedno sprawdzanie dziennie samo nie dowodzi bezwarunkowego limitu aktualności; pytanie 3 blokuje końcowy odbiór.
+S-05 obejmuje ewidencję ukończenia oraz odbiór błędu i odzyskania działania na preview. Wykrywanie pominiętego przebiegu i potwierdzenie odbioru alertu należą do [S-08](#s-08-alert-o-braku-dziennej-aktualizacji-portfela). S-06 potwierdza później rzeczywiste zaplanowane wykonanie w produkcji. Jedno sprawdzanie dziennie samo nie dowodzi bezwarunkowego limitu aktualności; pytanie 3 blokuje końcowy odbiór.
 
 ### S-07: Automatycznie aktualny katalog emisji
 
@@ -199,12 +199,27 @@ Przenieść istniejący katalog z JSON do bazy danych i korzystać z niego w for
 
 Odbiór obejmuje zapis zakupów dotychczasowych emisji, wybór i zapis zakupu nowej emisji po automatycznym pobraniu jej warunków oraz ponowny odczyt tej samej publikacji bez duplikatów.
 
+### S-08: Alert o braku dziennej aktualizacji portfela
+
+- **Outcome:** Właściciel otrzymuje alert, gdy dzienna wycena nie została zapisana w uzgodnionym oknie, i widzi powrót do działania po udanym ponowieniu.
+- **Change ID:** monitor-portfolio-job-completion
+- **PRD refs:** Non-Functional Requirements: aktualność inflacji; plan wdrożenia
+- **Prerequisites:** S-05
+- **Parallel with:** S-07
+- **Blockers:** —
+- **Unknowns:**
+  - Czy da się użyć darmowych mechanizmów Supabase, łącznie z dostarczeniem powiadomienia? Najpierw sprawdzić tę ścieżkę. Osobna usługa wymaga decyzji właściciela. Owner: użytkownik i osoba implementująca. Block: no.
+- **Risk:** Monitor zależny od tego samego harmonogramu nie wykryje braku wywołania Workera.
+- **Status:** proposed
+
+Odbiór na preview obejmuje celowo pominięty przebieg, otrzymany alert i potwierdzony powrót do działania po skutecznym zapisie. Monitor działa poza harmonogramem Workera i sprawdza ukończenie dla oczekiwanej daty warszawskiej. Powiadomienie i sygnał monitora nie zawierają danych portfela.
+
 ### S-06: Korzystanie z uruchomionego portfela na różnych urządzeniach
 
 - **Outcome:** Użytkownik korzysta z uruchomionej aplikacji i własnego aktualnego portfela przez Google na różnych urządzeniach.
 - **Change ID:** use-production-portfolio
 - **PRD refs:** FR-001, US-01; Access Control; Non-Functional Requirements
-- **Prerequisites:** S-03, S-04, S-05, S-07
+- **Prerequisites:** S-03, S-04, S-05, S-07, S-08
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:**
@@ -227,9 +242,10 @@ Przed udostępnieniem należy rozstrzygnąć zapisany w planie wdrożenia warune
 | S-02       | current-portfolio-summary           | Pokazać kompletne lub jawnie niepełne podsumowanie portfela   | yes                   | S-01 zakończone. Można planować równolegle z S-04.                                                                 | [#3](https://github.com/wstejka/asset-ledger/issues/3)   |
 | S-03       | edit-purchase-and-refresh-portfolio | Poprawić zakup i od razu zobaczyć aktualny portfel            | no                    | Po S-02; równolegle z S-04 i S-05.                                                                                 | [#4](https://github.com/wstejka/asset-ledger/issues/4)   |
 | S-04       | filter-purchases-by-date            | Filtrować listę według daty zakupu                            | yes                   | S-01 zakończone. Można planować równolegle z S-02.                                                                 | [#5](https://github.com/wstejka/asset-ledger/issues/5)   |
-| S-05       | automatically-current-portfolio     | Automatycznie aktualizować portfel i jawnie obsługiwać awarie | no                    | Po S-02; wybór monitorowania do zakończenia.                                                                       | [#6](https://github.com/wstejka/asset-ledger/issues/6)   |
+| S-05       | automatically-current-portfolio     | Automatycznie aktualizować portfel i jawnie obsługiwać awarie | no                    | Na preview pozostał odbiór komunikatu podczas awarii (3.4).                                                        | [#6](https://github.com/wstejka/asset-ledger/issues/6)   |
 | S-07       | automatically-current-bond-catalog  | Automatycznie uzupełniać katalog emisji ROS, EDO i ROD        | yes                   | Źródło i częstotliwość sprawdzania do ustalenia podczas planowania.                                                | [#10](https://github.com/wstejka/asset-ledger/issues/10) |
-| S-06       | use-production-portfolio            | Uruchomić i odebrać prywatny portfel na różnych urządzeniach  | no                    | Po S-03, S-04, S-05, S-07 oraz rozstrzygnięciu pytania 3.                                                          | [#7](https://github.com/wstejka/asset-ledger/issues/7)   |
+| S-08       | monitor-portfolio-job-completion    | Otrzymać alert po pominiętym dziennym przebiegu               | no                    | Po S-05. Najpierw ocenić darmowe mechanizmy Supabase.                                                              | [#11](https://github.com/wstejka/asset-ledger/issues/11) |
+| S-06       | use-production-portfolio            | Uruchomić i odebrać prywatny portfel na różnych urządzeniach  | no                    | Po S-03, S-04, S-05, S-07, S-08 oraz rozstrzygnięciu pytania 3.                                                    | [#7](https://github.com/wstejka/asset-ledger/issues/7)   |
 
 ## Open Roadmap Questions
 
