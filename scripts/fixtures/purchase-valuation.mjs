@@ -6,6 +6,7 @@ const valuationInstants = {
   "missing-cpi": "2023-06-13T22:30:00.000Z",
 };
 const dashboard = fileURLToPath(new URL("../../src/pages/dashboard.astro", import.meta.url));
+const purchaseService = fileURLToPath(new URL("../../src/lib/services/purchases.ts", import.meta.url));
 const routes = new Set(
   ["index.ts", "[id].ts"].map((name) =>
     fileURLToPath(new URL(`../../src/pages/api/purchases/${name}`, import.meta.url)),
@@ -15,7 +16,8 @@ const routes = new Set(
 // This plugin is registered only by the generated local integration config.
 export function purchaseValuationFixture(scenario) {
   const instant = valuationInstants[scenario];
-  if (!instant && scenario !== "baseline") throw new Error("Unknown purchase valuation fixture");
+  const baseline = scenario === "baseline";
+  if (!instant && !baseline) throw new Error("Unknown purchase valuation fixture");
   const handlerOptions = "{ origin: APP_ORIGIN }";
   return [
     {
@@ -26,7 +28,21 @@ export function purchaseValuationFixture(scenario) {
         if (scenario === "daily-cpi" && file === dashboard && source.includes("const instant = new Date();")) {
           return source.replace("const instant = new Date();", `const instant = new Date(${JSON.stringify(instant)});`);
         }
-        if (!routes.has(file)) return;
+        if (scenario !== "daily-cpi" && file === purchaseService) {
+          const loadError = 'if (error) throw new Error("Approved CPI could not be loaded");';
+          const resolver = "createInflationResolver(dataset)";
+          if (!source.includes(loadError) || !source.includes(resolver)) {
+            this.error("Could not inject purchase CPI fixture");
+          }
+          // The legacy purchase suite also runs against local databases prepared before S-05.
+          const fallback = baseline ? "resolveInflation" : "() => null";
+          const compatible = source.replace(
+            loadError,
+            `if (error?.code === "PGRST202") return purchaseCalculationContext(instant, ${fallback});\n  ${loadError}`,
+          );
+          return baseline ? compatible : compatible.replace(resolver, "() => null");
+        }
+        if (!routes.has(file) || baseline) return;
         if (!source.includes(handlerOptions)) this.error("Could not inject purchase handler test dependencies");
         if (scenario === "daily-cpi") {
           // Writes must satisfy the database's real date guard. Read-only valuation
@@ -37,15 +53,9 @@ export function purchaseValuationFixture(scenario) {
             .replace(handlerOptions, writeClock)
             .replace("handlers.GET(context)", `createPurchaseHandlers(${readClock}).GET(context)`);
         }
-        if (scenario === "baseline") {
-          return (
-            'import { resolveInflation } from "@/lib/bonds/inflation";\n' +
-            source.replace(handlerOptions, "{ origin: APP_ORIGIN, resolveCpi: resolveInflation }")
-          );
-        }
         return source.replace(
           handlerOptions,
-          `{ origin: APP_ORIGIN, now: () => new Date(${JSON.stringify(instant)}), resolveCpi: () => null }`,
+          `{ origin: APP_ORIGIN, now: () => new Date(${JSON.stringify(instant)}) }`,
         );
       },
     },

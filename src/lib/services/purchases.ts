@@ -124,6 +124,8 @@ export class PurchaseRevisionConflict extends Error {
   }
 }
 
+export class PurchaseCpiChanged extends Error {}
+
 function checkSessionError(error: { code?: string; message?: string } | null): void {
   if (
     error &&
@@ -198,6 +200,7 @@ export async function createPurchase(
   });
   if (error) {
     checkSessionError(error);
+    if (error.code === "P0001" && error.message === "purchase_cpi_changed") throw new PurchaseCpiChanged();
     if (error.code === "P0001" && error.message === "submission_id_conflict") throw new PurchaseSubmissionConflict();
     throw new Error("Purchase write outcome is uncertain");
   }
@@ -220,6 +223,7 @@ export async function editPurchase(
   });
   if (error) {
     checkSessionError(error);
+    if (error.code === "P0001" && error.message === "purchase_cpi_changed") throw new PurchaseCpiChanged();
     if (error.code === "P0001" && error.message === "purchase_not_found") throw new PurchaseNotFound();
     if (error.code === "P0001" && error.message === "purchase_revision_conflict") {
       throw new PurchaseRevisionConflict();

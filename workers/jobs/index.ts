@@ -156,8 +156,11 @@ export function createScheduledPortfolioHandler(source: CheckGus = checkGus) {
       let errorCode = "valuation_failed";
       let shouldRetry = false;
       try {
+        if (date !== attempt.valuationDate || date !== selectValuationDate(new Date())) {
+          throw new JobRpcError("portfolio_job_date_superseded");
+        }
         const { dataset: active } = await parseApprovedCpi(await rpc("get_portfolio_cpi"));
-        if (date !== attempt.valuationDate || active.datasetVersion !== attempt.datasetVersion) {
+        if (active.datasetVersion !== attempt.datasetVersion) {
           errorCode = "publication_conflict";
           throw new Error("Daily attempt has stale inputs");
         }

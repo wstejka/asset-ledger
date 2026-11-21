@@ -197,7 +197,10 @@ async function main() {
   };
   if (scenario === "daily-cpi") {
     const { data: cpi, error: cpiError } = await owner.rpc("get_portfolio_cpi");
-    requireThat(!cpiError && cpi.latestRun.status === "failed", "App receives approved CPI after failed GUS run");
+    requireThat(
+      !cpiError && cpi.latestRun.status === "completed",
+      "App receives approved CPI after a recovered GUS run",
+    );
     const expectedDay = "2027-01-12";
     const januaryPurchase = newInput({ issue: "EDO0136", purchaseDate: "2026-01-09" });
     const created = await request(januaryPurchase);
@@ -215,10 +218,10 @@ async function main() {
       list.status === 200 &&
         list.body.valuationDate === expectedDay &&
         list.body.datasetVersion === cpi.datasetVersion &&
-        list.body.cpiStatus.latestRun.status === "failed" &&
+        list.body.cpiStatus.latestRun.status === "completed" &&
         before?.valuation.capitalPln === "200.00" &&
         before?.valuation.interestPln === null,
-      "GET on Warsaw rollover computes today's amounts and preserves failed-source status",
+      "GET on Warsaw rollover computes today's amounts and reports the completed run",
     );
     const amended = await request(
       {
@@ -246,9 +249,8 @@ async function main() {
       dashboard.ok &&
         page.includes("Podsumowanie portfela") &&
         page.includes(cpi.datasetVersion) &&
-        page.includes("Odsetki niedostępne") &&
-        page.includes("ostatniego zatwierdzonego CPI"),
-      "SSR uses same approved dataset and shows explicit partial interest and stale CPI",
+        page.includes("Odsetki niedostępne"),
+      "SSR uses the same approved dataset and shows explicit partial interest",
     );
     pass("approved CPI works through real Astro SSR, GET, POST, PATCH, replay and owner isolation");
     return;

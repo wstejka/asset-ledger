@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -6,14 +7,11 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, URL } from "node:url";
 import { createClient } from "@supabase/supabase-js";
+import { selectValuationDate } from "../src/lib/bonds/calendar.ts";
 import { client, testUsers } from "./security-test-support.mjs";
 import { localProcessEnvironment, supervise } from "./local-process-supervisor.mjs";
 
 const isolatedUrl = "http://127.0.0.1:55421";
-const leaseDay = "2026-11-17T02:00:00Z";
-const acceptedDay = "2026-11-19T02:00:00Z";
-const nextDay = "2026-11-20T02:00:00Z";
-const failureDay = "2026-11-21T02:00:00Z";
 const fixture = {
   bond_type: "EDO",
   issue: "EDO0632",
@@ -33,6 +31,10 @@ function response(result) {
 
 async function verifyJob({ target, users, jobJwt }) {
   assert.equal(target.url, isolatedUrl);
+  const now = new Date();
+  const today = selectValuationDate(now);
+  const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - 86_400_000).toISOString();
+  const currentTime = now.toISOString();
   const job = createClient(target.url, target.key, { accessToken: async () => jobJwt });
   const rpc = async (name, args) => response(await job.rpc(name, args));
   const owner = client(target);
@@ -49,6 +51,7 @@ async function verifyJob({ target, users, jobJwt }) {
   const list = async () => response(await owner.rpc("get_own_purchases")).purchases;
   const current = async () => rpc("get_portfolio_cpi");
   const before = await current();
+  const hasOctober = JSON.parse(before.content).observations.at(-1).dataMonth === "2026-10";
 
   const lease = (time, seconds = 60) =>
     rpc("begin_portfolio_job", {
@@ -75,10 +78,10 @@ async function verifyJob({ target, users, jobJwt }) {
   const fail = (claim) =>
     rpc("fail_portfolio_job", { p_attempt_id: claim.attemptId, p_error_code: "publication_conflict" });
 
-  const expired = await lease(leaseDay, 1);
-  assert.equal(await lease(leaseDay), null);
+  const expired = await lease(yesterday, 1);
+  assert.equal(await lease(yesterday), null);
   await delay(1150);
-  const replacement = await lease(leaseDay);
+  const replacement = await lease(yesterday);
   assert.equal(replacement.attemptNumber, 2);
   assert.equal(await record(replacement), true);
   assert.equal((await publish(expired, [])).error?.message, "portfolio_job_lease_lost");
@@ -93,7 +96,7 @@ async function verifyJob({ target, users, jobJwt }) {
     },
     async () => response(await owner.from("purchases").delete().eq("id", inserted.id)),
   ]) {
-    const claim = await lease(leaseDay);
+    const claim = await lease(yesterday);
     assert.equal(await record(claim), true);
     const snapshots = await valuations(claim);
     await change();
@@ -105,6 +108,33 @@ async function verifyJob({ target, users, jobJwt }) {
   }
   assert.equal((await list())[0].valuation, null);
   pass("edit, insert and delete conflicts roll back valuations and leave CPI unchanged");
+
+  response(await owner.from("purchases").delete().eq("id", purchase.id));
+  const inputs = {
+    submissionId: randomUUID(),
+    bondType: fixture.bond_type,
+    issue: fixture.issue,
+    purchaseDate: fixture.purchase_date,
+    quantity: fixture.quantity,
+    firstYearRate: fixture.first_year_rate,
+    margin: fixture.margin,
+  };
+  const snapshot = {
+    valuationDate: today,
+    status: "available",
+    interestPln: "2.00",
+    engineVersion: "bonds-v1",
+    datasetVersion: before.datasetVersion,
+  };
+  const create = (p_input, p_valuation) => owner.rpc("create_purchase_with_valuation", { p_input, p_valuation });
+  const outdated = await lease(yesterday);
+  const receipt = response(await create(inputs, snapshot));
+  const [beforePublication] = await list();
+  await record(outdated);
+  assert.equal((await publish(outdated, await valuations(outdated))).error?.message, "portfolio_job_date_superseded");
+  assert.equal(await fail(outdated), true);
+  assert.deepEqual(await list(), [beforePublication]);
+  pass("a delayed run whose purchase revision is current cannot replace today's owner valuation");
 
   const { createTestHarness } = await import("wrangler");
   const server = createTestHarness({
@@ -136,36 +166,70 @@ async function verifyJob({ target, users, jobJwt }) {
       "Scheduled integration requires the isolated Worker bindings",
     );
     const invoke = (time, cron = "0 2 * * *") => worker.scheduled({ scheduledTime: new Date(time), cron });
-    const first = await invoke(acceptedDay);
-    assert.equal(first.outcome, "ok", "first scheduled invocation completes");
-    const approved = await current();
-    assert.notEqual(approved.datasetVersion, before.datasetVersion);
-    assert.equal(JSON.parse(approved.content).observations.at(-1).dataMonth, "2026-10");
-    assert.equal(approved.latestRun.status, "completed");
-    const saved = (await list())[0].valuation;
-    assert.equal(saved.valuationDate, "2026-11-19");
-    assert.equal(saved.datasetVersion, approved.datasetVersion);
-    assert.equal(await lease(leaseDay), null);
-    assert.equal(await lease(acceptedDay), null);
-    pass("real workerd scheduled handler accepts a dated release and atomically publishes the snapshot");
+    await invoke(yesterday);
+    assert.equal((await current()).latestRun.status, "failed");
+    assert.notEqual((await current()).latestRun.valuationDate, today);
+    assert.deepEqual(await list(), [beforePublication]);
 
-    const second = await invoke(nextDay);
-    assert.equal(second.outcome, "ok", "unchanged scheduled invocation completes");
-    const unchanged = await current();
-    assert.equal(unchanged.datasetVersion, approved.datasetVersion);
-    assert.equal(unchanged.content, approved.content);
-    assert.equal(unchanged.latestRun.status, "completed");
-    assert.equal((await list())[0].valuation.valuationDate, "2026-11-20");
-    pass("unchanged CPI still produces the following day's valuation");
-
-    await invoke(failureDay, "1 2 * * *");
+    const beforeFailure = await current();
+    await invoke(currentTime, "1 2 * * *");
     const failed = await current();
     assert.equal(failed.latestRun.status, "failed");
-    assert.equal(failed.latestRun.valuationDate, "2026-11-21");
-    assert.equal(failed.datasetVersion, approved.datasetVersion);
-    assert.equal(failed.lastSourceCheckAt, unchanged.lastSourceCheckAt);
-    assert.equal((await list())[0].valuation.valuationDate, "2026-11-20");
+    assert.equal(failed.latestRun.valuationDate, today);
+    assert.equal(failed.datasetVersion, before.datasetVersion);
+    assert.equal(failed.lastSourceCheckAt, beforeFailure.lastSourceCheckAt);
+    assert.deepEqual(await list(), [beforePublication]);
     pass("failed GUS check records failure without changing CPI or persisted snapshots");
+
+    const first = await invoke(currentTime);
+    assert.equal(first.outcome, "ok", "same-day scheduled invocation completes after failure");
+    const approved = await current();
+    assert.equal(JSON.parse(approved.content).observations.at(-1).dataMonth, "2026-10");
+    assert.equal(approved.latestRun.status, "completed");
+    assert.notEqual(approved.lastSourceCheckAt, failed.lastSourceCheckAt);
+    const [published] = await list();
+    assert.equal(published.valuation.valuationDate, today);
+    assert.equal(published.valuation.datasetVersion, approved.datasetVersion);
+    assert.equal(published.revision, beforePublication.revision);
+    assert.notEqual(published.valuation.interestPln, beforePublication.valuation.interestPln);
+    assert.equal(await lease(yesterday), null);
+    assert.equal(await lease(currentTime), null);
+
+    if (hasOctober) {
+      assert.equal(approved.datasetVersion, before.datasetVersion);
+      assert.equal(approved.content, before.content);
+      pass("unchanged CPI records a successful check and replaces the snapshot without a new dataset");
+      return;
+    }
+    assert.notEqual(approved.datasetVersion, before.datasetVersion);
+    pass("real workerd retries the interrupted response and publishes the newest dated release");
+
+    const newInputs = { ...inputs, submissionId: randomUUID() };
+    const { submissionId: _submissionId, ...editInputs } = inputs;
+    const edit = (p_valuation) =>
+      owner.rpc("update_purchase_with_valuation", {
+        p_id: published.id,
+        p_expected_revision: beforePublication.revision,
+        p_input: { ...editInputs, quantity: 3 },
+        p_valuation,
+      });
+
+    assert.equal((await create(newInputs, snapshot)).error?.message, "purchase_cpi_changed");
+    assert.equal((await edit(snapshot)).error?.message, "purchase_cpi_changed");
+    assert.deepEqual(await list(), [published]);
+    assert.deepEqual(response(await create(inputs, snapshot)), { ...receipt, created: false });
+
+    const updatedSnapshot = { ...snapshot, datasetVersion: approved.datasetVersion };
+    const newPurchase = response(await create(newInputs, updatedSnapshot)).purchase;
+    const updated = response(await edit(updatedSnapshot));
+    assert.notEqual(updated.revision, beforePublication.revision);
+    assert.equal(
+      (await list()).find(({ id }) => id === published.id).valuation.datasetVersion,
+      approved.datasetVersion,
+    );
+    assert.deepEqual(response(await create(inputs, updatedSnapshot)), { ...receipt, created: false });
+    response(await owner.from("purchases").delete().eq("id", newPurchase.id));
+    pass("stale POST and PATCH have no side effects after CPI activation and replay keeps the first receipt");
   } finally {
     await server.close();
   }
@@ -216,9 +280,9 @@ if (process.send) {
     initial.latestRun ||
     initial.lastSourceCheckAt ||
     rows.length ||
-    JSON.parse(initial.content).observations.at(-1).dataMonth !== "2026-09"
+    !["2026-09", "2026-10"].includes(JSON.parse(initial.content).observations.at(-1).dataMonth)
   ) {
-    throw new Error("Disposable S-05 database must be fresh, empty and seeded through September 2026");
+    throw new Error("Disposable S-05 database must be fresh, empty and seeded through September or October 2026");
   }
   const onMessage = (message) => {
     if (message.type === "pass") console.log(`PASS ${message.name}`);

@@ -107,6 +107,8 @@ function verify({ database, authUid, sql }) {
     release savepoint pre_existing_job_role;
     ${schema}
     ${seed}
+    ${migration("20261121150000_publish_daily_valuations")}
+    ${migration("20261121153000_guard_valuation_freshness")}
     do $$ begin
       if (select to_jsonb(p) from public.purchases p) is distinct from (select to_jsonb(b) from before_upgrade b) then
         raise exception 'S-05 changed a purchase, revision, snapshot, or first receipt';
@@ -162,12 +164,14 @@ function verify({ database, authUid, sql }) {
         end loop;
         if has_schema_privilege(principal, 'portfolio_jobs', 'USAGE, CREATE') or
           has_function_privilege(principal, 'portfolio_jobs.import_cpi_dataset(text,text)', 'EXECUTE') or
+          has_function_privilege(principal, 'purchase_internal.require_current_cpi_for_owner_snapshot()', 'EXECUTE') or
           has_function_privilege(principal, 'public.get_portfolio_cpi()', 'EXECUTE') is distinct from
             (principal in ('authenticated', 'asset_ledger_portfolio_job')) then
           raise exception 'unexpected dataset privilege for %', principal;
         end if;
         foreach job_rpc in array array['begin_portfolio_job(timestamptz,text,integer)',
-          'record_portfolio_cpi_check(uuid,text)', 'fail_portfolio_job(uuid,text)'] loop
+          'record_portfolio_cpi_check(uuid,text)', 'fail_portfolio_job(uuid,text)',
+          'get_portfolio_job_purchases(uuid,uuid)', 'publish_portfolio_job(uuid,text,text,jsonb)'] loop
           if has_function_privilege(principal, 'public.' || job_rpc, 'EXECUTE')
             is distinct from (principal = 'asset_ledger_portfolio_job') then
             raise exception 'unexpected job privilege for % on %', principal, job_rpc;

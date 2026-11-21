@@ -20,9 +20,8 @@ async function backoff(retryAfter?: string | null): Promise<void> {
       : retryAfter
         ? Date.parse(retryAfter) - Date.now()
         : NaN;
-  await new Promise((resolve) =>
-    setTimeout(resolve, Number.isFinite(delay) ? Math.min(2000, Math.max(200, delay)) : 250),
-  );
+  if (delay > 2000) throw new GusUnavailable("GUS Retry-After exceeds the retry budget");
+  await new Promise((resolve) => setTimeout(resolve, Number.isNaN(delay) ? 250 : Math.max(200, delay)));
 }
 
 const maxBodyBytes = 4 * 1024 * 1024;
@@ -37,6 +36,28 @@ function acceptedUrl(value: string): URL {
   return url;
 }
 
+async function readBody(body: ReadableStream<Uint8Array>): Promise<Buffer> {
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+  try {
+    for (;;) {
+      const next = await reader.read().catch((cause: unknown) => {
+        throw new GusUnavailable("GUS response stream failed", { cause });
+      });
+      if (next.done) return Buffer.concat(chunks, bytes);
+      bytes += next.value.byteLength;
+      if (bytes > maxBodyBytes) {
+        await reader.cancel().catch(() => undefined);
+        throw new Error("GUS response exceeds body limit");
+      }
+      chunks.push(next.value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 async function publicBody(url: string, kind: "html" | "csv", request: typeof fetch): Promise<Buffer> {
   const address = acceptedUrl(url);
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -49,13 +70,13 @@ async function publicBody(url: string, kind: "html" | "csv", request: typeof fet
       continue;
     }
     if (response.status === 429 || response.status >= 500) {
-      await response.body?.cancel();
+      await response.body?.cancel().catch(() => undefined);
       if (attempt === 1) throw new GusUnavailable("GUS unavailable");
       await backoff(response.headers.get("retry-after"));
       continue;
     }
     if (!response.ok || (response.url && acceptedUrl(response.url).href !== address.href)) {
-      await response.body?.cancel();
+      await response.body?.cancel().catch(() => undefined);
       throw new Error("Unexpected GUS response status or final URL");
     }
     const contentType = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
@@ -66,27 +87,15 @@ async function publicBody(url: string, kind: "html" | "csv", request: typeof fet
       !response.body ||
       Number(response.headers.get("content-length")) > maxBodyBytes
     ) {
-      await response.body?.cancel();
+      await response.body?.cancel().catch(() => undefined);
       throw new Error("Unexpected GUS content type or length");
     }
-    const reader = response.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let bytes = 0;
     try {
-      for (;;) {
-        const next = await reader.read();
-        if (next.done) break;
-        bytes += next.value.byteLength;
-        if (bytes > maxBodyBytes) {
-          await reader.cancel();
-          throw new Error("GUS response exceeds body limit");
-        }
-        chunks.push(next.value);
-      }
-    } finally {
-      reader.releaseLock();
+      return await readBody(response.body);
+    } catch (error) {
+      if (!(error instanceof GusUnavailable) || attempt === 1) throw error;
+      await backoff();
     }
-    return Buffer.concat(chunks, bytes);
   }
   throw new GusUnavailable("GUS unavailable");
 }
@@ -109,11 +118,26 @@ export interface GusCheck {
 }
 export type CheckGus = (active: ApprovedCpi, valuationDate: string) => Promise<GusCheck>;
 
+function latestReleaseUrl(index: Buffer): string {
+  let latestMonth = "";
+  let latestUrl: string | undefined;
+  let ambiguous = false;
+  for (const url of releaseLinks(html(index), releaseIndex)) {
+    const month = monthInUrl(url);
+    if (!month || month < latestMonth) continue;
+    ambiguous = month === latestMonth;
+    latestMonth = month;
+    latestUrl = url;
+  }
+  if (!latestUrl) throw new Error("Missing latest GUS publication");
+  if (ambiguous) throw new Error("Ambiguous latest GUS publication");
+  return latestUrl;
+}
+
 export async function checkGus(active: ApprovedCpi, valuationDate: string, request = fetch): Promise<GusCheck> {
-  const index = await publicBody(releaseIndex, "html", request);
-  const latestUrl: string | undefined = releaseLinks(html(index), releaseIndex)[0];
+  const latestUrl = latestReleaseUrl(await publicBody(releaseIndex, "html", request));
   const lastMonth = active.observations.at(-1)?.dataMonth;
-  if (!latestUrl || !lastMonth) throw new Error("Missing latest GUS publication");
+  if (!lastMonth) throw new Error("Missing active CPI publication");
   const latest = await publication(latestUrl, request);
   if (latest.result.dataMonth < lastMonth || latest.result.publicationDate > valuationDate) {
     throw new Error("Unexpected latest GUS publication date");
