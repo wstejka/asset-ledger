@@ -157,7 +157,7 @@ Wdrożenie i odbiór niezależnego monitoringu przeniesiono do [S-08](../../foun
 
 #### Manual Verification:
 
-- Właściciel potwierdza zgodność odsetek na dziś w widoku preview i w wyniku przebiegu dla kontrolowanych zakupów oraz sprawdza informację widoczną podczas awarii.
+- Właściciel potwierdza zgodność odsetek na dziś w widoku preview i w wyniku przebiegu dla kontrolowanych zakupów.
 
 ## Testing Strategy
 
@@ -174,7 +174,7 @@ Wdrożenie i odbiór niezależnego monitoringu przeniesiono do [S-08](../../foun
 ### Manual Testing Steps:
 
 1. W preview sprawdzić zwykły przebieg, aktualizację portfela i odczyt prawdziwego GUS.
-2. Wywołać kontrolowaną awarię, potwierdzić komunikat, ponowić zadanie i odebrać przywrócenie aktualności.
+2. Wywołać kontrolowaną awarię, potwierdzić jej zapis w rejestrze, ponowić zadanie i odebrać przywrócenie aktualności.
 3. Przywrócić wyłączony harmonogram preview i zweryfikować konfigurację.
 
 ## Performance Considerations
@@ -234,5 +234,5 @@ Najpierw stosować i sprawdzić addytywną migrację i dane startowe S-05 w izol
 #### Manual
 
 - 3.3 Przeniesiony do [S-08](../../foundation/roadmap.md#s-08-alert-o-braku-dziennej-aktualizacji-portfela). Odbiór alertu pozostaje otwarty w nowym slice.
-- [ ] 3.4 Właściciel potwierdza zgodność odsetek na dziś w widoku preview i w wyniku przebiegu dla kontrolowanych zakupów oraz sprawdza informację widoczną podczas awarii.
-  - Zgodność odsetek potwierdzona 21 listopada 2026. Właściciel odłożył sprawdzenie komunikatu podczas awarii na późniejszy termin.
+- [x] 3.4 Właściciel potwierdza zgodność odsetek na dziś w widoku preview i w wyniku przebiegu dla kontrolowanych zakupów. — 7beccc1
+  - Zgodność odsetek potwierdzona 21 listopada 2026. Właściciel zrezygnował z odrębnego ręcznego sprawdzenia komunikatu podczas awarii na preview.
