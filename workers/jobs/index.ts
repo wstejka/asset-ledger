@@ -1,10 +1,203 @@
+import { z } from "zod";
+import { parseApprovedCpi } from "../../src/lib/bonds/approved-cpi.ts";
+import { calculatePurchase, ENGINE_VERSION } from "../../src/lib/bonds/calculate.ts";
+import { selectValuationDate } from "../../src/lib/bonds/calendar.ts";
+import { purchaseInputSchema } from "../../src/lib/bonds/validation.ts";
+import { createInflationResolver } from "../../src/lib/bonds/inflation.ts";
+import { deploymentTargets, isPublicSupabaseKey } from "../../src/lib/deployment-config.ts";
+import { checkGus, GusUnavailable, type CheckGus } from "./gus.ts";
+
 interface JobsEnvironment {
   JOBS_ENABLED?: string;
+  APP_ENV?: string;
+  EXPECTED_SUPABASE_PROJECT_REF?: string;
+  SUPABASE_URL?: string;
+  SUPABASE_KEY?: string;
+  SUPABASE_JOB_JWT?: string;
 }
 
-export default {
-  scheduled(_event: { scheduledTime: number; cron: string }, env: JobsEnvironment): void {
+const jobRole = "asset_ledger_portfolio_job";
+const claimSchema = z.object({ attemptId: z.uuid(), valuationDate: z.string(), datasetVersion: z.string() });
+const purchasePageSchema = z.array(
+  z.object({
+    id: z.uuid(),
+    revision: z.uuid(),
+    bondType: z.string(),
+    issue: z.string(),
+    purchaseDate: z.string(),
+    quantity: z.number(),
+    firstYearRate: z.string(),
+    margin: z.string(),
+  }),
+);
+interface Snapshot {
+  id: string;
+  revision: string;
+  status: "available" | "missing_cpi" | "invalid_purchase_data";
+  interest_pln: string | null;
+}
+
+class JobRpcError extends Error {
+  readonly code: string;
+
+  constructor(code: string) {
+    super("Daily portfolio database request failed");
+    this.code = code;
+  }
+}
+
+function makeJobRpc(env: JobsEnvironment) {
+  const apiKey = env.SUPABASE_KEY;
+  const jobJwt = env.SUPABASE_JOB_JWT;
+  if (!env.SUPABASE_URL || !apiKey || !isPublicSupabaseKey(apiKey) || !jobJwt) {
+    throw new Error("Daily job requires a public API key and a scoped job JWT");
+  }
+  const url = new URL(env.SUPABASE_URL);
+  const local =
+    env.APP_ENV === "local" &&
+    env.EXPECTED_SUPABASE_PROJECT_REF === "local" &&
+    url.protocol === "http:" &&
+    ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
+  const target = env.APP_ENV === "production" || env.APP_ENV === "preview" ? deploymentTargets[env.APP_ENV] : null;
+  if (
+    (!local &&
+      (!target ||
+        env.EXPECTED_SUPABASE_PROJECT_REF !== target.projectRef ||
+        url.href !== `https://${target.projectRef}.supabase.co/`)) ||
+    url.username ||
+    url.password ||
+    url.pathname !== "/" ||
+    url.search ||
+    url.hash
+  )
+    throw new Error("Daily job Supabase environment mismatch");
+
+  const parts = jobJwt.split(".");
+  const claims: unknown = parts.length === 3 ? JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"))) : null;
+  z.object({ role: z.literal(jobRole), exp: z.number().gt(Date.now() / 1000) }).parse(claims);
+
+  return async function rpc(name: string, args: Record<string, unknown> = {}): Promise<unknown> {
+    const response = await fetch(new URL(`/rest/v1/rpc/${name}`, url), {
+      method: "POST",
+      redirect: "manual",
+      headers: {
+        apikey: apiKey,
+        Authorization: `Bearer ${jobJwt}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(args),
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) {
+      const error = z
+        .object({ code: z.string(), message: z.string() })
+        .safeParse(await response.json().catch(() => null));
+      const code = error.success
+        ? error.data.code === "P0001"
+          ? error.data.message
+          : error.data.code
+        : "database_failed";
+      throw new JobRpcError(code);
+    }
+    const body = await response.text();
+    return body ? (JSON.parse(body) as unknown) : null;
+  };
+}
+
+async function collectSnapshots(
+  rpc: ReturnType<typeof makeJobRpc>,
+  attemptId: string,
+  date: string,
+  resolve: ReturnType<typeof createInflationResolver>,
+) {
+  const snapshots: Snapshot[] = [];
+  let after: string | null = null;
+  for (;;) {
+    const page = purchasePageSchema.parse(
+      await rpc("get_portfolio_job_purchases", { p_attempt_id: attemptId, p_after: after }),
+    );
+    for (const { id, revision, ...fields } of page) {
+      if (after && id <= after) throw new Error("Daily job purchase page was not ordered");
+      after = id;
+      const parsed = purchaseInputSchema(date).safeParse(fields);
+      if (!parsed.success) {
+        snapshots.push({ id, revision, status: "invalid_purchase_data", interest_pln: null });
+        continue;
+      }
+      const result = calculatePurchase(parsed.data, date, resolve);
+      snapshots.push({
+        id,
+        revision,
+        status: result.status === "available" ? "available" : "missing_cpi",
+        interest_pln: result.interestPln,
+      });
+    }
+    if (page.length < 250) return snapshots;
+  }
+}
+
+export function createScheduledPortfolioHandler(source: CheckGus = checkGus) {
+  return async function scheduled(event: { scheduledTime: number; cron: string }, env: JobsEnvironment): Promise<void> {
     if (env.JOBS_ENABLED === "false") return;
-    throw new Error("Daily jobs are not implemented. Keep JOBS_ENABLED=false and cron triggers empty.");
-  },
-};
+    if (env.JOBS_ENABLED !== "true") throw new Error("Daily jobs require JOBS_ENABLED=true to run");
+
+    const rpc = makeJobRpc(env);
+    const scheduled = new Date(event.scheduledTime);
+    const date = selectValuationDate(scheduled);
+    for (let retry = 0; retry < 2; retry++) {
+      const leased = await rpc("begin_portfolio_job", {
+        p_scheduled_at: scheduled.toISOString(),
+        p_engine_version: ENGINE_VERSION,
+        p_lease_seconds: 240,
+      });
+      if (leased === null) return;
+      const attempt = claimSchema.parse(leased);
+      const args = { p_attempt_id: attempt.attemptId };
+      let errorCode = "valuation_failed";
+      let shouldRetry = false;
+      try {
+        const { dataset: active } = await parseApprovedCpi(await rpc("get_portfolio_cpi"));
+        if (date !== attempt.valuationDate || active.datasetVersion !== attempt.datasetVersion) {
+          errorCode = "publication_conflict";
+          throw new Error("Daily attempt has stale inputs");
+        }
+        errorCode = "invalid_source";
+        const { dataset, content } = await source(active, date);
+        errorCode = "valuation_failed";
+        if (
+          (await rpc("record_portfolio_cpi_check", {
+            ...args,
+            p_outcome: content ? "new_publication" : "unchanged",
+          })) !== true
+        ) {
+          throw new Error("Daily attempt could not record a source check");
+        }
+        const valuations = await collectSnapshots(rpc, attempt.attemptId, date, createInflationResolver(dataset));
+        await rpc("publish_portfolio_job", {
+          ...args,
+          p_dataset_version: dataset.datasetVersion,
+          p_content: content,
+          p_valuations: valuations,
+        });
+        return;
+      } catch (error) {
+        if (error instanceof GusUnavailable) errorCode = "source_unavailable";
+        if (error instanceof JobRpcError) {
+          shouldRetry = ["portfolio_job_purchases_changed", "40P01", "40001"].includes(error.code);
+          if (
+            shouldRetry ||
+            error.code === "portfolio_job_dataset_changed" ||
+            error.code === "portfolio_job_date_superseded"
+          ) {
+            errorCode = "publication_conflict";
+          }
+        }
+        const failed = await rpc("fail_portfolio_job", { ...args, p_error_code: errorCode }).catch(() => false);
+        if (!(shouldRetry && failed === true && retry === 0))
+          throw new Error(`Daily portfolio job failed: ${errorCode}`, { cause: error });
+      }
+    }
+  };
+}
+
+export default { scheduled: createScheduledPortfolioHandler() };

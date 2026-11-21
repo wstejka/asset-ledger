@@ -1,0 +1,9 @@
+{
+  "name": "asset-ledger-jobs-local-test",
+  "main": "portfolio-jobs-worker.ts",
+  "compatibility_date": "2026-05-08",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": [] },
+}

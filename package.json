@@ -27,6 +27,7 @@
     "test:purchases:local": "node scripts/test-purchases.mjs",
     "test:purchases:preview": "node scripts/test-purchases.mjs --preview",
     "test:portfolio-ui": "node --test scripts/portfolio-ui.test.mjs",
+    "test:portfolio-jobs:local": "node scripts/test-portfolio-jobs.mjs",
     "test:portfolio-jobs:data": "node scripts/test-portfolio-jobs-data.mjs"
   },
   "dependencies": {

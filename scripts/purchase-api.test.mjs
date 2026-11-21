@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createPurchaseHandlers } from "../src/lib/purchase-api.ts";
+import { createPurchaseHandlers as createLivePurchaseHandlers } from "../src/lib/purchase-api.ts";
 import { createPurchase, getPurchases, purchaseCalculationContext } from "../src/lib/services/purchases.ts";
 import { purchaseSubmissionSchema } from "../src/lib/purchase-validation.ts";
+
+import { resolveInflation } from "../src/lib/bonds/inflation.ts";
+
+const createPurchaseHandlers = (options) => createLivePurchaseHandlers({ resolveCpi: resolveInflation, ...options });
 
 const origin = "http://localhost:4321";
 const input = {

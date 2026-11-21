@@ -19,7 +19,7 @@ export const deploymentTargets = {
   },
 } as const;
 
-function isPublicSupabaseKey(key: string): boolean {
+export function isPublicSupabaseKey(key: string): boolean {
   if (key.startsWith("sb_publishable_")) return true;
   const parts = key.split(".");
   if (parts.length !== 3) return false;

@@ -223,13 +223,13 @@ Najpierw stosować i sprawdzić addytywną migrację i dane startowe S-05 w izol
 
 #### Automated
 
-- [ ] 2.1 Rzeczywisty handler w lokalnym workerd przy nowej publikacji aktywuje zwalidowany zbiór, zapisuje wyceny i ukończenie, a SSR i API używają zatwierdzonej wersji. Przy niezmienionym CPI zapisuje udane sprawdzenie i wyceny na nową datę bez nowego rekordu CPI.
-- [ ] 2.2 Błąd GUS i przerwanie publikacji zachowują ostatni zatwierdzony zestaw i oznaczają awarię. Ponowienie, nakładające się próby, przejęcie wygasłej blokady, opóźniona publikacja oraz dodanie, edycja lub usunięcie zakupu w trakcie przebiegu nie publikują przestarzałego ani częściowego wyniku jako ukończonego.
-- [ ] 2.3 Test pełnej ścieżki potwierdza zmianę dnia w Warszawie przed cronem, brakujące CPI, nieaktualne źródło przy dzisiejszej dacie, wspólny wynik listy i podsumowania, poprawny add/edit, replay POST i izolację właścicieli. Przechodzą `npm run test:bonds:workerd`, `npm run test:purchases:local`, `npm run test:portfolio-ui` i `npm run verify:cloudflare`.
+- [x] 2.1 Rzeczywisty handler w lokalnym workerd przy nowej publikacji aktywuje zwalidowany zbiór, zapisuje wyceny i ukończenie, a SSR i API używają zatwierdzonej wersji. Przy niezmienionym CPI zapisuje udane sprawdzenie i wyceny na nową datę bez nowego rekordu CPI.
+- [x] 2.2 Błąd GUS i przerwanie publikacji zachowują ostatni zatwierdzony zestaw i oznaczają awarię. Ponowienie, nakładające się próby, przejęcie wygasłej blokady, opóźniona publikacja oraz dodanie, edycja lub usunięcie zakupu w trakcie przebiegu nie publikują przestarzałego ani częściowego wyniku jako ukończonego.
+- [x] 2.3 Test pełnej ścieżki potwierdza zmianę dnia w Warszawie przed cronem, brakujące CPI, nieaktualne źródło przy dzisiejszej dacie, wspólny wynik listy i podsumowania, poprawny add/edit, replay POST i izolację właścicieli. Przechodzą `npm run test:bonds:workerd`, `npm run test:purchases:local`, `npm run test:portfolio-ui` i `npm run verify:cloudflare`.
 
 #### Manual
 
-- [ ] 2.4 W lokalnym widoku właściciel potwierdza, że potrafi odróżnić aktualną wycenę, awarię sprawdzenia CPI i brak odsetek dla części zakupów.
+- [x] 2.4 W lokalnym widoku właściciel potwierdza, że potrafi odróżnić aktualną wycenę, awarię sprawdzenia CPI i brak odsetek dla części zakupów.
 
 ### Phase 3: Cron na preview i monitoring
 

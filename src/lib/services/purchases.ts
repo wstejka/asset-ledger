@@ -3,6 +3,7 @@ import type {
   CreatePurchaseResult,
   EditPurchaseResult,
   InflationResolver,
+  PortfolioCpiStatus,
   PurchaseEdit,
   PurchaseInput,
   PurchaseList,
@@ -14,7 +15,8 @@ import type {
 import { calculatePurchase, ENGINE_VERSION } from "../bonds/calculate.ts";
 import { selectValuationDate } from "../bonds/calendar.ts";
 import { centsToPln } from "../bonds/exact-arithmetic.ts";
-import { INFLATION_DATASET_VERSION, resolveInflation } from "../bonds/inflation.ts";
+import { createInflationResolver, INFLATION_DATASET_VERSION, resolveInflation } from "../bonds/inflation.ts";
+import { parseApprovedCpi } from "../bonds/approved-cpi.ts";
 import { purchaseInputSchema } from "../bonds/validation.ts";
 
 export interface PurchaseDatabase {
@@ -29,19 +31,38 @@ export interface PurchaseDatabase {
 
 export interface PurchaseCalculationContext extends ValuationMetadata {
   serverInstantUtc: string;
+  cpiStatus?: PortfolioCpiStatus;
   resolveCpi: InflationResolver;
 }
 
 export function purchaseCalculationContext(
   instant = new Date(),
   resolveCpi: InflationResolver = resolveInflation,
+  datasetVersion = INFLATION_DATASET_VERSION,
 ): PurchaseCalculationContext {
   return {
     valuationDate: selectValuationDate(instant),
     serverInstantUtc: instant.toISOString(),
     engineVersion: ENGINE_VERSION,
-    datasetVersion: INFLATION_DATASET_VERSION,
+    datasetVersion,
     resolveCpi,
+  };
+}
+
+export async function loadPurchaseCalculationContext(
+  database: PurchaseDatabase,
+  instant = new Date(),
+  testResolver?: InflationResolver,
+): Promise<PurchaseCalculationContext> {
+  if (testResolver) return purchaseCalculationContext(instant, testResolver);
+
+  const { data, error } = await database.rpc("get_portfolio_cpi");
+  checkSessionError(error);
+  if (error) throw new Error("Approved CPI could not be loaded");
+  const { dataset, status } = await parseApprovedCpi(data);
+  return {
+    ...purchaseCalculationContext(instant, createInflationResolver(dataset), dataset.datasetVersion),
+    cpiStatus: status,
   };
 }
 
@@ -153,6 +174,7 @@ export async function getPurchases(
   return {
     ...metadata(context),
     serverInstantUtc: context.serverInstantUtc,
+    cpiStatus: context.cpiStatus,
     purchases: stored.purchases.map((purchase) => ({ ...purchase, valuation: currentValuation(purchase, context) })),
   };
 }

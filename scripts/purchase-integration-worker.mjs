@@ -46,7 +46,8 @@ const row = {
 const newInput = (overrides = {}) => ({ ...fixture, submissionId: randomUUID(), ...overrides });
 
 async function main() {
-  requireThat(target.url === "http://127.0.0.1:54321" && !target.adminKey, "Local public-key target required");
+  const expectedTarget = scenario === "daily-cpi" ? "http://127.0.0.1:55421" : "http://127.0.0.1:54321";
+  requireThat(target.url === expectedTarget && !target.adminKey, "Local public-key target required");
   // Refuse a busy port; never accidentally test an unrelated running application.
   let busy = false;
   try {
@@ -194,6 +195,64 @@ async function main() {
     requireThat(response.headers.get("cache-control")?.includes("no-store"), "API prevents response caching");
     return { status: response.status, body: await response.json() };
   };
+  if (scenario === "daily-cpi") {
+    const { data: cpi, error: cpiError } = await owner.rpc("get_portfolio_cpi");
+    requireThat(!cpiError && cpi.latestRun.status === "failed", "App receives approved CPI after failed GUS run");
+    const expectedDay = "2027-01-12";
+    const januaryPurchase = newInput({ issue: "EDO0136", purchaseDate: "2026-01-09" });
+    const created = await request(januaryPurchase);
+    requireThat(
+      created.status === 201 &&
+        created.body.purchase.valuation.valuationDate === "2026-11-21" &&
+        created.body.purchase.valuation.datasetVersion === cpi.datasetVersion &&
+        created.body.purchase.valuation.capitalPln === "200.00" &&
+        created.body.purchase.valuation.status === "available",
+      "POST saves a valuation using the approved dataset",
+    );
+    const list = await request(undefined);
+    const before = list.body.purchases.find(({ id }) => id === created.body.purchase.id);
+    requireThat(
+      list.status === 200 &&
+        list.body.valuationDate === expectedDay &&
+        list.body.datasetVersion === cpi.datasetVersion &&
+        list.body.cpiStatus.latestRun.status === "failed" &&
+        before?.valuation.capitalPln === "200.00" &&
+        before?.valuation.interestPln === null,
+      "GET on Warsaw rollover computes today's amounts and preserves failed-source status",
+    );
+    const amended = await request(
+      {
+        bondType: januaryPurchase.bondType,
+        issue: januaryPurchase.issue,
+        purchaseDate: januaryPurchase.purchaseDate,
+        quantity: 3,
+        firstYearRate: januaryPurchase.firstYearRate,
+        margin: januaryPurchase.margin,
+        expectedRevision: before.revision,
+      },
+      { method: "PATCH", id: before.id },
+    );
+    requireThat(amended.status === 200, "PATCH works with approved CPI");
+    const replayed = await request(januaryPurchase);
+    requireThat(
+      replayed.status === 200 && JSON.stringify(replayed.body.purchase) === JSON.stringify(created.body.purchase),
+      "POST replay preserves original receipt after PATCH",
+    );
+    const outside = await request(undefined, { who: 1 });
+    requireThat(outside.status === 200 && outside.body.purchases.length === 0, "Another user sees no owner purchases");
+    const dashboard = await fetch(origin + "/dashboard", { headers: { cookie: cookies[0] }, redirect: "manual" });
+    const page = await dashboard.text();
+    requireThat(
+      dashboard.ok &&
+        page.includes("Podsumowanie portfela") &&
+        page.includes(cpi.datasetVersion) &&
+        page.includes("Odsetki niedostępne") &&
+        page.includes("ostatniego zatwierdzonego CPI"),
+      "SSR uses same approved dataset and shows explicit partial interest and stale CPI",
+    );
+    pass("approved CPI works through real Astro SSR, GET, POST, PATCH, replay and owner isolation");
+    return;
+  }
   if (scenario !== "baseline") {
     await verifyPurchaseEditHttp({ scenario, owner, request, requireThat, pass });
     return;

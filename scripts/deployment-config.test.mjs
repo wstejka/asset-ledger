@@ -63,9 +63,9 @@ test("local mode permits loopback services but rejects a hosted database or publ
   assert.throws(() => assertDeploymentConfiguration(local, preview.origin));
 });
 
-test("unimplemented jobs stay disabled and never report enabled work as successful", () => {
+test("daily jobs stay disabled and require scoped credentials to run", async () => {
   const event = { scheduledTime: 0, cron: "0 2 * * *" };
-  assert.doesNotThrow(() => jobs.scheduled(event, { JOBS_ENABLED: "false" }));
-  assert.throws(() => jobs.scheduled(event, { JOBS_ENABLED: "true" }));
-  assert.throws(() => jobs.scheduled(event, {}));
+  await jobs.scheduled(event, { JOBS_ENABLED: "false" });
+  await assert.rejects(jobs.scheduled(event, { JOBS_ENABLED: "true" }), /scoped job JWT/);
+  await assert.rejects(jobs.scheduled(event, {}), /JOBS_ENABLED=true/);
 });

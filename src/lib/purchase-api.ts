@@ -1,3 +1,4 @@
+import { selectValuationDate } from "./bonds/calendar.ts";
 import type { InflationResolver } from "../types.ts";
 import {
   purchaseEditSchema,
@@ -9,7 +10,7 @@ import {
   createPurchase,
   editPurchase,
   getPurchases,
-  purchaseCalculationContext,
+  loadPurchaseCalculationContext,
   PurchaseNotFound,
   PurchaseRevisionConflict,
   PurchaseSubmissionConflict,
@@ -78,7 +79,11 @@ export function createPurchaseHandlers(options: PurchaseApiOptions) {
         return failure(400, "invalid_request", "Lista zakupów nie przyjmuje parametrów wyceny.");
       }
       try {
-        const calculation = purchaseCalculationContext(options.now?.(), options.resolveCpi);
+        const calculation = await loadPurchaseCalculationContext(
+          context.locals.supabase,
+          options.now?.(),
+          options.resolveCpi,
+        );
         return json(await getPurchases(context.locals.supabase, calculation));
       } catch (error) {
         if (error instanceof PurchaseSessionInvalid) return failure(401, "unauthorized", "Zaloguj się ponownie.");
@@ -89,9 +94,10 @@ export function createPurchaseHandlers(options: PurchaseApiOptions) {
       const request = await readWriteRequest(context, options.origin);
       if (request instanceof Response) return request;
       try {
-        const calculation = purchaseCalculationContext(options.now?.(), options.resolveCpi);
-        const parsed = purchaseSubmissionSchema(calculation.valuationDate).safeParse(request.body);
+        const instant = options.now?.() ?? new Date();
+        const parsed = purchaseSubmissionSchema(selectValuationDate(instant)).safeParse(request.body);
         if (!parsed.success) return invalidPurchase(parsed.error);
+        const calculation = await loadPurchaseCalculationContext(request.database, instant, options.resolveCpi);
         const result = await createPurchase(request.database, parsed.data, calculation);
         return json(result, result.created ? 201 : 200);
       } catch (error) {
@@ -114,9 +120,10 @@ export function createPurchaseHandlers(options: PurchaseApiOptions) {
         return failure(400, "invalid_request", "Podaj poprawny identyfikator zakupu w ścieżce bez parametrów.");
       }
       try {
-        const calculation = purchaseCalculationContext(options.now?.(), options.resolveCpi);
-        const parsed = purchaseEditSchema(calculation.valuationDate).safeParse(request.body);
+        const instant = options.now?.() ?? new Date();
+        const parsed = purchaseEditSchema(selectValuationDate(instant)).safeParse(request.body);
         if (!parsed.success) return invalidPurchase(parsed.error);
+        const calculation = await loadPurchaseCalculationContext(request.database, instant, options.resolveCpi);
         return json(await editPurchase(request.database, purchaseId.data, parsed.data, calculation));
       } catch (error) {
         if (error instanceof PurchaseSessionInvalid) return failure(401, "unauthorized", "Zaloguj się ponownie.");

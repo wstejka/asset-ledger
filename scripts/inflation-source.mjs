@@ -69,6 +69,7 @@ export function textContent(html) {
 }
 
 export function releaseLinks(html, baseUrl) {
+  /** @type {Set<string>} */
   const urls = new Set();
   for (const match of html.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["']/gi)) {
     const url = new URL(match[1], baseUrl);
@@ -230,4 +231,63 @@ export function preservePublishedObservations(previous, incoming) {
 
 export function datasetVersion(observations, rateFixings) {
   return `inflation-sha256-${sha256(JSON.stringify({ observations, rateFixings }))}`;
+}
+
+export function monthInUrl(url) {
+  const names = [
+    "styczniu",
+    "lutym",
+    "marcu",
+    "kwietniu",
+    "maju",
+    "czerwcu",
+    "lipcu",
+    "sierpniu",
+    "wrzesniu",
+    "pazdzierniku",
+    "listopadzie",
+    "grudniu",
+  ];
+  const path = new URL(url).pathname;
+  const year = path.match(/-(20\d{2})-/)?.[1];
+  const month = names.findIndex((name) => path.includes("-" + name + "-"));
+  return year && month >= 0 ? `${year}-${String(month + 1).padStart(2, "0")}` : null;
+}
+
+export function parseCsvComparison(bytes) {
+  const text = new globalThis.TextDecoder("windows-1250", { fatal: true }).decode(bytes);
+  const lines = text
+    .split(/\r?\n/)
+    .filter(Boolean)
+    .map((line) => line.split(";").map((cell) => cell.replace(/^"|"$/g, "").trim()));
+  const header = lines.shift();
+  requireValue(header, "Empty GUS comparison CSV");
+  const find = (name) => header.findIndex((cell) => cell.normalize("NFC") === name);
+  const columns = {
+    indicator: find("Sposób prezentacji"),
+    variable: find("Nazwa zmiennej"),
+    territory: find("Jednostka terytorialna"),
+    year: find("Rok"),
+    month: find("Miesiąc"),
+    value: find("Wartość"),
+  };
+  requireValue(
+    Object.values(columns).every((index) => index >= 0),
+    "Unrecognized GUS comparison CSV columns",
+  );
+  /** @type {Map<string, string>} */
+  const values = new Map();
+  for (const row of lines) {
+    if (
+      row[columns.indicator] !== "Analogiczny miesiąc poprzedniego roku = 100" ||
+      row[columns.variable] !== "Wskaźnik cen towarów i usług konsumpcyjnych" ||
+      row[columns.territory] !== "Polska"
+    )
+      continue;
+    if (!/^\d+(?:,\d+)?$/.test(row[columns.value] ?? "")) continue;
+    const month = `${row[columns.year]}-${row[columns.month].padStart(2, "0")}`;
+    requireValue(!values.has(month), `Duplicate comparison CSV month ${month}`);
+    values.set(month, row[columns.value].replace(",", "."));
+  }
+  return values;
 }
