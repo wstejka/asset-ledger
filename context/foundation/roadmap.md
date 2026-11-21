@@ -3,7 +3,7 @@ project: AssetLedger
 version: 1
 status: draft
 created: 2026-11-18
-updated: 2026-11-20
+updated: 2026-11-21
 prd_version: 1
 main_goal: speed
 top_blocker: time
@@ -52,7 +52,7 @@ North star oznacza tutaj najmniejszy działający przebieg od zapisu danych do w
 | S-02 | current-portfolio-summary           | Użytkownik widzi nad listą datę stanu, sumę kapitału i sumę odsetek na dziś, z jawną informacją o niepełnych wynikach.                 | S-01             | FR-007, US-01; Business Logic                                                                                          | done         |
 | S-03 | edit-purchase-and-refresh-portfolio | Użytkownik otwiera własny zakup, poprawia dane i po zapisie widzi aktualne odsetki oraz podsumowanie.                                  | S-02             | FR-005, FR-003, FR-007; Access Control; Business Logic                                                                 | done           |
 | S-04 | filter-purchases-by-date            | Użytkownik zawęża własną listę zakupów według daty zakupu i wraca do pełnej listy.                                                     | S-01             | FR-004, FR-003                                                                                                         | done        |
-| S-05 | automatically-current-portfolio     | Użytkownik widzi stan na dziś po automatycznej aktualizacji inflacji i wycen, a przy awarii rozpoznaje nieaktualny lub niepełny wynik. | S-02             | FR-003, FR-007, US-01; Non-Functional Requirements: aktualność inflacji; Business Logic                                | proposed    |
+| S-05 | automatically-current-portfolio     | Użytkownik widzi stan na dziś po automatycznej aktualizacji inflacji i wycen, a przy awarii rozpoznaje nieaktualny lub niepełny wynik. | S-02             | FR-003, FR-007, US-01; Non-Functional Requirements: aktualność inflacji; Business Logic                                | in-progress    |
 | S-06 | use-production-portfolio            | Użytkownik korzysta z uruchomionej aplikacji i własnego aktualnego portfela przez Google na różnych urządzeniach.                      | S-03, S-04, S-05 | FR-001, US-01; Access Control; Non-Functional Requirements                                                             | blocked     |
 
 ## Streams
@@ -174,7 +174,7 @@ Filtrowanie dotyczy listy zakupów. Podsumowanie nadal przedstawia cały portfel
 - **Unknowns:**
   - Które niezależne monitorowanie zostanie wybrane i dopuszczone przez właściciela? Nie blokuje zaplanowania funkcji, lecz jego konfiguracja i potwierdzenie odbioru alertu są warunkiem zakończenia zadania. Owner: użytkownik. Block: no.
 - **Risk:** Nieudana lub częściowa aktualizacja nie może zostać pokazana jako kompletny stan na dziś.
-- **Status:** proposed
+- **Status:** in-progress
 
 Sprawdzanie zatwierdzonej serii GUS i przeliczanie odbywają się raz dziennie. Funkcja używa tej samej zweryfikowanej logiki co zapis i edycja. Obejmuje zachowanie ostatnich poprawnych danych, wykrycie braków, kontrolowany ponowny przebieg i ochronę przed nadpisaniem nowszej edycji. Po zmianie dnia wynik jest przeliczany albo jawnie niedostępny, również przed wykonaniem zadania automatycznego.
 
