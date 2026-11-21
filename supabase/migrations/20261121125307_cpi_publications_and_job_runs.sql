@@ -17,9 +17,21 @@ begin
   ) then
     raise exception 'portfolio job role must have no login, elevated attributes, or role memberships';
   end if;
+  if exists (
+    select 1 from pg_catalog.pg_auth_members
+    where roleid = 'asset_ledger_portfolio_job'::regrole
+      and (inherit_option or set_option or admin_option)
+      and not (
+        (member = 'authenticator'::regrole and not inherit_option and not admin_option)
+        -- PostgreSQL grants the migration role ADMIN-only membership when it creates the role.
+        or (member = current_user::regrole and admin_option and not inherit_option and not set_option)
+      )
+  ) then
+    raise exception 'portfolio job role has unexpected members or membership options';
+  end if;
 end;
 $$;
-grant asset_ledger_portfolio_job to authenticator;
+grant asset_ledger_portfolio_job to authenticator with inherit false, set true;
 grant usage on schema public to asset_ledger_portfolio_job;
 
 -- Retain the exact decimal strings, timestamps and source evidence from the approved manifest.
@@ -240,10 +252,9 @@ begin
     raise exception using errcode = '22023', message = 'invalid_portfolio_job';
   end if;
   perform pg_advisory_xact_lock(1750896194, 2);
-  started := clock_timestamp();
-
   select * into last_attempt from portfolio_jobs.portfolio_job_runs
     order by valuation_date desc, attempt_number desc limit 1 for update;
+  started := clock_timestamp();
   if last_attempt.valuation_date > job_date or
     (last_attempt.valuation_date = job_date and last_attempt.status = 'completed') or
     (last_attempt.status = 'running' and last_attempt.lease_expires_at > started) then
