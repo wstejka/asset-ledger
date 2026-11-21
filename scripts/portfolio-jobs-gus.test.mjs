@@ -2,7 +2,15 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { URL } from "node:url";
-import { csv, html, previousRelease, release } from "./fixtures/portfolio-jobs-gus.ts";
+import {
+  comparisonMarkup,
+  comparisonPage,
+  comparisonUrl,
+  csv,
+  html,
+  previousRelease,
+  release,
+} from "./fixtures/portfolio-jobs-gus.ts";
 import { datasetVersion } from "./inflation-source.mjs";
 import { checkGus, GusUnavailable } from "../workers/jobs/gus.ts";
 
@@ -18,7 +26,12 @@ test("GUS chooses the latest standard release by month even when an older releas
   const visited = [];
   const result = await checkGus(active, day, async (url) => {
     visited.push(url.href);
-    if (url.pathname.endsWith(".csv")) return new globalThis.Response(csv, { headers: { "content-type": "text/csv" } });
+    if (url.href === comparisonUrl)
+      return new globalThis.Response(csv, { headers: { "content-type": "application/octet-stream" } });
+    if (url.href === comparisonPage)
+      return htmlResponse(
+        comparisonMarkup(comparisonUrl, comparisonUrl, comparisonUrl.replace("stat.gov.pl", "evil.test")),
+      );
     if (url.href === release) return htmlResponse(html);
     return htmlResponse(index(previousRelease, release));
   });
@@ -26,6 +39,36 @@ test("GUS chooses the latest standard release by month even when an older releas
   assert.ok(result.content);
   assert.ok(visited.includes(release));
   assert.ok(!visited.includes(previousRelease));
+  assert.deepEqual(visited.slice(-2), [comparisonPage, comparisonUrl]);
+});
+
+test("GUS refuses missing and ambiguous official comparison files without attempting a download", async (t) => {
+  for (const [urls, expected] of [
+    [
+      [
+        comparisonUrl.replace("stat.gov.pl", "other.test"),
+        comparisonUrl.replace(".csv", "-inna-seria.csv"),
+        comparisonUrl + "?token=fixture",
+      ],
+      /Missing official GUS comparison CSV/,
+    ],
+    [[comparisonUrl, comparisonUrl.replace("2026-11", "2026-12")], /Ambiguous official GUS comparison CSV/],
+  ]) {
+    await t.test(expected.source, async () => {
+      const visited = [];
+      await assert.rejects(
+        checkGus(active, day, async (url) => {
+          visited.push(url.href);
+          if (url.href === release) return htmlResponse(html);
+          if (url.href === comparisonPage) return htmlResponse(comparisonMarkup(...urls));
+          return htmlResponse(index(release));
+        }),
+        expected,
+      );
+      assert.equal(visited.length, 3);
+      assert.equal(visited.at(-1), comparisonPage);
+    });
+  }
 });
 
 test("GUS rejects two distinct candidates for the latest month", async () => {
@@ -57,7 +100,9 @@ function brokenResponse() {
 test("GUS retries a response stream that disconnects after headers and discards partial bytes", async () => {
   let indexRequests = 0;
   const result = await checkGus(active, day, async (url) => {
-    if (url.pathname.endsWith(".csv")) return new globalThis.Response(csv, { headers: { "content-type": "text/csv" } });
+    if (url.href === comparisonUrl)
+      return new globalThis.Response(csv, { headers: { "content-type": "application/octet-stream" } });
+    if (url.href === comparisonPage) return htmlResponse(comparisonMarkup(comparisonUrl));
     if (url.href === release) return htmlResponse(html);
     return ++indexRequests === 1 ? brokenResponse() : htmlResponse(index(release));
   });

@@ -6,6 +6,7 @@ import { purchaseInputSchema } from "../../src/lib/bonds/validation.ts";
 import { createInflationResolver } from "../../src/lib/bonds/inflation.ts";
 import { deploymentTargets, isPublicSupabaseKey } from "../../src/lib/deployment-config.ts";
 import { checkGus, GusUnavailable, type CheckGus } from "./gus.ts";
+import { sendCompletionHeartbeat } from "./heartbeat.ts";
 
 interface JobsEnvironment {
   JOBS_ENABLED?: string;
@@ -14,10 +15,23 @@ interface JobsEnvironment {
   SUPABASE_URL?: string;
   SUPABASE_KEY?: string;
   SUPABASE_JOB_JWT?: string;
+  JOBS_HEARTBEAT_URL?: string;
+  JOBS_HEARTBEAT_FROM_UTC?: string;
+  JOBS_PREVIEW_FAIL_AT?: string;
+}
+
+interface JobDependencies {
+  request?: typeof fetch;
+  now?: () => number;
 }
 
 const jobRole = "asset_ledger_portfolio_job";
-const claimSchema = z.object({ attemptId: z.uuid(), valuationDate: z.string(), datasetVersion: z.string() });
+const claimSchema = z.object({
+  attemptId: z.uuid(),
+  attemptNumber: z.number().int().positive(),
+  valuationDate: z.string(),
+  datasetVersion: z.string(),
+});
 const purchasePageSchema = z.array(
   z.object({
     id: z.uuid(),
@@ -46,7 +60,7 @@ class JobRpcError extends Error {
   }
 }
 
-function makeJobRpc(env: JobsEnvironment) {
+function makeJobRpc(env: JobsEnvironment, request: typeof fetch, now: number) {
   const apiKey = env.SUPABASE_KEY;
   const jobJwt = env.SUPABASE_JOB_JWT;
   if (!env.SUPABASE_URL || !apiKey || !isPublicSupabaseKey(apiKey) || !jobJwt) {
@@ -74,10 +88,10 @@ function makeJobRpc(env: JobsEnvironment) {
 
   const parts = jobJwt.split(".");
   const claims: unknown = parts.length === 3 ? JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"))) : null;
-  z.object({ role: z.literal(jobRole), exp: z.number().gt(Date.now() / 1000) }).parse(claims);
+  z.object({ role: z.literal(jobRole), exp: z.number().gt(now / 1000) }).parse(claims);
 
   return async function rpc(name: string, args: Record<string, unknown> = {}): Promise<unknown> {
-    const response = await fetch(new URL(`/rest/v1/rpc/${name}`, url), {
+    const response = await request(new URL(`/rest/v1/rpc/${name}`, url), {
       method: "POST",
       redirect: "manual",
       headers: {
@@ -136,36 +150,69 @@ async function collectSnapshots(
   }
 }
 
-export function createScheduledPortfolioHandler(source: CheckGus = checkGus) {
+function isPreviewFailure(env: JobsEnvironment, scheduledTime: number): boolean {
+  if (!env.JOBS_PREVIEW_FAIL_AT) return false;
+  const value = env.JOBS_PREVIEW_FAIL_AT;
+  const instant = Date.parse(value);
+  if (
+    env.APP_ENV !== "preview" ||
+    !Number.isFinite(instant) ||
+    !value.endsWith(":00.000Z") ||
+    new Date(instant).toISOString() !== value
+  ) {
+    throw new Error("Controlled failure requires a preview-only UTC scheduled minute");
+  }
+  return Math.floor(scheduledTime / 60_000) === instant / 60_000;
+}
+
+export function createScheduledPortfolioHandler(source: CheckGus = checkGus, dependencies: JobDependencies = {}) {
   return async function scheduled(event: { scheduledTime: number; cron: string }, env: JobsEnvironment): Promise<void> {
     if (env.JOBS_ENABLED === "false") return;
     if (env.JOBS_ENABLED !== "true") throw new Error("Daily jobs require JOBS_ENABLED=true to run");
 
-    const rpc = makeJobRpc(env);
+    const now = dependencies.now ?? Date.now;
+    const started = now();
+    const injectFailure = isPreviewFailure(env, event.scheduledTime);
+    let subrequests = 0;
+    const request: typeof fetch = (input, init) => {
+      subrequests++;
+      return (dependencies.request ?? fetch)(input, init);
+    };
+    const rpc = makeJobRpc(env, request, started);
     const scheduled = new Date(event.scheduledTime);
     const date = selectValuationDate(scheduled);
+    const log = (result: Record<string, string | number | boolean>) => {
+      // eslint-disable-next-line no-console -- These fields are limited to operational metadata.
+      console.info({ event: "portfolio_job", valuationDate: date, wallMs: now() - started, subrequests, ...result });
+    };
     for (let retry = 0; retry < 2; retry++) {
       const leased = await rpc("begin_portfolio_job", {
         p_scheduled_at: scheduled.toISOString(),
         p_engine_version: ENGINE_VERSION,
         p_lease_seconds: 240,
       });
-      if (leased === null) return;
+      if (leased === null) {
+        log({ outcome: "unclaimed" });
+        return;
+      }
       const attempt = claimSchema.parse(leased);
       const args = { p_attempt_id: attempt.attemptId };
+      const metadata = { attemptId: attempt.attemptId, attemptNumber: attempt.attemptNumber };
       let errorCode = "valuation_failed";
       let shouldRetry = false;
+      let published = false;
       try {
-        if (date !== attempt.valuationDate || date !== selectValuationDate(new Date())) {
+        if (date !== attempt.valuationDate || date !== selectValuationDate(new Date(now()))) {
           throw new JobRpcError("portfolio_job_date_superseded");
         }
+        if (injectFailure) throw new GusUnavailable("Controlled preview source failure");
         const { dataset: active } = await parseApprovedCpi(await rpc("get_portfolio_cpi"));
         if (active.datasetVersion !== attempt.datasetVersion) {
           errorCode = "publication_conflict";
           throw new Error("Daily attempt has stale inputs");
         }
         errorCode = "invalid_source";
-        const { dataset, content } = await source(active, date);
+        const { dataset, content } = await source(active, date, request);
         errorCode = "valuation_failed";
         if (
           (await rpc("record_portfolio_cpi_check", {
@@ -182,7 +229,7 @@ export function createScheduledPortfolioHandler(source: CheckGus = checkGus) {
           p_content: content,
           p_valuations: valuations,
         });
-        return;
+        published = true;
       } catch (error) {
         if (error instanceof GusUnavailable) errorCode = "source_unavailable";
         if (error instanceof JobRpcError) {
@@ -196,9 +243,15 @@ export function createScheduledPortfolioHandler(source: CheckGus = checkGus) {
           }
         }
         const failed = await rpc("fail_portfolio_job", { ...args, p_error_code: errorCode }).catch(() => false);
-        if (!(shouldRetry && failed === true && retry === 0))
-          throw new Error(`Daily portfolio job failed: ${errorCode}`, { cause: error });
+        const willRetry = shouldRetry && failed === true && retry === 0;
+        log({ ...metadata, outcome: "failed", errorCode, failureRecorded: failed === true, willRetry, injectFailure });
+        if (willRetry) continue;
       }
+
+      if (!published) throw new Error(`Daily portfolio job failed: ${errorCode}`);
+      const heartbeatOutcome = await sendCompletionHeartbeat(env, date, event.scheduledTime, now(), request);
+      log({ ...metadata, outcome: "completed", heartbeat: heartbeatOutcome });
+      return;
     }
   };
 }

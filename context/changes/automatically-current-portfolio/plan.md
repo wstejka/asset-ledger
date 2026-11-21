@@ -236,7 +236,7 @@ Najpierw stosować i sprawdzić addytywną migrację i dane startowe S-05 w izol
 #### Automated
 
 - [ ] 3.1 Izolowany przebieg preview pokazuje w rejestrze udane wywołanie przez cron, kontrolowaną awarię i udane ponowienie. Zatwierdzony zestaw CPI i wyceny z bazy są zgodne z GET, a odczyt konfiguracji po próbie potwierdza pusty harmonogram preview.
-- [ ] 3.2 Pomiar workerd przy reprezentatywnej liczbie zakupów dokumentuje czas, CPU, pamięć i liczbę subrequestów w stosunku do limitów środowiska, z potwierdzeniem ograniczonej pracy przy ponowieniu.
+- [x] 3.2 Pomiar workerd przy reprezentatywnej liczbie zakupów dokumentuje czas, CPU, pamięć i liczbę subrequestów w stosunku do limitów środowiska, z potwierdzeniem ograniczonej pracy przy ponowieniu.
 
 #### Manual
 

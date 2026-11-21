@@ -12,3 +12,17 @@ export const html = `<h2 class="title">Wskaźniki cen towarów i usług konsumpc
 <a id="archive"></a></section>`;
 
 export const previousRelease = release.replace("pazdzierniku", "wrzesniu").replace(",180.html", ",179.html");
+
+export const comparisonPage =
+  "https://publikacje.new.stat.gov.pl/portal-publikacje/miesieczne-wskazniki-cen-towarow-i-uslug-konsumpcyjnych-od-1982-r";
+export const comparisonUrl =
+  "https://publikacje.new.stat.gov.pl/sites/default/files/2026-11/miesieczne_wskazniki_cen_towarow_i_uslug_konsumpcyjnych_od_1982_roku.csv";
+export const comparisonMarkup = (...urls: string[]) =>
+  urls
+    .map(
+      (url) => `<a href="/file/test/download?token=fixture">
+  <span class="file-ext">csv</span>
+  <span class="file-url d-none">${url}</span>
+</a>`,
+    )
+    .join("");

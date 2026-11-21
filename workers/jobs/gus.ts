@@ -10,9 +10,13 @@ import {
 } from "../../scripts/inflation-source.mjs";
 import { cpiContentVersion, parseApprovedCpi, type ApprovedCpi } from "../../src/lib/bonds/approved-cpi.ts";
 
-const releaseIndex = "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/";
-const comparisonCsv =
-  "https://stat.gov.pl/download/gfx/portalinformacyjny/pl/defaultstronaopisowa/4741/1/1/miesiecznewskaznikicentowarowiuslugkonsumpcyjnychod1982roku_9.csv";
+const releaseOrigin = "https://stat.gov.pl";
+const releaseIndex = `${releaseOrigin}/obszary-tematyczne/ceny-handel/wskazniki-cen/`;
+const comparisonOrigin = "https://publikacje.new.stat.gov.pl";
+const comparisonPage = `${comparisonOrigin}/portal-publikacje/miesieczne-wskazniki-cen-towarow-i-uslug-konsumpcyjnych-od-1982-r`;
+const comparisonCsvPath =
+  /^\/sites\/default\/files\/\d{4}-(?:0[1-9]|1[0-2])\/miesieczne_wskazniki_cen_towarow_i_uslug_konsumpcyjnych_od_1982_roku\.csv$/;
+type GusOrigin = typeof releaseOrigin | typeof comparisonOrigin;
 async function backoff(retryAfter?: string | null): Promise<void> {
   const delay =
     retryAfter && /^\d+$/.test(retryAfter)
@@ -28,9 +32,9 @@ const maxBodyBytes = 4 * 1024 * 1024;
 
 export class GusUnavailable extends Error {}
 
-function acceptedUrl(value: string): URL {
+function acceptedUrl(value: string, origin: GusOrigin): URL {
   const url = new URL(value);
-  if (url.origin !== "https://stat.gov.pl" || url.username || url.password || url.search || url.hash) {
+  if (url.origin !== origin || url.username || url.password || url.search || url.hash) {
     throw new Error("Unexpected GUS source URL");
   }
   return url;
@@ -58,8 +62,13 @@ async function readBody(body: ReadableStream<Uint8Array>): Promise<Buffer> {
   }
 }
 
-async function publicBody(url: string, kind: "html" | "csv", request: typeof fetch): Promise<Buffer> {
-  const address = acceptedUrl(url);
+async function publicBody(
+  url: string,
+  kind: "html" | "csv",
+  request: typeof fetch,
+  origin: GusOrigin = releaseOrigin,
+): Promise<Buffer> {
+  const address = acceptedUrl(url, origin);
   for (let attempt = 0; attempt < 2; attempt++) {
     let response: Response;
     try {
@@ -75,7 +84,7 @@ async function publicBody(url: string, kind: "html" | "csv", request: typeof fet
       await backoff(response.headers.get("retry-after"));
       continue;
     }
-    if (!response.ok || (response.url && acceptedUrl(response.url).href !== address.href)) {
+    if (!response.ok || (response.url && response.url !== address.href)) {
       await response.body?.cancel().catch(() => undefined);
       throw new Error("Unexpected GUS response status or final URL");
     }
@@ -104,6 +113,24 @@ function html(bytes: Buffer): string {
   return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
 }
 
+function comparisonFileUrl(page: Buffer): string {
+  const candidates = new Set<string>();
+  for (const [, attributes, content] of html(page).matchAll(/<span\b([^>]*)>([^<]*)<\/span\s*>/gi)) {
+    const classes = /(?:^|\s)class\s*=\s*(["'])(.*?)\1/i.exec(attributes)?.[2];
+    if (!classes?.split(/\s+/).includes("file-url")) continue;
+    const candidate = content.trim();
+    if (
+      candidate.startsWith(`${comparisonOrigin}/`) &&
+      comparisonCsvPath.test(candidate.slice(comparisonOrigin.length))
+    ) {
+      candidates.add(candidate);
+    }
+  }
+  if (!candidates.size) throw new Error("Missing official GUS comparison CSV");
+  if (candidates.size !== 1) throw new Error("Ambiguous official GUS comparison CSV");
+  return [...candidates][0];
+}
+
 async function publication(url: string, request: typeof fetch) {
   const bytes = await publicBody(url, "html", request);
   html(bytes);
@@ -116,7 +143,7 @@ export interface GusCheck {
   dataset: ApprovedCpi;
   content: string | null;
 }
-export type CheckGus = (active: ApprovedCpi, valuationDate: string) => Promise<GusCheck>;
+export type CheckGus = (active: ApprovedCpi, valuationDate: string, request: typeof fetch) => Promise<GusCheck>;
 
 function latestReleaseUrl(index: Buffer): string {
   let latestMonth = "";
@@ -159,7 +186,9 @@ export async function checkGus(active: ApprovedCpi, valuationDate: string, reque
     }
   }
 
-  const comparison = parseCsvComparison(await publicBody(comparisonCsv, "csv", request));
+  const comparisonPageBytes = await publicBody(comparisonPage, "html", request, comparisonOrigin);
+  const comparisonUrl = comparisonFileUrl(comparisonPageBytes);
+  const comparison = parseCsvComparison(await publicBody(comparisonUrl, "csv", request, comparisonOrigin));
   const normalize = (value: string) => value.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
   for (const item of incoming) {
     const compared = comparison.get(item.dataMonth);
