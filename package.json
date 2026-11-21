@@ -31,7 +31,9 @@
     "test:portfolio-jobs:local": "node scripts/test-portfolio-jobs.mjs",
     "test:portfolio-jobs:data": "node scripts/test-portfolio-jobs-data.mjs",
     "test:catalog:data": "node scripts/test-bond-catalog-data.mjs",
-    "test:catalog:letters": "node scripts/bond-catalog-letters.test.mjs"
+    "test:catalog:letters": "node scripts/bond-catalog-letters.test.mjs",
+    "import:catalog": "node scripts/import-bond-catalog.mjs",
+    "test:catalog:import": "node scripts/test-bond-catalog-import.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

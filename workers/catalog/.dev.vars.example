@@ -1,0 +1,7 @@
+APP_ENV=local
+EXPECTED_SUPABASE_PROJECT_REF=local
+CATALOG_ENABLED=false
+SUPABASE_URL=http://127.0.0.1:54321
+# Supply the public API key and a short-lived JWT for the asset_ledger_catalog_job role.
+SUPABASE_KEY=
+SUPABASE_CATALOG_JWT=

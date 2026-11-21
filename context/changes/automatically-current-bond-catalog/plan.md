@@ -233,19 +233,19 @@ Stosować addytywne migracje w kolejności po S-05. Rejestrować brakujące hist
 
 #### Automated
 
-- [x] 1.1 Odczyt i migracja na izolowanej bazie zachowują 389 pozycji seedu, ich dokładne terminy, źródła i wyjątki. Powtórzony seed niczego nie zmienia. Test grantów potwierdza odczyt aplikacji i roli S-05 oraz brak zapisu katalogu przez sesję aplikacji i rolę S-05 oraz brak dostępu importera do danych portfela. Przechodzą `npm run test:catalog:data` i `npm run test:reference-data`.
-- [x] 1.2 `npm run test:catalog:letters` uruchamia parser w lokalnym workerd na sprawdzonych listach EDO1136, ROS1132 i ROD1138. Potwierdza warunki i przypisanie grup, a zmieniony operator, indeks, mianownik ACT, granica deflacji, reguła zaokrąglenia, niezgodna data sprzedaży lub brak fragmentu blokują weryfikację.
+- [x] 1.1 Odczyt i migracja na izolowanej bazie zachowują 389 pozycji seedu, ich dokładne terminy, źródła i wyjątki. Powtórzony seed niczego nie zmienia. Test grantów potwierdza odczyt aplikacji i roli S-05 oraz brak zapisu katalogu przez sesję aplikacji i rolę S-05 oraz brak dostępu importera do danych portfela. Przechodzą `npm run test:catalog:data` i `npm run test:reference-data`. — aefb6f2
+- [x] 1.2 `npm run test:catalog:letters` uruchamia parser w lokalnym workerd na sprawdzonych listach EDO1136, ROS1132 i ROD1138. Potwierdza warunki i przypisanie grup, a zmieniony operator, indeks, mianownik ACT, granica deflacji, reguła zaokrąglenia, niezgodna data sprzedaży lub brak fragmentu blokują weryfikację. — aefb6f2
 
 #### Manual
 
-- [x] 1.3 Właściciel przegląda porównanie listów i wzorów z F-01, dowody zachowania wyjątków historycznych oraz sposób raportowania istniejących zakupów z nieznaną emisją.
+- [x] 1.3 Właściciel przegląda porównanie listów i wzorów z F-01, dowody zachowania wyjątków historycznych oraz sposób raportowania istniejących zakupów z nieznaną emisją. — aefb6f2
 
 ### Phase 2: Cykliczny import i odzyskiwanie
 
 #### Automated
 
-- [ ] 2.1 `npm run test:catalog:import` w workerd i na izolowanym Supabase potwierdza odkrycie wczesnej zapowiedzi, późniejsze pojawienie się listu i publikację wyłącznie zweryfikowanych emisji. Powtórzenie i równoległe uruchomienie dają po jednym rekordzie, a zmieniona treść tego samego kodu zapisuje konflikt bez modyfikacji opublikowanej pozycji.
-- [ ] 2.2 `npm run test:catalog:import` odróżnia oczekiwanie na następny miesiąc, brak zmian, brakującą emisję, zmianę formatu i awarię źródła. Wykrywa pominięty miesiąc po zmianie oferty, a import operatorski odzyskuje wskazaną pozycję z oficjalnego listu przez te same kontrole.
+- [x] 2.1 `npm run test:catalog:import` w workerd i na izolowanym Supabase potwierdza odkrycie wczesnej zapowiedzi, późniejsze pojawienie się listu i publikację wyłącznie zweryfikowanych emisji. Powtórzenie i równoległe uruchomienie dają po jednym rekordzie, a zmieniona treść tego samego kodu zapisuje konflikt bez modyfikacji opublikowanej pozycji.
+- [x] 2.2 `npm run test:catalog:import` odróżnia oczekiwanie na następny miesiąc, brak zmian, brakującą emisję, zmianę formatu i awarię źródła. Wykrywa pominięty miesiąc po zmianie oferty, a import operatorski odzyskuje wskazaną pozycję z oficjalnego listu przez te same kontrole.
 
 #### Manual
 
