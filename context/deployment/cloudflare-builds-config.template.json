@@ -5,6 +5,7 @@
       "worker_name": "asset-ledger",
       "configuration": {
         "script_tag": "03ba67f6913145d39b9c6d70f13c681e",
+        "auto_build_enabled": false,
         "git_repository": {
           "provider_type": "github",
           "provider_account_id": "19823433",
@@ -40,6 +41,7 @@
       "worker_name": "asset-ledger-jobs",
       "configuration": {
         "script_tag": "6ef734ba44bd4902a1e8f4fc0ecbe948",
+        "auto_build_enabled": false,
         "git_repository": {
           "provider_type": "github",
           "provider_account_id": "19823433",
@@ -82,11 +84,11 @@
           "provider_account_name": "wstejka",
           "repo_id": "1460446633",
           "repo_name": "asset-ledger",
-          "branch": "REPLACE_WITH_TRUSTED_PROBE_BRANCH"
+          "branch": "master"
         },
         "production_settings": {
-          "build_command": "npm ci",
-          "deploy_command": "npm run probe:preview-release",
+          "build_command": "(unset PREVIEW_SUPABASE_DB_URL PREVIEW_APP_CLOUDFLARE_API_TOKEN PREVIEW_JOBS_CLOUDFLARE_API_TOKEN ASSET_LEDGER_GITHUB_READ_TOKEN CLOUDFLARE_API_TOKEN; npm ci && npm run build:preview-release)",
+          "deploy_command": "node scripts/release-preview.mjs",
           "root_directory": "/",
           "build_token_uuid": "REPLACE_WITH_REGISTERED_PREVIEW_BUILD_TOKEN_UUID",
           "environment_variables": {
@@ -100,10 +102,6 @@
             },
             "CLOUDFLARE_ACCOUNT_ID": {
               "value": "936a9645b96bf09e856bc35ab042e058",
-              "is_secret": false
-            },
-            "PREVIEW_PROBE_BRANCH": {
-              "value": "REPLACE_WITH_TRUSTED_PROBE_BRANCH",
               "is_secret": false
             }
           }

@@ -14,7 +14,7 @@ first_production_deployment: bootstrap-private-no-public-release
 
 This plan follows [infrastructure.md](../foundation/infrastructure.md), [tech-stack.md](../foundation/tech-stack.md) and [prd.md](../foundation/prd.md). It authorizes no deployment by itself. Review and explicit approval come before implementation and remote mutations. Writing this plan does not activate billing, create resources, configure integrations or deploy code.
 
-Keep the locked Astro/React/TypeScript/Supabase stack and Cloudflare Workers. The user updated the release decision on 2026-11-16: Cloudflare Workers Builds owns automatic deployment after each push to `master`, including merge commits. GitHub hosts the repository; GitHub Actions is out of scope for now. This supersedes the earlier `main`/GitHub Actions decision. Use Workers deployment commands throughout. Do not substitute `wrangler pages deploy`.
+Keep the locked Astro/React/TypeScript/Supabase stack and Cloudflare Workers. The approved change makes Workers Builds own automatic preview deployment after each update to `master`. The owner releases the same accepted SHA to production manually. GitHub hosts the repository and GitHub Actions remains disabled. See phase 6 for the cutover and the execution record for the previously verified production connections.
 
 ## Progress and evidence
 
@@ -29,7 +29,8 @@ Check a task only after its acceptance condition passes. Record the date, commit
 - [ ] Phase 3: preview OAuth, session refresh and purchases RLS complete; job/valuation schema and production verification remain open.
 - [ ] Phase 4: implement and verify inflation ingestion and the scheduled Worker.
 - [ ] Phase 5: pass local release checks and rehearse an isolated preview.
-- [x] Phase 6 infrastructure checkpoint: master Builds, branch isolation, failing-test gate, rapid pushes and coordinated rollback/recovery verified. Full-MVP calculation/job test coverage remains phase 4 work before public release.
+- [x] Earlier phase 6 infrastructure checkpoint: both production Builds, branch isolation, failing-test gate, rapid pushes and coordinated rollback/recovery verified.
+- [ ] Phase 6 preview cutover: verify scoped credentials, close the shared S-07 rehearsal, pause and drain both production connections, then verify the first merge to preview.
 - [ ] Phase 7: perform the first production deployment and verify it.
 - [ ] Phase 8: verify a real scheduled run, rehearse recovery and close the handoff.
 
@@ -305,6 +306,7 @@ Exit evidence: fixture results, PKO comparison, CPU measurements, source retriev
 
 ## Phase 5: local validation and isolated preview
 
+- [ ] Use the stable preview origin behind Cloudflare Access. The preview test should check the dashboard, purchase API and OAuth callback without a session, confirm Version URLs are disabled, and verify Google OAuth and a synthetic purchase with the owner. Coordinate any shared preview mutation through the lock in phase 6.
 - [ ] Use the locked toolchain and run the checks below. Local Supabase requires Docker. Fix failures before proceeding; do not upgrade dependencies merely to follow newer examples.
 
 ```sh
@@ -329,24 +331,10 @@ npx wrangler deploy --config workers/jobs/wrangler.jsonc --env preview --dry-run
 - [x] Owner completes Zero Trust organization onboarding. Access login redirects independently identify `gentle-mountain-cb73.cloudflareaccess.com`. Owner was instructed to select Zero Trust Free; billing has not been independently queried.
 - [x] Owner configures Worker-level Cloudflare Access on `asset-ledger-preview`, All traffic. Anonymous HTTPS requests return 302 to the account's Access login. Owner confirmed successful authentication and the expected maintenance response on 2026-11-17. Recheck stable and Version URLs after application deployment. [Worker Access](https://developers.cloudflare.com/workers/configuration/cloudflare-access/).
 - [x] Deploy the authentication-only preview app behind verified Access. Published commit `faf80a9` as version `40069ffe-61fc-4a38-adbd-9f506212bb01` on 2026-11-17. Runtime secrets are only the preview Supabase URL and publishable key; temporary input removed. Stable home, signin and callback anonymously redirect to Access. Owner Google round-trip, browser reload persistence and logout/protected-route denial passed on 2026-11-17. Expired-token refresh subsequently passed locally and on hosted preview, as recorded below.
-- [ ] Provision the preview jobs Worker after job implementation and privilege review. App and jobs bootstrap commands below remain reference commands; the app step has already run. Do not deploy the disabled job scaffold as evidence of functional jobs.
-
-```sh
-CLOUDFLARE_ENV=preview npm run build
-npx wrangler deploy --secrets-file /private/tmp/asset-ledger-preview-secrets.json
-npx wrangler deploy --config workers/jobs/wrangler.jsonc --env preview --secrets-file /private/tmp/asset-ledger-jobs-preview-secrets.json
-```
-
-- [ ] After setup, upload trusted PR builds as versions of the preview Worker. Example for PR 123, using the preview build above:
-
-```sh
-npx wrangler versions upload --preview-alias pr-123
-```
-
-- [ ] Use the returned URL, not an assumed hostname. Confirm its Supabase reference, Access protection, OAuth redirect, RLS isolation, assets, refresh behavior and failure states. Shared preview DB data must be synthetic; serialize incompatible preview migrations and use separate database projects when testing incompatible branches.
+- [ ] Confirm the preview Supabase reference, Access protection, OAuth redirect, RLS isolation, assets, refresh behavior and failure states. Use synthetic data in shared preview and separate projects for incompatible branch rehearsals.
 - [ ] Rehearse preview job execution without a public job endpoint. Follow the [S-05 preview rehearsal](#s-05-preview-cron-rehearsal) for the temporary schedule, the same-day recovery and the empty-schedule readback.
 
-Version URLs reuse that Worker's resources. The separate preview Worker and Supabase project provide isolation; an alias by itself does not. This plan uses `versions upload`, not Cloudflare's separate Previews product. [Version URLs and Access](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/).
+Historical rehearsals below recorded both the stable hostname and Version URLs that were available at the time. The new pipeline uses the stable hostname with Version URLs disabled. [Version URLs and Access](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/)
 
 Exit evidence: green local checks, preview version/URL, project-reference assertion, denied anonymous preview access, successful provider round trip and recovery rehearsal.
 
@@ -364,6 +352,24 @@ Exit evidence: green local checks, preview version/URL, project-reference assert
 Właściciel odebrał wspólny przebieg na preview dla `8a3724a`: zapis zakupu oraz aktualizację listy i podsumowania. Dowód odbioru, sprawdzone warunki startu i kolejność działań zapisano w [planie wydania S-01 i S-02](s01-s02-production-release.md).
 
 ## Phase 6: Cloudflare-managed deployment after push to master
+
+Workers Builds connects `master` to `asset-ledger-preview`. In the dashboard, Cloudflare calls this the production branch of the connected preview Worker. The separate `asset-ledger` and `asset-ledger-jobs` production Build connections stay paused after the cutover. The [configuration template](cloudflare-builds-config.template.json) shows all connections paused so the operator can review each before switching. [Cloudflare branch control](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/)
+
+### Preview cutover checklist
+
+1. Record the current Build settings, queued and running builds for each connection, active Worker version IDs, Access, Version URLs, schedules and the migration history of both Supabase projects. Compare after cutover with the same sources.
+2. Rehearse the hosted credential and read path on an existing trusted non-`master` branch with `npm ci` and `npm run probe:preview-release`, after setting `PREVIEW_PROBE_BRANCH` to that branch. Review the temporary connection and token scopes before running. The native Builds user token and the two individual Wrangler tokens must have no production write access. Grant the latter only to the existing preview app and preview jobs Workers respectively. The probe performs dry-runs and readback of the existing targets. If Builds accepts only a token that can write production, stop before enabling the connection. [Build token settings](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#api-token)
+3. Coordinate with S-05 and S-07 before taking over shared preview. Wait until the catalog rehearsal is finished, its synthetic-state cleanup and hosted evidence are recorded, and its migration files and catalog-aware app and jobs code are in the release SHA on `master`. The database already includes S-07 migration timestamps `20261121180000` through `20261121180003`. A checkout lacking those files must fail the migration gate, even if its build succeeds. Compare the existing S-07 Worker and the catalog-aware pair before and after cutover. The catalog Worker's deployment and schedule belong to S-07. [S-05 rehearsal](#s-05-preview-cron-rehearsal)
+4. Pause the two production Build connections **before pushing or merging this change to `master`**. Read back that both are paused and wait for every queued or running build to become terminal. Snapshot both production versions and migration history again after draining. Leave those connections paused during later recovery as well. [Prior pause and drain evidence](#coordinated-rollback-verified-paused-checkpoint-2026-11-18)
+5. Load the preview Session pooler connection for port 5432 into `PREVIEW_SUPABASE_DB_URL` from protected storage and run `npm run lock:preview-release -- bootstrap` once as the migration operator for preview. Confirm `npm run lock:preview-release -- status` returns `null`. The bootstrap schema is confined to the preview database and sits outside the application migration directory.
+6. Set the paused preview connection to the template, then configure `PREVIEW_SUPABASE_DB_URL`, `PREVIEW_APP_CLOUDFLARE_API_TOKEN`, and `PREVIEW_JOBS_CLOUDFLARE_API_TOKEN` as Build secrets. Use a repository-read credential in `ASSET_LEDGER_GITHUB_READ_TOKEN` only if the runner cannot read the private repository's live `master` through Git. Keep all production credentials local to the release operator. Recheck preview Access and verify Version URLs are disabled for both Workers. After the probe and catalog prerequisites are confirmed, enable automatic builds for the preview connection alone and confirm the first merge triggers it.
+7. Check the build log for `PREVIEW_RELEASE_RECEIPT`. Record its full SHA, Cloudflare build ID, both version IDs, migration filenames and Access result. Compare both preview Worker IDs and tags with live readback. Compare production with the pre-merge snapshot. Run the owner browser checks on the stable preview origin and read the active preview pair before and afterwards.
+
+The deploy command acquires a durable lock before resolving the live branch head and checking Supabase history. It checks the history prefix and exact dry-run, applies only reviewed migration files, verifies the schema and reads both Workers before publication. Jobs publish before app. A skipped obsolete build emits no release receipt. Retry the current SHA after reconciliation. The importer and other manual preview operations must hold the same lock until changes and readback are complete.
+
+### Historical production Builds setup
+
+The following checklist records the earlier bootstrap and acceptance. Phase 6 above defines the current cutover procedure.
 
 Cloudflare Workers Builds is the only automatic deployment runner. Each push to `master` triggers a build, including a direct push and a merged PR. A failing build must stop that Worker's deployment. [Cloudflare production branch controls](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/).
 
@@ -391,7 +397,7 @@ Exit evidence: GitHub App access, both `master` connections and exact commands, 
 
 ## Phase 7: first production deployment
 
-Run from the project root. Do not run these commands during plan preparation.
+Run from a clean checkout of the full SHA accepted in preview. Verify the receipt and its Worker pair, capture compatible production rollback versions, and review the production Supabase history and exact dry-run. The owner starts the production migration and jobs/app deployment manually. The phase 6 production connections stay paused. Public ingress and scheduled jobs remain separate S-06 acceptance steps.
 
 - [ ] Confirm approval, phase evidence, production project reference, secret installation method and no concurrent release. Capture existing version IDs if a maintenance deployment already exists. Ensure recovery can proceed without destructive schema changes.
 - [ ] Apply only the reviewed additive migrations to production using the phase 3 sequence. Bootstrap required historical inflation data through the validated ingestion process. Keep incomplete totals explicit until a complete valuation exists.
@@ -418,13 +424,22 @@ npx wrangler deploy --config workers/jobs/wrangler.jsonc --env ""
 ```
 
 - [ ] Verify the deployed trigger, then observe an actual scheduled completion in phase 8. Changes may take up to 15 minutes to propagate and can miss an invocation during that period. Do not treat waiting 15 minutes as proof the next daily run executed.
-- [ ] Verify the phase 6 Cloudflare Workers Builds connections remain active and deploy the reviewed public-activation commit. Pipeline bootstrap may already be operating with public ingress disabled. Public activation requires production secrets/migrations, resolved release gates and changing root workers_dev plus its generated-target assertion. Verify both build SHAs before closing the release. CLI commands remain for bootstrap/recovery.
+- [ ] Confirm both production Build connections are paused. After approving public activation separately, verify both deployed Worker tags, production runtime settings and the application flow before closing the release.
 
 Optional custom domain: owner configures DNS/domain ownership separately, verifies TLS, updates the fixed targets in `src/lib/deployment-config.ts` together with `APP_ORIGIN` and the build verification expectations, Supabase Site URL/redirect allowlist and any Google origin configuration, then tests the complete OAuth round trip before switching users. Retain the previous origin as a deliberate temporary recovery path; remove obsolete allowlist entries after acceptance.
 
 Exit evidence: deployment timestamp, SHA, both version IDs, live origin, applied migrations, installed secret names, smoke evidence and configured cron. Status remains `deployed-awaiting-scheduled-verification` until phase 8 completes.
 
 ## Phase 8: operations, recovery and handoff
+
+### Preview lock and partial deployment
+
+1. Pause the preview connection and read back all pending or running builds until terminal. Confirm any manual preview procedure has finished and its operations have landed. Inspect `npm run lock:preview-release -- status` for the owning build UUID and the source SHA.
+2. Read Supabase migration history and dry-run for the relevant SHA. Compare the active app and job Worker IDs, tags, bindings, schedules and Access with the last verified pair. Keep applied additive migrations and the current portfolio/catalog data. Determine whether the current `master` can finish deployment or whether the separately verified compatible pair must be restored first.
+3. After reconciling the preview database and both preview Workers, release the exact holder with `npm run lock:preview-release -- release <holder-uuid>`. For an operator-run rehearsal or recovery, acquire the same lock with `npm run lock:preview-release -- acquire <operator-uuid> <full-sha>`. Retain ownership through all writes and readback, including temporary schedules and test cleanup. Release after safe terminal state is documented.
+4. Resume or retry the current `master` preview build and verify both active preview versions and Access. Keep production automation paused. An interrupted build may leave one newer Worker active. The script reuses a verified same-SHA Worker that it previously deployed and publishes its missing partner.
+
+### Production acceptance and recovery
 
 - [ ] Observe one real production scheduled run and its complete persisted result. Compare its Warsaw date, dataset version and values with the app. Verify stale/incomplete display on an injected preview failure, then successful recovery. Do not mark this step complete from configuration or logs alone.
 - [ ] Verify the independent missed-run check and owner notification from S-08. Review CPU, errors, Supabase capacity and actual billing after the first representative workload. Record limits and the point at which batching or paid Supabase capacity needs review.
@@ -724,6 +739,8 @@ Release-control infrastructure acceptance is complete for the exercised scenario
 - [x] Preserve the operational acceptance boundary: selecting a recipient completes phase 1 setup, while independent missed-run detection and end-to-end notification delivery remain unchecked in phase 4. No new integration/subscription, notification rule or email send occurred during closure.
 
 ## S-05 preview cron rehearsal
+
+For any new use of the shared preview, follow the [preview lock procedure](#preview-lock-and-partial-deployment) before changing the database, Worker versions, schedules or secrets. Coordinate the same lock with the catalog rehearsal and leave jobs disabled after cleanup.
 
 Use the dedicated Worker `asset-ledger-jobs-preview` and Supabase project `uuzarnpwhugwbqymxxoz`. Confirm that every purchase in the project is synthetic before the run. The Worker recalculates the whole project. Capture the preview app deployment and check its Cloudflare Access protection before deploying the S-05 build. Check the Supabase migration listing and dry-run, then apply the reviewed additive migrations to preview. Keep the job Worker without routes, workers.dev or version URLs.
 

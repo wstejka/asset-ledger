@@ -150,7 +150,7 @@ Po odbiorze kroku zaznacz go i dopisz SHA commita implementacji lub odnośnik do
 
 #### Automated
 
-- [x] 1.1 Testy, oba dry-runy i asercje potwierdzają poprawne cele preview oraz odrzucają błędny SHA, konto i zamienione nazwy Workerów.
+- [x] 1.1 Testy, oba dry-runy i asercje potwierdzają poprawne cele preview oraz odrzucają błędny SHA, konto i zamienione nazwy Workerów. — 118bcaa
 
 #### Manual
 
@@ -160,7 +160,7 @@ Po odbiorze kroku zaznacz go i dopisz SHA commita implementacji lub odnośnik do
 
 #### Automated
 
-- [ ] 2.1 Błędny ref, rozbieżna historia albo nieudana migracja zatrzymują wydanie przed publikacją któregoś Workera.
+- [x] 2.1 Błędny ref, rozbieżna historia albo nieudana migracja zatrzymują wydanie przed publikacją któregoś Workera.
 - [ ] 2.2 Dwa szybkie pushe, ponowienie starszego buildu i przerwanie po pierwszym deployu wykazują wyłączność zapisu, odzyskiwalność i zgodność końcowej pary z aktualnym SHA.
 - [ ] 2.3 Po merge aktywne wersje obu Workerów preview mają pełny SHA z buildu, a wersje produkcyjne są takie same jak przed merge’em.
 

@@ -153,28 +153,22 @@ Route protection is handled in `src/middleware.ts`. Add paths to the `PROTECTED_
 
 This project deploys to [Cloudflare Workers](https://workers.cloudflare.com/).
 
-The application uses the default production target `asset-ledger` and named target `asset-ledger-preview`. For preview, run `CLOUDFLARE_ENV=preview npm run build` before deploying its generated configuration. Inspect `.wrangler/deploy/config.json` and the referenced file before publishing; a deploy flag cannot retarget an existing Astro build.
+The application uses the default production target `asset-ledger` and the named `asset-ledger-preview` target behind Cloudflare Access. To validate a preview bundle locally, run `CLOUDFLARE_ENV=preview npm run build` and `npm run check:worker-build -- preview`. The target is fixed in the generated configuration at build time.
 
 Runtime app values are `APP_ENV`, `APP_ORIGIN`, `EXPECTED_SUPABASE_PROJECT_REF`, `SUPABASE_URL` and `SUPABASE_KEY`. Use `.dev.vars.example` for local development with disposable Supabase. The app rejects cross-environment project references, privileged keys and missing configuration with HTTP 503. See [configuration contracts](docs/reference/contract-surfaces.md) for exact identities.
 
-Daily jobs have a separate config, `workers/jobs/wrangler.jsonc`. Both job targets are disabled scaffolds with empty cron lists. They do not fetch CPI or calculate portfolios yet. Do not enable them before the job implementation and acceptance checks in [the deployment plan](context/deployment/deploy-plan.md).
+Daily jobs have a separate configuration in `workers/jobs/wrangler.jsonc`. Both targets ship with empty cron lists and calculations disabled. The deployment plan covers the separate steps for activating schedules. [Deployment plan](context/deployment/deploy-plan.md#phase-7-first-production-deployment)
 
-1. Build the project:
+For a local production dry-run in a clean checkout with `CLOUDFLARE_ENV` unset:
 
 ```bash
 npm run build
 npm run check:worker-build -- production
+npx wrangler deploy --config dist/server/wrangler.json --dry-run
+npx wrangler deploy --config workers/jobs/wrangler.jsonc --env "" --dry-run
 ```
 
-2. Deploy with Wrangler:
-
-```bash
-npx wrangler deploy
-```
-
-Set `SUPABASE_URL` and `SUPABASE_KEY` as secrets in your Cloudflare dashboard or via `npx wrangler secret put`.
-
-The app key must be a Supabase publishable/anon key. Google client secrets belong in Supabase provider settings; job credentials never belong in the app Worker. Use the reviewed first-deploy procedure for initial secret installation, preview Access protection and release verification. Preview is deployed behind Access. Production app/jobs resources exist for Builds setup with public ingress disabled and no production runtime secrets; see the plan for verified remote state.
+Store the app's `SUPABASE_URL` and publishable or anon `SUPABASE_KEY` as Worker runtime secrets, and manage Google client secrets in the Supabase provider settings. The release procedures cover hosted changes, schema verification and recovery. [Preview cutover](context/deployment/deploy-plan.md#preview-cutover-checklist)
 
 Run `npm run test:deployment` for the environment isolation checks, then lint, Astro diagnostics, build, dry-run and the local integration smoke before a release.
 
@@ -193,15 +187,15 @@ It needs disposable local Supabase with email confirmation disabled. The smoke s
 
 ## Deployment automation
 
-Cloudflare Workers Builds is the selected runner for checks and automatic deployment after pushes to `master`. Configuration and acceptance checks are tracked in [the deployment plan](context/deployment/deploy-plan.md). The remote connections have not been configured yet.
+After the coordinated cutover, Workers Builds sends `master` to the stable preview origin through one connection. It validates and applies pending preview Supabase migrations, deploys jobs then app from the same SHA, and records the active versions. Use the cutover checklist to confirm which connections are active. [Preview cutover](context/deployment/deploy-plan.md#preview-cutover-checklist)
 
-GitHub Actions is disabled for now. Its starter workflow is preserved in `.github/disabled-workflows/ci.yml` for reference. Run Supabase integration smoke checks locally against disposable data; production migrations remain a separate reviewed release step.
+The owner releases the accepted preview SHA to production manually and reviews the production migration plan first. GitHub Actions remains disabled. [Production release](context/deployment/deploy-plan.md#phase-7-first-production-deployment)
 
 ## License
 
 MIT
 
-Hosted authentication uses Google through `/api/auth/google` and the PKCE callback `/auth/callback`. Password fixtures are available only locally. Login on a preview Version URL redirects to the stable preview host so cookies survive the round trip. Run `npm run test:auth` for validation tests and `npm run smoke` only against disposable local Supabase.
+Hosted authentication uses Google through `/api/auth/google` and the PKCE callback `/auth/callback`. Use the stable preview host for the OAuth flow. Run `npm run test:auth` for validation and `npm run smoke` with password fixtures against disposable local Supabase.
 
 ## Session and RLS integration checks
 

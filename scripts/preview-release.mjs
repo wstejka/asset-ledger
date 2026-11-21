@@ -76,7 +76,11 @@ export function previewWranglerEnvironment(worker, env, authenticated) {
   return result;
 }
 
-async function run(command, args, { env = localProcessEnvironment(), capture = false, label = command } = {}) {
+export async function runReleaseCommand(
+  command,
+  args,
+  { env = localProcessEnvironment(), capture = false, label = command, timeoutMs = 120_000 } = {},
+) {
   let output = "";
   try {
     await supervise(command, args, {
@@ -84,7 +88,7 @@ async function run(command, args, { env = localProcessEnvironment(), capture = f
       env,
       inheritOutput: !capture,
       onStdout: capture ? (chunk) => (output += chunk) : undefined,
-      timeoutMs: 120_000,
+      timeoutMs,
     });
   } catch (error) {
     throw new Error(`${label} failed: ${error.message}`, { cause: error });
@@ -92,7 +96,7 @@ async function run(command, args, { env = localProcessEnvironment(), capture = f
   return output;
 }
 
-function assertCleanReleaseEnvironment() {
+export async function readReleaseCheckout({ requireClean = true } = {}) {
   for (const directory of [repoRoot, resolve(repoRoot, "workers/jobs")]) {
     const localFile = readdirSync(directory).find((name) =>
       [".env", ".dev.vars"].some(
@@ -101,6 +105,16 @@ function assertCleanReleaseEnvironment() {
     );
     assert.ok(!localFile, "Use a clean release checkout without local .env or .dev.vars files.");
   }
+  if (requireClean) {
+    const status = await runReleaseCommand("git", ["status", "--porcelain", "--untracked-files=all"], {
+      capture: true,
+      label: "Release checkout status",
+    });
+    assert.ok(status === "", "Use a release checkout with clean tracked files and no untracked inputs.");
+  }
+  const head = (await runReleaseCommand("git", ["rev-parse", "HEAD"], { capture: true, label: "Release SHA" })).trim();
+  assert.match(head, fullSha, "Checkout must give a full commit SHA.");
+  return head;
 }
 
 export function assertPreviewTargets() {
@@ -110,10 +124,11 @@ export function assertPreviewTargets() {
 
 export function runPreviewWrangler(worker, args, env, authenticated = false) {
   const config = worker === "app" ? ["--config", builtAppConfigPath] : ["--config", jobsConfigPath, "--env", "preview"];
-  return run(process.execPath, [wrangler, ...args, ...config], {
+  return runReleaseCommand(process.execPath, [wrangler, ...args, ...config], {
     env: previewWranglerEnvironment(worker, env, authenticated),
     capture: authenticated,
     label: `Wrangler ${worker} ${args.slice(0, 2).join(" ")}`,
+    timeoutMs: args[0] === "deploy" ? 120_000 : 25_000,
   });
 }
 
@@ -128,11 +143,16 @@ export async function readMasterSha(env) {
     assert.equal(response.status, 200, "Could not read master using the repository read token.");
     sha = (await response.json()).object?.sha;
   } else {
-    const refs = await run("git", ["ls-remote", "--exit-code", "origin", "refs/heads/master"], {
-      env: { ...localProcessEnvironment(), GIT_TERMINAL_PROMPT: "0" },
-      capture: true,
-      label: "GitHub master lookup",
-    });
+    const refs = await runReleaseCommand(
+      "git",
+      ["ls-remote", "--exit-code", "https://github.com/wstejka/asset-ledger.git", "refs/heads/master"],
+      {
+        env: { ...localProcessEnvironment(), GIT_TERMINAL_PROMPT: "0" },
+        capture: true,
+        label: "GitHub master lookup",
+        timeoutMs: 15_000,
+      },
+    );
     sha = refs.split(/\s+/, 1)[0];
   }
   assert.match(sha ?? "", fullSha, "GitHub did not return a full master SHA.");
@@ -158,10 +178,9 @@ export async function checkPreviewAccess() {
 
 async function main(mode, env) {
   assert.ok(mode === "build" || mode === "probe", "Specify build or probe.");
-  assertCleanReleaseEnvironment();
+  const head = await readReleaseCheckout({ requireClean: mode === "probe" });
   const nodeVersion = readFileSync(resolve(repoRoot, ".nvmrc"), "utf8").trim();
   assert.equal(process.versions.node, nodeVersion, "Use the Node version from .nvmrc.");
-  const head = (await run("git", ["rev-parse", "HEAD"], { capture: true })).trim();
   assertPreviewBuildContext(head, env, mode);
 
   const buildEnv = { ...localProcessEnvironment(), CI: "1", ASTRO_TELEMETRY_DISABLED: "1" };
@@ -171,9 +190,9 @@ async function main(mode, env) {
     "test:portfolio-jobs:unit",
     "test:preview-release",
   ]) {
-    await run("npm", ["run", script], { env: buildEnv, label: script });
+    await runReleaseCommand("npm", ["run", script], { env: buildEnv, label: script });
   }
-  await run("npm", ["run", "build"], {
+  await runReleaseCommand("npm", ["run", "build"], {
     env: { ...buildEnv, CLOUDFLARE_ENV: "preview" },
     label: "Preview app build",
   });
