@@ -436,6 +436,8 @@ The first command verifies the owner’s comment, preview version IDs and SHA ta
 ### Separate production activation in S-06
 
 - [ ] Before opening ingress, check runtime secret names, hosted authentication, assets, protected routes and cross-user isolation using owner-approved test data.
+- [ ] Create the production `asset-ledger-catalog` Worker from `workers/catalog/wrangler.jsonc` with `CATALOG_ENABLED=false` and an empty `triggers.crons` list. Verify the deployed Worker has no cron triggers.
+- [ ] Enable the production catalog importer only after verifying that the S-07 migrations are applied to production Supabase and that both deployed production Workers, `asset-ledger` and `asset-ledger-jobs`, can read the catalog from that database. Then set `CATALOG_ENABLED=true`, configure the catalog cron and verify the deployed trigger.
 - [ ] After product and job acceptance, set the production job's `JOBS_ENABLED` true and `triggers.crons` to `["0 2 * * *"]` in the reviewed configuration. Preview stays disabled. Deploy the trigger change explicitly:
 
 ```sh
