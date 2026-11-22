@@ -842,4 +842,4 @@ from public.purchases
 where id = '<S-07 synthetic purchase UUID>';
 ```
 
-Record the exact migration IDs, app/jobs/catalog version IDs, source SHA or reviewed worktree fingerprint, both schedule readbacks, durable run IDs, synthetic comparison results and recovery outcome in the [S-07 verification record](../changes/automatically-current-bond-catalog/verification.md).
+Record the exact migration IDs, app/jobs/catalog version IDs, source SHA or reviewed worktree fingerprint, both schedule readbacks, durable run IDs, synthetic comparison results and recovery outcome in the [S-07 verification record](../archive/2026-11-21-automatically-current-bond-catalog/verification.md).

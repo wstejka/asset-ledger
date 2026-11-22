@@ -3,7 +3,7 @@ project: AssetLedger
 version: 1
 status: draft
 created: 2026-11-18
-updated: 2026-11-21
+updated: 2026-11-22
 prd_version: 1
 main_goal: speed
 top_blocker: time
@@ -53,7 +53,7 @@ North star oznacza tutaj najmniejszy działający przebieg od zapisu danych do w
 | S-03 | edit-purchase-and-refresh-portfolio | Użytkownik otwiera własny zakup, poprawia dane i po zapisie widzi aktualne odsetki oraz podsumowanie.                                  | S-02                         | FR-005, FR-003, FR-007; Access Control; Business Logic                                                                 | done    |
 | S-04 | filter-purchases-by-date            | Użytkownik zawęża własną listę zakupów według daty zakupu i wraca do pełnej listy.                                                     | S-01                         | FR-004, FR-003                                                                                                         | done    |
 | S-05 | automatically-current-portfolio     | Użytkownik widzi stan na dziś po automatycznej aktualizacji inflacji i wycen, a przy awarii rozpoznaje nieaktualny lub niepełny wynik. | S-02                         | FR-003, FR-007, US-01; Non-Functional Requirements: aktualność inflacji; Business Logic                                | done    |
-| S-07 | automatically-current-bond-catalog  | Użytkownik może wybrać nową emisję ROS, EDO lub ROD i zapisać jej zakup po automatycznym uzupełnieniu katalogu.                        | S-01                         | FR-008                                                                                                                 | ready   |
+| S-07 | automatically-current-bond-catalog  | Użytkownik może wybrać nową emisję ROS, EDO lub ROD i zapisać jej zakup po automatycznym uzupełnieniu katalogu.                        | S-01                         | FR-008                                                                                                                 | done    |
 | S-08 | monitor-portfolio-job-completion    | Właściciel otrzymuje alert, gdy dzienna aktualizacja portfela nie zakończy się w uzgodnionym oknie.                                    | S-05                         | Non-Functional Requirements: aktualność inflacji; plan wdrożenia                                                       | ready   |
 | S-06 | use-production-portfolio            | Użytkownik korzysta z uruchomionej aplikacji i własnego aktualnego portfela przez Google na różnych urządzeniach.                      | S-03, S-04, S-05, S-07, S-08 | FR-001, US-01; Access Control; Non-Functional Requirements                                                             | blocked |
 
@@ -193,7 +193,7 @@ S-05 obejmuje ewidencję ukończenia oraz odbiór błędu i odzyskania działani
 - **Unknowns:**
   - Z którego źródła i jak często pobierać dane nowych emisji? Do ustalenia podczas planowania. Owner: użytkownik i osoba implementująca. Block: no.
 - **Risk:** Niekompletne warunki emisji mogą skutkować błędną wyceną zakupu.
-- **Status:** ready
+- **Status:** done
 
 Przenieść istniejący katalog z JSON do bazy danych i korzystać z niego w formularzu oraz przy walidacji zakupu. Cyklicznie sprawdzać publikacje na nowy miesiąc. Dla każdej brakującej emisji zapisać jej nazwę, oprocentowanie pierwszego roku i zasady oprocentowania w kolejnych latach, w tym marżę dodawaną do inflacji.
 
@@ -286,3 +286,4 @@ Priorytet szybkiego uruchomienia nie usuwa żadnego wymagania koniecznego z PRD.
 - **S-03: Użytkownik otwiera własny zakup, poprawia dane i po zapisie widzi aktualne odsetki oraz podsumowanie.** — Archived 2026-11-20 → `context/archive/2026-11-20-edit-purchase-and-refresh-portfolio/`. Lesson: —.
 - **S-04: Użytkownik zawęża własną listę zakupów według daty zakupu i wraca do pełnej listy.** — Archived 2026-11-20 → `context/archive/2026-11-20-filter-purchases-by-date/`. Lesson: —.
 - **S-05: Użytkownik widzi stan na dziś po automatycznej aktualizacji inflacji i wycen, a przy awarii rozpoznaje nieaktualny lub niepełny wynik.** — Archived 2026-11-21 → `context/archive/2026-11-21-automatically-current-portfolio/`. Lesson: —.
+- **S-07: Użytkownik może wybrać nową emisję ROS, EDO lub ROD i zapisać jej zakup po automatycznym uzupełnieniu katalogu.** — Archived 2026-11-22 → `context/archive/2026-11-21-automatically-current-bond-catalog/`. Lesson: —.
