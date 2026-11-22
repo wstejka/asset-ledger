@@ -170,9 +170,10 @@ export function createReleaseDatabase(environment, connection, run = runReleaseC
   };
 
   const query = async (sql) => {
-    const result = await json(["db", "query", sql], "Supabase release query");
-    assert.ok(Array.isArray(result?.rows), "Supabase release query did not return rows.");
-    return result.rows;
+    // Agent auto-detection differs between local terminals and Workers Builds.
+    const rows = await json(["db", "query", sql, "--agent", "no"], "Supabase release query");
+    assert.ok(Array.isArray(rows), "Supabase release query did not return a JSON array of rows.");
+    return rows;
   };
   const migrationPlan = async (files) => {
     const pending = pendingReleaseMigrations(files, await json(["migration", "list"], "Supabase migration history"));

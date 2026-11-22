@@ -84,7 +84,8 @@ test("a release agrees on its pending files, applies without Vault, and reads ba
       return JSON.stringify(pushResult(pending, dryRun));
     }
     commands.push("schema");
-    return JSON.stringify({ rows: [portfolioChecks] });
+    assert.deepEqual(args.slice(3, 5), ["--agent", "no"]);
+    return JSON.stringify([portfolioChecks]);
   });
 
   await assert.rejects(database.applyMigrations(files, []), /changed after approval/);
@@ -98,7 +99,7 @@ test("catalog readback only applies when the reviewed SHA carries the respective
   let query;
   const database = createReleaseDatabase("preview", pool, async (_command, args) => {
     query = args[2];
-    return JSON.stringify({ rows: [portfolioChecks] });
+    return JSON.stringify([portfolioChecks]);
   });
   await database.assertPortfolioSchema(files);
   assert.ok(!query.includes("bond_catalog"));
