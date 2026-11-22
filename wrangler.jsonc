@@ -24,7 +24,7 @@
     "preview": {
       "name": "asset-ledger-preview",
       "workers_dev": true,
-      "preview_urls": true,
+      "preview_urls": false,
       "vars": {
         "APP_ENV": "preview",
         "APP_ORIGIN": "https://asset-ledger-preview.wstejka-936.workers.dev",
