@@ -833,7 +833,9 @@ order by issue;
 
 select attempt_id, scheduled_at, valuation_date, status, source_outcome, dataset_version
 from portfolio_jobs.portfolio_job_runs
-where scheduled_at = timestamptz '<approved valuation cron minute UTC>';
+where scheduled_at >= timestamptz '<approved valuation cron minute UTC>'
+  and scheduled_at < timestamptz '<approved valuation cron minute UTC>' + interval '1 minute'
+order by scheduled_at;
 
 select issue, valuation_date, valuation_status, engine_version, dataset_version, interest_pln
 from public.purchases

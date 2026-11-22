@@ -4,7 +4,7 @@ import { fileURLToPath, URL } from "node:url";
 import { localProcessEnvironment, supervise } from "./local-process-supervisor.mjs";
 import { withIsolatedCatalogSupabase } from "./isolated-catalog-supabase.mjs";
 
-const through = "20261121180002_bond_catalog_import_runs.sql";
+const through = "20261122130500_preserve_catalog_coverage_findings.sql";
 const testScript = fileURLToPath(import.meta.url);
 const fixtures = new URL("./fixtures/bond-catalog-import/", import.meta.url);
 
@@ -47,7 +47,13 @@ async function runWorkerd({ url, key, token }) {
       return response.json();
     };
     const initial = await scenario();
+    assert.equal(initial.result.news, "recognized");
     assert.deepEqual(initial.result.issues, [{ month: "2026-11", issue: "EDO1136", outcome: "unchanged" }]);
+    assert.deepEqual((await scenario("outside-news")).result.offers, initial.result.offers);
+    assert.equal((await scenario("broken-news")).result.news, "format_changed");
+    const heading = await scenario("heading-news");
+    assert.equal(heading.result.news, "recognized");
+    assert.deepEqual(heading.result.offers.at(-1), { month: "2026-12-01", issues: ["EDO1236", "ROS1232"] });
     const early = await scenario("early");
     assert.deepEqual(
       early.result.issues.filter(({ month }) => month === "2026-12"),
@@ -64,6 +70,10 @@ async function runWorkerd({ url, key, token }) {
       ["review", "review"],
     );
     assert.equal(issueOutcome(await scenario("present"), "EDO1236"), "unchanged");
+    const badLink = await scenario("bad-mf-link");
+    assert.equal(badLink.result.mf, "recognized");
+    assert.equal(issueOutcome(badLink, "EDO1236"), "unchanged");
+    assert.equal(issueOutcome(badLink, "ROS1232"), "format_changed");
     assert.equal(issueOutcome(await scenario("conflict"), "EDO1236"), "conflict");
     assert.equal((await scenario("format")).result.mf, "format_changed");
     assert.equal((await scenario("network")).result.mf, "unavailable");
@@ -125,6 +135,42 @@ async function verify() {
       appCanPublish: false,
       jobCanPublish: false,
     });
+    const coverage = () =>
+      JSON.parse(
+        sql(`
+      select jsonb_build_object('status',status,'issue',issues->0)
+      from bond_catalog.import_coverage where sale_month = date '2027-01-01';
+    `),
+      );
+    function recordJanuaryResult(outcome, rate) {
+      sql(`
+        do $$
+        declare
+          r uuid := public.start_bond_catalog_run('scheduled', timestamptz '2027-01-04T06:00:00Z', date '2027-01-01');
+          letter jsonb;
+        begin
+          perform public.record_bond_catalog_discovery(r, 'recognized', 'recognized', '[{"month":"2027-01-01","issues":["EDO0137"]}]');
+          if '${outcome}' = 'verified' then
+            select evidence into strict letter from bond_catalog.import_results where issue = 'EDO0137' and outcome = 'published';
+            letter := jsonb_set(letter, '{firstYearRate}', to_jsonb('${rate ?? ""}'::text));
+          end if;
+          perform public.record_bond_catalog_issue(r, date '2027-01-01', 'EDO0137', '${outcome}', null, letter);
+          perform public.finish_bond_catalog_run(r, 'completed');
+        end $$;
+      `);
+    }
+    recordJanuaryResult("verified", "5.75");
+    for (const outcome of ["unavailable", "waiting_for_letter", "format_changed"]) {
+      recordJanuaryResult(outcome);
+      const { status, issue } = coverage();
+      assert.equal(status, "incomplete");
+      assert.equal(issue.latestOutcome, outcome);
+      assert.equal(issue.latestDefinitiveOutcome, "conflict");
+    }
+    recordJanuaryResult("verified", "5.35");
+    assert.equal(coverage().status, "complete");
+    assert.equal(coverage().issue.latestDefinitiveOutcome, "unchanged");
+
     const reject = await fetch(url + "/rpc/start_bond_catalog_run", {
       method: "POST",
       headers: { Authorization: "Bearer " + jwt("authenticated"), "Content-Type": "application/json" },

@@ -26,6 +26,7 @@ const marchOffers = `<h2>Oferta na marzec 2027 r.</h2>
 const decemberNews = `<div class="article-box__listing"><div class="article-box">
 <p>Z dniem 1 grudnia 2026 r. rozpoczyna się sprzedaż obligacji: EDO1236, ROS1232</p>
 </div></div>`;
+const decemberHeadline = "Z dniem 1 grudnia 2026 r. rozpoczyna się sprzedaż obligacji: EDO1236, ROS1232";
 const noNews = `<div class="article-box__listing"><p>Informacje o oszczędzaniu</p></div>`;
 const officialOperatorUri = "https://www.gov.pl/attachment/33333333-3333-3333-3333-333333333333";
 
@@ -54,12 +55,33 @@ export default {
           case "present":
           case "conflict":
             return html(decemberOffers);
+          case "bad-mf-link":
+            return html(
+              decemberOffers.replace("/attachment/22222222-2222-2222-2222-222222222222", "/web/finanse/aktualnosci"),
+            );
           default:
             return html(novemberOffers);
         }
       }
       if (target.origin === "https://www.obligacjeskarbowe.pl" && target.pathname === "/") {
-        return html(scenario === null || scenario === "gap" ? noNews : decemberNews);
+        switch (scenario) {
+          case null:
+          case "gap":
+          case "bad-mf-link":
+            return html(noNews);
+          case "outside-news":
+            return html(
+              noNews + "<aside><p>Z dniem 1 grudnia 2026 r. rozpoczyna się sprzedaż obligacji: EDO1236</p></aside>",
+            );
+          case "heading-news":
+            return html(`<div class="article-box__listing">
+              <div class="article-box">Informacje o oszczędzaniu</div><h3>${decemberHeadline}</h3>
+            </div>`);
+          case "broken-news":
+            return html(decemberNews.replace(": EDO1236, ROS1232", ""));
+          default:
+            return html(decemberNews);
+        }
       }
       if (target.pathname === "/listy-emisyjne/") {
         const issue = target.searchParams.get("id");

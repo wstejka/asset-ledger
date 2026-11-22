@@ -1,6 +1,6 @@
 # Recover an issue after a missed catalog run
 
-Check the private `bond_catalog.import_coverage` view in the target project's SQL editor. It lists unresolved months and the last outcome for each known issue. `import_runs` records the outcomes of both source checks. `import_results` links each issue outcome to its run and includes document evidence when available.
+Check the private `bond_catalog.import_coverage` view in the target project's SQL editor. It shows `latestOutcome` for the most recent attempt and `latestDefinitiveOutcome` for the most recent publication, comparison or review. A temporary fetch or format failure leaves an earlier conflict or review visible. `import_runs` records the outcomes of both source checks. `import_results` links each issue outcome to its run and includes document evidence when available.
 
 ```sql
 select sale_month, status, issues

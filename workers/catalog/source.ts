@@ -1,3 +1,5 @@
+import { ELEMENT_NODE, parse, renderSync, type DocumentNode } from "ultrahtml";
+import { querySelectorAll } from "ultrahtml/selector";
 import { isCalendarDate } from "../../src/lib/bonds/calendar.ts";
 import { MAX_LETTER_BYTES } from "./letters.ts";
 
@@ -51,7 +53,7 @@ export class CatalogSourceError extends Error {
 
 interface AdvertisedIssue {
   issue: string;
-  letterUrl?: string;
+  letterLink?: { url: string } | { error: "format_changed" };
   firstYearRate?: string;
   margin?: string;
 }
@@ -209,6 +211,21 @@ function normalizeOfferRate(value: string) {
   return value.includes(",") ? value.replace(/0+$/u, "").replace(/,$/u, "").replace(",", ".") : value;
 }
 
+function mfLetterLink(links: ReturnType<typeof htmlAnchors>, month: string): AdvertisedIssue["letterLink"] {
+  const link = links.at(0);
+  if (!link) return undefined;
+  const label = /^([\p{L}]+) (\d{4}) List emisyjny/iu.exec(link.text);
+  if (links.length > 1 || !label) return { error: "format_changed" };
+  try {
+    if (monthOf(label[1], label[2], monthNames) === month) {
+      return { url: resolveLink(link.href, mfOffer).href };
+    }
+  } catch (error) {
+    if (!(error instanceof CatalogSourceError)) throw error;
+  }
+  return { error: "format_changed" };
+}
+
 export function parseMfOffer(html: string): MonthlyOffer {
   const plain = htmlText(html);
   const heading = /Oferta na ([\p{L}]+) (\d{4}) r\./iu.exec(plain);
@@ -224,11 +241,6 @@ export function parseMfOffer(html: string): MonthlyOffer {
     month,
     issues: codes.map((issue, index) => {
       const matching = links.filter(({ text }) => uniqueCodes(text).includes(issue));
-      if (matching.length > 1) throw new CatalogSourceError("format_changed");
-      const link = matching.at(0);
-      const label = link ? /^([\p{L}]+) (\d{4}) List emisyjny/iu.exec(link.text) : null;
-      if (link && (!label || monthOf(label[1], label[2], monthNames) !== month))
-        throw new CatalogSourceError("format_changed");
       const start = sales[1].indexOf(issue) + issue.length;
       const next = codes.at(index + 1);
       const description = sales[1].slice(start, next ? sales[1].indexOf(next, start) : undefined);
@@ -238,7 +250,7 @@ export function parseMfOffer(html: string): MonthlyOffer {
       const margin = /marży w wysokości (\d{1,4}(?:,\d{1,6})?)\s*%/iu.exec(description);
       return {
         issue,
-        letterUrl: link && resolveLink(link.href, mfOffer).href,
+        letterLink: mfLetterLink(matching, month),
         firstYearRate: first ? normalizeOfferRate(first[1]) : undefined,
         margin: margin ? normalizeOfferRate(margin[1]) : undefined,
       };
@@ -247,13 +259,15 @@ export function parseMfOffer(html: string): MonthlyOffer {
 }
 
 export function parseEarlyOffers(html: string): MonthlyOffer[] {
-  if (!/\bclass=["'][^"']*\barticle-box__listing\b/iu.test(html)) throw new CatalogSourceError("format_changed");
+  const document = parse(html) as DocumentNode;
+  const listings = querySelectorAll(document, ".article-box__listing").filter((node) => node.type === ELEMENT_NODE);
+  if (!listings.length) throw new CatalogSourceError("format_changed");
+  const announcements = listings.flatMap((listing) => listing.children);
   const result = new Map<string, MonthlyOffer>();
-  const announcements = html.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/giu);
-  for (const [, paragraph] of announcements) {
-    const line = htmlText(paragraph);
-    if (!/^Z dniem\b.*rozpoczyna się sprzedaż obligacji/iu.test(line)) continue;
-    const match = /^Z dniem (\d{1,2}) ([\p{L}]+) (\d{4}) r\. rozpoczyna się sprzedaż obligacji\s*:(.+)$/iu.exec(line);
+  for (const announcement of announcements) {
+    const line = htmlText(renderSync(announcement));
+    if (!/\brozpoczyna się sprzedaż obligacji\b/iu.test(line)) continue;
+    const match = /\bZ dniem (\d{1,2}) ([\p{L}]+) (\d{4}) r\. rozpoczyna się sprzedaż obligacji\s*:(.+)$/iu.exec(line);
     if (!match) throw new CatalogSourceError("format_changed");
     const month = monthOf(match[2], match[3], monthGenitives);
     if (!isCalendarDate(`${month}-${match[1].padStart(2, "0")}`)) throw new CatalogSourceError("format_changed");

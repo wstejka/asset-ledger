@@ -167,8 +167,10 @@ async function inspectScheduledIssue(
     return { status: "review", reason: "source_disagreement" };
   }
   const advertised = mfIssues.find(({ issue }) => issue === expected.issue);
+  const letterLink = advertised?.letterLink;
+  if (letterLink && "error" in letterLink) return { status: letterLink.error };
   try {
-    const link = advertised?.letterUrl ?? (await issueLetterUrl(request, expected.issue))?.href;
+    const link = letterLink?.url ?? (await issueLetterUrl(request, expected.issue))?.href;
     if (!link) return { status: "waiting_for_letter" };
     const result = await inspectOfficialLetter(link, expected, { request, verify });
     if (
