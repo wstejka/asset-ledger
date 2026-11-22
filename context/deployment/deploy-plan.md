@@ -740,3 +740,104 @@ For S-05, start at step 3 and leave both heartbeat bindings unset. Steps 1–2, 
 The heartbeat is a POST with the Warsaw valuation date after the publication RPC succeeds. It contains no purchase data, user identifier, run ID or Supabase credential. A failure or misconfiguration appears in the `portfolio_job` log and leaves the database completion available for diagnosis. Use the attempt ID and number to correlate records. In local workerd, record representative purchase volume, wall time, sampled CPU and memory, and the logged subrequest count. Use native invocation CPU and wall time plus the memory metric when reviewing hosted performance. [Local profiling tools](https://developers.cloudflare.com/workers/observability/dev-tools/) · [Hosted metrics](https://developers.cloudflare.com/workers/observability/metrics-and-analytics/)
 
 GitHub's public profile did not expose an email, and the email-list API required an additional user scope. That read was not used as email verification, and no scope was added solely for this documentation step.
+
+## S-07 preview catalog rehearsal
+
+Use the fixed preview project `uuzarnpwhugwbqymxxoz` and three Workers in account `936a9645b96bf09e856bc35ab042e058`. The stable `asset-ledger-preview` stays behind Cloudflare Access. The `asset-ledger-jobs-preview` and `asset-ledger-catalog-preview` Workers have no public script endpoint, Version URLs, routes or domains. Reserve the shared preview after the S-05 rehearsal is handed over. Confirm all preview purchases are synthetic because S-05 recalculates the whole preview portfolio. Record the current app and job deployment IDs, route and Access settings, schedule lists and secret **names**. Stop if a concurrent S-05 run or manual check still needs the environment. Production activation remains part of S-06.
+
+### Prepare compatible versions
+
+1. In the S-07 worktree, record the reviewed source SHA and any reviewed uncommitted release diff. Run the three preview dry-runs below. The app's generated config already names preview. Its checked-in build check expects the ordinary preview Version URL setting. After that check, create a sibling release config that overrides only `preview_urls` to `false` so the upload retains the existing protection. Keep the preview stable origin, assets path and `workers_dev` setting. Dry-run the override before using it and retain the matching source/bundle identity.
+
+   ```sh
+   CLOUDFLARE_ENV=preview npm run build
+   npm run check:worker-build -- preview
+   node --input-type=module <<'JS'
+   import { readFileSync, writeFileSync } from "node:fs";
+   import assert from "node:assert/strict";
+   const config = JSON.parse(readFileSync("dist/server/wrangler.json", "utf8"));
+   assert.equal(config.name, "asset-ledger-preview");
+   assert.equal(config.vars.APP_ENV, "preview");
+   assert.equal(config.vars.EXPECTED_SUPABASE_PROJECT_REF, "uuzarnpwhugwbqymxxoz");
+   assert.equal(config.workers_dev, true);
+   writeFileSync("dist/server/s07-protected-preview.json", JSON.stringify({ ...config, preview_urls: false }));
+   JS
+   npx wrangler deploy --config dist/server/s07-protected-preview.json --dry-run
+   npx wrangler deploy --config workers/jobs/wrangler.jsonc --env preview --dry-run
+   npx wrangler deploy --config workers/catalog/wrangler.jsonc --env preview --dry-run
+   ```
+
+2. Link to the exact preview ref in the release workspace. Confirm `ref` in `supabase/.temp/linked-project.json` matches the preview project. Check the remote migration list and run `npx supabase db push --linked --project-ref uuzarnpwhugwbqymxxoz --dry-run`. Audit purchase codes against the frozen JSON seed as required by the S-07 membership migration and record only aggregate findings. Apply the reviewed additive preview migrations in timestamp order. Verify the migration list, the 389 seed rows and historical exceptions, and the `get_bond_catalog` shape and access for the authenticated app and the portfolio job role. Neither imported issues nor the operator write path may be enabled before both consumers support the database catalog.
+
+3. Deploy the protected preview app config and canonical disabled preview jobs config. Verify the exact deployed versions, an anonymous redirect to Access, an authenticated read of the seeded catalog, and scoped read access to `get_bond_catalog` for the portfolio job. Record this catalog-compatible app/jobs version pair as the rollback target. With the baseline verified, deploy a separately tagged version of the same reviewed app build for the rehearsal and confirm its version ID differs from the rollback target. Verify Access and the authenticated read again. The jobs rehearsal deployment will get its own version when enabled. A stored copy of the earlier JSON-only app/jobs pair is insufficient after any database-only issue has been published. Provision the disabled catalog Worker with its canonical preview config. Record the secret names on both disabled job Workers before adding rehearsal bindings. Keep operator publication disabled until the compatible pair and protections are verified.
+
+### Run the hosted catalog and valuation checks
+
+1. Pick a UTC minute for the live catalog run, a later minute for the controlled recovery if needed, and a subsequent minute for valuation on a Warsaw date with no completed S-05 run. Read the registry before reserving that date. Leave up to 15 minutes per schedule change for propagation. Use day/month-specific expressions `minute hour day month *` only during the rehearsal. Record UTC and Warsaw timestamps. Reserve enough time to compare the final snapshot and rehearse rollback on that same Warsaw date. Leave heartbeat and the S-05 fault injection unset. Supply the public preview API key and project URL to the two Workers with separate short-lived JWTs for `asset_ledger_catalog_job` and `asset_ledger_portfolio_job`. Use the authorized local secret-input procedure and make sure the JWTs remain valid through their intended windows. Keep JWTs and signing material out of commands, logs, screenshots and repository evidence.
+
+2. Temporarily deploy the **canonical catalog entry point** to preview with the approved cron and enabled flag. Use the same command with `--dry-run` before upload. In commands below, each schedule/minute variable is the value from the release worksheet, and each secrets-file variable is a path to the local credential input.
+
+   ```sh
+   npx wrangler deploy --config workers/catalog/wrangler.jsonc --env preview \
+     --triggers "$s07_live_cron" --var "CATALOG_ENABLED:true" --secrets-file "$s07_catalog_secrets"
+   ```
+
+   Read back the trigger and check that the actual invocation wrote a durable `scheduled` run. Match `observed_at` to the approved trigger minute, and confirm both source statuses are `recognized`. For the November offer checked during local preparation, the three issue results should be `unchanged` with verified PDF digests because the issues are already in the seed. When the official offer changes, compare the registry to that offer as it actually existed at invocation. An empty or merely completed job is insufficient evidence of source retrieval.
+
+3. If the official cron only sees seeded issues or issues whose sale has not begun, use **synthetic ROS0822** in this isolated preview. First verify it is absent from both catalog and purchases. Leave the canonical Worker disabled with empty schedules during the planned interruption and check that the missed minute produced no import attempt. Next deploy the scheduled-only [recovery fixture](../../scripts/fixtures/bond-catalog-preview/worker.ts) as a temporary version of the same catalog preview Worker. It accepts scheduled timestamps within the configured UTC minute against the fixed preview database. Set that minute in `YYYY-MM-DDTHH:mm:00.000Z` format. It reads the hash-pinned official ROS1132 letter, changes only the fixture identity in memory and calls the ordinary operator recovery path. It has no HTTP handler. The resulting name and evidence visibly identify a synthetic preview issue and make no historical claim about ROS0822.
+
+   ```sh
+   npx wrangler deploy scripts/fixtures/bond-catalog-preview/worker.ts \
+     --config workers/catalog/wrangler.jsonc --env preview \
+     --triggers "$s07_fixture_cron" --var "CATALOG_ENABLED:true" \
+     --var "CATALOG_PREVIEW_FIXTURE_AT:$s07_fixture_utc" --secrets-file "$s07_catalog_secrets"
+   ```
+
+   Record the fixture's operator run IDs, initial `published` and repeated `unchanged` outcomes, and exactly one catalog row for ROS0822. Its month can remain a `gap` with a recovered issue because the fixture establishes one issue, and no complete historical offer was established. Restore the canonical disabled catalog Worker as soon as the results are captured and remove its rehearsal bindings as described in cleanup below. For real missing months use the [operator recovery instructions](../../workers/catalog/README.md) with the official letter and the same checks, with a write only after the target and catalog readers are confirmed.
+
+4. Through the protected preview app, find the database-only issue and save a synthetic purchase before the valuation trigger. For ROS0822 choose a purchase date in August 2016 on or after its first sale day. Check suggested terms and the successful POST, authenticated GET and SSR. Record dates and whether the synthetic values matched. Exclude private balances and cookies from the evidence. Temporarily enable S-05 using the compatible preview jobs build and a fresh scoped portfolio JWT.
+
+   ```sh
+   npx wrangler deploy --config workers/jobs/wrangler.jsonc --env preview \
+     --triggers "$s07_valuation_cron" --var "JOBS_ENABLED:true" --secrets-file "$s07_jobs_secrets"
+   ```
+
+   Verify a `completed` run for that Warsaw valuation date and capture the GUS source outcome and lease attempt ID. For the exact synthetic purchase, compare the persisted snapshot to GET and SSR, including valuation date, status, engine version, CPI dataset version and calculated amount. Use the known saved synthetic purchase ID as the filter. A POST-created snapshot alone does not demonstrate that S-05 valued the new issue. Keep the fixture and its purchase intact for the following rollback check and consolidated owner acceptance.
+
+### Return to the compatible pair and clean up
+
+Stop scheduling first and wait for the preview attempts to finish or expire. Redeploy the canonical jobs and catalog preview configs with empty schedules and their runtime enable flags false. Remove `SUPABASE_JOB_JWT` on jobs and `SUPABASE_CATALOG_JWT` on catalog using their exact preview configurations if still present. Compare the secret names with the disabled baseline and remove any `SUPABASE_URL` and `SUPABASE_KEY` bindings added for the rehearsal. Preserve bindings that existed before it. Remove temporary local inputs under the approved secret-handling procedure. A subsequent deployment alone does not delete omitted secrets. Read back both empty schedules after propagation, both no-route/no-domain settings, disabled Version URLs and `workers.dev`, the baseline secret inventories and the absence of test/fault/heartbeat flags.
+
+Roll back the app and S-05 Worker to the prepared catalog-compatible version IDs with the schedules empty.
+
+```sh
+npx wrangler rollback "$s07_compatible_app_version" --config dist/server/s07-protected-preview.json
+npx wrangler rollback "$s07_compatible_jobs_version" --config workers/jobs/wrangler.jsonc --env preview
+```
+
+Read back the active versions, secret and route settings, app Access and Version URL state again. Confirm the same catalog-only purchase remains readable and its latest valuation agrees with the data; the procedure leaves the DB migrations, catalog row, purchase and job history in place. If rollback reintroduces any rehearsal binding or trigger, restore the disabled configuration and remove it before returning preview. Retain the protected synthetic data through owner acceptance. Any later cleanup is limited to the S-07 fixture created for the rehearsal and must preserve existing purchases and run history. [Cloudflare schedules readback](https://developers.cloudflare.com/api/resources/workers/subresources/scripts/subresources/schedules/methods/get/) · [Worker rollback limits](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)
+
+Use read-only SQL in the linked preview workspace for registry and purchase evidence. Substitute the approved timestamps and the exact synthetic purchase ID before running. Keep the raw response in the authorized session and record only the required identifiers and match results.
+
+```sql
+select id, mode, observed_at, outcome, mf_status, news_status
+from bond_catalog.import_runs
+where observed_at >= timestamptz '<rehearsal start UTC>'
+order by observed_at;
+
+select run_id, sale_month, issue, outcome, reason,
+       evidence ->> 'letterSha256' as letter_sha256
+from bond_catalog.import_results
+where run_id = '<catalog or recovery run UUID>'
+order by issue;
+
+select attempt_id, scheduled_at, valuation_date, status, source_outcome, dataset_version
+from portfolio_jobs.portfolio_job_runs
+where scheduled_at = timestamptz '<approved valuation cron minute UTC>';
+
+select issue, valuation_date, valuation_status, engine_version, dataset_version, interest_pln
+from public.purchases
+where id = '<S-07 synthetic purchase UUID>';
+```
+
+Record the exact migration IDs, app/jobs/catalog version IDs, source SHA or reviewed worktree fingerprint, both schedule readbacks, durable run IDs, synthetic comparison results and recovery outcome in the [S-07 verification record](../changes/automatically-current-bond-catalog/verification.md).
