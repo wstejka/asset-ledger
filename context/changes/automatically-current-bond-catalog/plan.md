@@ -223,7 +223,7 @@ Stosować addytywne migracje w kolejności po S-05. Rejestrować brakujące hist
 
 - [Research](research.md) · [Roadmapa S-07](../../foundation/roadmap.md#L185) · [Issue #10](https://github.com/wstejka/asset-ledger/issues/10)
 - [Reguły i dowody F-01](../../../docs/reference/bond-calculation-rules.md#L405) · [Kontrakty zakupów i zadań](../../../docs/reference/contract-surfaces.md#L53)
-- [Plan S-05](../automatically-current-portfolio/plan.md) · [Próba preview S-05](../../deployment/deploy-plan.md#L726)
+- [Plan S-05](../../archive/2026-11-21-automatically-current-portfolio/plan.md) · [Próba preview S-05](../../deployment/deploy-plan.md#s-05-preview-cron-rehearsal)
 
 ## Progress
 
@@ -249,7 +249,7 @@ Stosować addytywne migracje w kolejności po S-05. Rejestrować brakujące hist
 
 #### Manual
 
-- [ ] 2.3 Właściciel sprawdza instrukcję odzyskiwania i potwierdza w rejestrze, że wiadomo, której emisji dotyczy oczekiwanie, brak dokumentu lub konflikt.
+- [x] 2.3 Właściciel sprawdza instrukcję odzyskiwania i potwierdza w rejestrze, że wiadomo, której emisji dotyczy oczekiwanie, brak dokumentu lub konflikt.
 
 ### Phase 3: Integracja aplikacji i S-05
 
@@ -260,15 +260,17 @@ Stosować addytywne migracje w kolejności po S-05. Rejestrować brakujące hist
 
 #### Manual
 
-- [ ] 3.3 Właściciel dodaje zakup historyczny i zakup z nowej emisji. Potwierdza ręczne stawki dla historycznej pozycji, edytowalne wartości domyślne dla nowej i zachowanie zapisanych stawek przy otwarciu edycji.
+- [x] 3.3 Właściciel dodaje zakup historyczny i zakup z nowej emisji. Potwierdza ręczne stawki dla historycznej pozycji, edytowalne wartości domyślne dla nowej i zachowanie zapisanych stawek przy otwarciu edycji.
 
 ### Phase 4: Próba preview i przełączenie
 
 #### Automated
 
-- [x] 4.1 Odczyt konfiguracji i trwałego rejestru potwierdza rzeczywiste uruchomienie katalogu przez cron w preview, wyniki pobrań z oficjalnych źródeł oraz brak publicznego wyzwalacza. Po przywróceniu ustawień katalogowy harmonogram jest pusty, a dostępy użyte wyłącznie do próby są usunięte.
-- [x] 4.2 Na odizolowanym preview potwierdzono wdrożenie zgodnych wersji aplikacji i Workera S-05 przed publikacją próbnej emisji, zakup oraz dzienną wycenę dla tej pozycji i poprawny odczyt po próbie rollbacku do zgodnej pary.
+- [x] 4.1 Odczyt konfiguracji i trwałego rejestru potwierdza rzeczywiste uruchomienie katalogu przez cron w preview, wyniki pobrań z oficjalnych źródeł oraz brak publicznego wyzwalacza. Po przywróceniu ustawień katalogowy harmonogram jest pusty, a dostępy użyte wyłącznie do próby są usunięte. — 6d41418
+- [x] 4.2 Na odizolowanym preview potwierdzono wdrożenie zgodnych wersji aplikacji i Workera S-05 przed publikacją próbnej emisji, zakup oraz dzienną wycenę dla tej pozycji i poprawny odczyt po próbie rollbacku do zgodnej pary. — 6d41418
 
 #### Manual
 
-- [ ] 4.3 Właściciel potwierdza przebieg od wyboru emisji obecnej wyłącznie w bazie do zgodnej wyceny w widoku i w dziennym zadaniu, a także czytelność instrukcji odzyskiwania bez kasowania zakupów.
+- [x] 4.3 Właściciel potwierdza przebieg od wyboru emisji obecnej wyłącznie w bazie do zgodnej wyceny w widoku i w dziennym zadaniu, a także czytelność instrukcji odzyskiwania bez kasowania zakupów.
+
+Odbiór ręczny punktów 2.3, 3.3 i 4.3 potwierdzony przez właściciela 22 listopada 2026.

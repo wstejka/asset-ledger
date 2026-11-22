@@ -1,9 +1,9 @@
 ---
 change_id: automatically-current-bond-catalog
 title: Automatycznie aktualny katalog emisji
-status: implementing
+status: implemented
 created: 2026-11-21
-updated: 2026-11-21
+updated: 2026-11-22
 archived_at: null
 ---
 
