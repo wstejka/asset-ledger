@@ -3,7 +3,7 @@ import Portfolio from "@/components/portfolio/Portfolio";
 import type { PortfolioInitialState } from "@/components/hooks/usePortfolio";
 import Layout from "@/layouts/Layout.astro";
 import { selectValuationDate } from "@/lib/bonds/calendar";
-import { getPurchases, loadPurchaseCalculationContext, PurchaseSessionInvalid } from "@/lib/services/purchases";
+import { getPurchases, PurchaseSessionInvalid } from "@/lib/services/purchases";
 
 const { user, supabase } = Astro.locals;
 if (!user || !supabase) return Astro.redirect("/auth/signin");
@@ -17,7 +17,7 @@ const initial: PortfolioInitialState = {
 };
 
 try {
-  initial.list = await getPurchases(supabase, await loadPurchaseCalculationContext(supabase, instant));
+  initial.list = await getPurchases(supabase, instant);
 } catch (error) {
   initial.error = error instanceof PurchaseSessionInvalid ? "session" : "read";
 }

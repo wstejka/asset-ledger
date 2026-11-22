@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type ComponentProps, type SubmitEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentProps, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
-import catalog from "@/data/bond-issues.json";
-import { getBondIssue } from "@/lib/bonds/validation";
+import { bondCatalogLookup } from "@/lib/bonds/catalog";
 import {
   draftFromPurchase,
+  draftWithIssue,
   makeSubmission,
   reconcilePurchaseEdit,
   sendPurchase,
@@ -15,7 +15,7 @@ import {
 } from "@/lib/portfolio-client";
 import { formatPortfolioDate } from "@/lib/portfolio-format";
 import { cn } from "@/lib/utils";
-import type { PurchaseEdit, PurchaseList, PurchaseSubmission, ValuedPurchase } from "@/types";
+import type { BondIssue, PurchaseEdit, PurchaseList, PurchaseSubmission, ValuedPurchase } from "@/types";
 
 const emptyDraft: PurchaseDraft = { issue: "", purchaseDate: "", quantity: "", firstYearRate: "", margin: "" };
 const fieldLabels = {
@@ -25,10 +25,6 @@ const fieldLabels = {
   firstYearRate: "Oprocentowanie pierwszego roku",
   margin: "Marża",
 } satisfies Record<PurchaseFormField, string>;
-const issues = [...catalog.issues].sort(
-  (a, b) => b.saleStart.localeCompare(a.saleStart) || a.issue.localeCompare(b.issue),
-);
-
 interface Notice {
   message: string;
   fields?: FieldErrors;
@@ -37,6 +33,9 @@ interface Notice {
 interface Props {
   purchase?: ValuedPurchase;
   today: string;
+  issues: readonly BondIssue[];
+  catalogReady: boolean;
+  catalogLoading: boolean;
   sessionExpired: boolean;
   onSessionExpired: () => void;
   onSaved: (result?: "confirmed" | "matches") => void;
@@ -59,6 +58,9 @@ const fieldClass =
 export default function PurchaseForm({
   purchase,
   today,
+  issues,
+  catalogReady,
+  catalogLoading,
   sessionExpired,
   onSessionExpired,
   onSaved,
@@ -77,11 +79,35 @@ export default function PurchaseForm({
   const form = useRef<HTMLFormElement>(null);
   const issueInput = useRef<HTMLInputElement>(null);
   const summary = useRef<HTMLParagraphElement>(null);
-  const issue = getBondIssue(draft.issue.trim().toUpperCase());
+  const lastSelectedIssue = useRef("");
+  const focusedIssue = useRef(false);
+  const catalog = useMemo(() => bondCatalogLookup(issues), [issues]);
+  const orderedIssues = useMemo(
+    () => issues.toSorted((a, b) => b.saleStart.localeCompare(a.saleStart) || a.issue.localeCompare(b.issue)),
+    [issues],
+  );
+  const issue = catalog.get(draft.issue.trim().toUpperCase());
+
+  function changeField(name: PurchaseFormField, value: string) {
+    if (name === "issue" && !purchase && catalogReady) {
+      const next = catalog.get(value.trim().toUpperCase());
+      if (next && next.issue !== lastSelectedIssue.current) {
+        lastSelectedIssue.current = next.issue;
+        setDraft((previous) => draftWithIssue(previous, value, next));
+        return;
+      }
+    }
+    setDraft((previous) => ({ ...previous, [name]: value }));
+  }
 
   useEffect(() => {
-    issueInput.current?.focus();
-  }, []);
+    if (!catalogReady || focusedIssue.current) return;
+    focusedIssue.current = true;
+    const formId = purchase ? "edytuj-zakup" : "dodaj-zakup";
+    if (document.activeElement === document.body || document.activeElement?.getAttribute("aria-controls") === formId) {
+      issueInput.current?.focus();
+    }
+  }, [catalogReady, purchase]);
 
   useEffect(() => {
     if (!notice) return;
@@ -95,7 +121,8 @@ export default function PurchaseForm({
 
     let attempt = uncertain;
     if (!attempt) {
-      const validated = validatePurchaseDraft(draft, today);
+      if (!catalogReady) return;
+      const validated = validatePurchaseDraft(draft, today, catalog);
       if (!validated.input) {
         setNotice({ message: "Popraw dane zakupu.", fields: validated.errors });
         return;
@@ -241,7 +268,7 @@ export default function PurchaseForm({
           id={id}
           value={draft[name]}
           onChange={(event) => {
-            setDraft({ ...draft, [name]: event.target.value });
+            changeField(name, event.target.value);
           }}
           className={fieldClass}
           aria-invalid={Boolean(error)}
@@ -271,13 +298,18 @@ export default function PurchaseForm({
       method="post"
       noValidate
       aria-labelledby="purchase-form-title"
-      aria-busy={pending !== null}
+      aria-busy={pending !== null || catalogLoading}
       onSubmit={submit}
       className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
     >
       <h2 id="purchase-form-title" className="text-lg font-semibold">
         {purchase ? "Edytuj zakup" : "Nowy zakup"}
       </h2>
+      {!catalogReady && !catalogLoading && !sessionExpired && !uncertain && !editBlocked && (
+        <p role="status" className="mt-3 text-sm text-slate-700">
+          Ponów odczyt portfela, aby wczytać katalog emisji.
+        </p>
+      )}
       {notice && (
         <p
           ref={summary}
@@ -296,6 +328,7 @@ export default function PurchaseForm({
           {current && <legend className="mb-3 text-sm font-semibold text-slate-800">Twój szkic</legend>}
           {field("issue", fieldLabels.issue, issueHint, {
             ref: issueInput,
+            disabled: !catalogReady,
             list: "portfolio-issues",
             autoComplete: "off",
             autoCapitalize: "characters",
@@ -303,7 +336,7 @@ export default function PurchaseForm({
             maxLength: 7,
           })}
           <datalist id="portfolio-issues">
-            {issues.map(({ issue }) => (
+            {orderedIssues.map(({ issue }) => (
               <option key={issue} value={issue} />
             ))}
           </datalist>
@@ -319,7 +352,11 @@ export default function PurchaseForm({
         {current && <CurrentPurchase purchase={current} />}
       </div>
       <div className="mt-5 flex flex-wrap items-center gap-2">
-        <Button type="submit" size="lg" disabled={pending !== null || sessionExpired || editBlocked}>
+        <Button
+          type="submit"
+          size="lg"
+          disabled={pending !== null || sessionExpired || editBlocked || (!catalogReady && !uncertain)}
+        >
           {pending === "save"
             ? "Zapisywanie…"
             : uncertain

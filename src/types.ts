@@ -17,8 +17,12 @@ export interface BondIssue {
   termYears: number;
   saleStart: string;
   saleEnd: string;
-  sourceId: string;
+  descriptiveName: string | null;
+  firstYearRate: string | null;
+  margin: string | null;
 }
+
+export type BondCatalog = ReadonlyMap<string, BondIssue>;
 
 export type ValuationResult =
   | { status: "available"; capitalPln: string; interestPln: string }
@@ -87,6 +91,7 @@ export interface PurchaseList extends ValuationMetadata {
   cpiStatus?: PortfolioCpiStatus;
   serverInstantUtc: string;
   purchases: ValuedPurchase[];
+  catalog: BondIssue[];
 }
 
 export interface CreatePurchaseResult {

@@ -5,7 +5,7 @@ import { localProcessEnvironment } from "./local-process-supervisor.mjs";
 const container = "supabase_db_asset-ledger";
 
 export function withIsolatedMigrationDatabase(scope, verify) {
-  if (!["s03", "s05"].includes(scope)) throw new Error("Unknown migration test scope");
+  if (!["s03", "s05", "s07"].includes(scope)) throw new Error("Unknown migration test scope");
   const env = localProcessEnvironment();
   const options = { env, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"], timeout: 15_000 };
   const host = execFileSync("docker", ["context", "inspect", "--format", "{{.Endpoints.docker.Host}}"], options).trim();
@@ -24,7 +24,7 @@ export function withIsolatedMigrationDatabase(scope, verify) {
   };
   const sqlAt = (db, sql) => docker(["psql", "-XqAt", "-U", "postgres", "-d", db, "-v", "ON_ERROR_STOP=1"], sql);
   const exists = () => sqlAt("postgres", `select exists (select 1 from pg_database where datname = '${database}');`);
-  if (!/^asset_ledger_s0[35]_[a-f0-9]{32}$/.test(database) || exists() !== "f") {
+  if (!/^asset_ledger_s0[357]_[a-f0-9]{32}$/.test(database) || exists() !== "f") {
     throw new Error("Could not reserve a fresh synthetic migration database");
   }
   const authUid = sqlAt("postgres", "select pg_get_functiondef('auth.uid()'::regprocedure);");
