@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type {
+  BondCatalog,
   CreatePurchaseResult,
   EditPurchaseResult,
   InflationResolver,
@@ -13,6 +14,7 @@ import type {
   ValuationMetadata,
 } from "../../types.ts";
 import { calculatePurchase, ENGINE_VERSION } from "../bonds/calculate.ts";
+import { bondCatalogLookup, parseBondCatalog } from "../bonds/catalog.ts";
 import { selectValuationDate } from "../bonds/calendar.ts";
 import { centsToPln } from "../bonds/exact-arithmetic.ts";
 import { createInflationResolver, INFLATION_DATASET_VERSION, resolveInflation } from "../bonds/inflation.ts";
@@ -136,6 +138,14 @@ function checkSessionError(error: { code?: string; message?: string } | null): v
   }
 }
 
+/** Read the authoritative catalog under the same verified session as the purchase. */
+export async function loadPurchaseCatalog(database: PurchaseDatabase) {
+  const { data, error } = await database.rpc("get_bond_catalog");
+  checkSessionError(error);
+  if (error) throw new Error("Bond catalog could not be loaded");
+  return parseBondCatalog(data);
+}
+
 function metadata(context: PurchaseCalculationContext): ValuationMetadata {
   return {
     valuationDate: context.valuationDate,
@@ -144,8 +154,12 @@ function metadata(context: PurchaseCalculationContext): ValuationMetadata {
   };
 }
 
-function currentValuation(purchase: StoredPurchase, context: PurchaseCalculationContext): PurchaseValuation {
-  const parsed = purchaseInputSchema(context.valuationDate).safeParse({
+function currentValuation(
+  purchase: StoredPurchase,
+  context: PurchaseCalculationContext,
+  catalog: BondCatalog,
+): PurchaseValuation {
+  const parsed = purchaseInputSchema(context.valuationDate, catalog).safeParse({
     bondType: purchase.bondType,
     issue: purchase.issue,
     purchaseDate: purchase.purchaseDate,
@@ -162,38 +176,55 @@ function currentValuation(purchase: StoredPurchase, context: PurchaseCalculation
       unavailableReason: "invalid_purchase_data",
     };
   }
-  return { ...metadata(context), ...calculatePurchase(parsed.data, context.valuationDate, context.resolveCpi) };
+  return {
+    ...metadata(context),
+    ...calculatePurchase(parsed.data, context.valuationDate, context.resolveCpi, catalog),
+  };
 }
 
 export async function getPurchases(
   database: PurchaseDatabase,
-  context = purchaseCalculationContext(),
+  instant = new Date(),
+  testResolver?: InflationResolver,
 ): Promise<PurchaseList> {
   const { data, error } = await database.rpc("get_own_purchases");
   checkSessionError(error);
   if (error) throw new Error("Purchase read failed");
   const stored = purchaseListSchema.parse(data);
+  const issues = await loadPurchaseCatalog(database);
+  const catalog = bondCatalogLookup(issues);
+  const context = await loadPurchaseCalculationContext(database, instant, testResolver);
   return {
     ...metadata(context),
     serverInstantUtc: context.serverInstantUtc,
     cpiStatus: context.cpiStatus,
-    purchases: stored.purchases.map((purchase) => ({ ...purchase, valuation: currentValuation(purchase, context) })),
+    catalog: issues,
+    purchases: stored.purchases.map((purchase) => ({
+      ...purchase,
+      valuation: currentValuation(purchase, context, catalog),
+    })),
   };
 }
 
-function preparePurchase(parameters: PurchaseInput, context: PurchaseCalculationContext) {
-  const input = purchaseInputSchema(context.valuationDate).parse(parameters);
-  const { capitalPln: _capital, ...result } = calculatePurchase(input, context.valuationDate, context.resolveCpi);
+function preparePurchase(parameters: PurchaseInput, context: PurchaseCalculationContext, catalog: BondCatalog) {
+  const input = purchaseInputSchema(context.valuationDate, catalog).parse(parameters);
+  const { capitalPln: _capital, ...result } = calculatePurchase(
+    input,
+    context.valuationDate,
+    context.resolveCpi,
+    catalog,
+  );
   return { input, valuation: { ...metadata(context), ...result } };
 }
 
 export async function createPurchase(
   database: PurchaseDatabase,
   input: PurchaseSubmission,
-  context = purchaseCalculationContext(),
+  context: PurchaseCalculationContext,
+  catalog: BondCatalog,
 ): Promise<CreatePurchaseResult> {
   const { submissionId, ...parameters } = input;
-  const prepared = preparePurchase(parameters, context);
+  const prepared = preparePurchase(parameters, context, catalog);
   const { data, error } = await database.rpc("create_purchase_with_valuation", {
     p_input: { ...prepared.input, submissionId },
     p_valuation: prepared.valuation,
@@ -211,10 +242,11 @@ export async function editPurchase(
   database: PurchaseDatabase,
   purchaseId: string,
   input: PurchaseEdit,
-  context = purchaseCalculationContext(),
+  context: PurchaseCalculationContext,
+  catalog: BondCatalog,
 ): Promise<EditPurchaseResult> {
   const { expectedRevision, ...parameters } = input;
-  const prepared = preparePurchase(parameters, context);
+  const prepared = preparePurchase(parameters, context, catalog);
   const { data, error } = await database.rpc("update_purchase_with_valuation", {
     p_id: purchaseId,
     p_expected_revision: expectedRevision,

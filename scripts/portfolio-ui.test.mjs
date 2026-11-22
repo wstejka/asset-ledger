@@ -1,3 +1,4 @@
+import { seedCatalog, seedLookup } from "./fixtures/bond-catalog.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { setImmediate } from "node:timers/promises";
@@ -6,17 +7,19 @@ import {
   createPortfolioReader,
   createPortfolioRefresher,
   draftFromPurchase,
+  draftWithIssue,
   makeSubmission,
   reconcilePurchaseEdit,
   sendPurchase,
   sendPurchaseEdit,
-  validatePurchaseDraft,
+  validatePurchaseDraft as validateWithCatalog,
 } from "../src/lib/portfolio-client.ts";
 import { formatPln, formatPortfolioDate } from "../src/lib/portfolio-format.ts";
 import { portfolioJobStatus, summarizePortfolio } from "../src/lib/portfolio-summary.ts";
 import { filterPurchasesByDate } from "../src/lib/purchase-date-filter.ts";
 
 const { Response } = globalThis;
+const validatePurchaseDraft = (draft, date) => validateWithCatalog(draft, date, seedLookup);
 
 const beforeMidnight = "2026-11-20T22:59:59.800Z";
 const afterMidnight = "2026-11-20T23:00:00.300Z";
@@ -25,7 +28,14 @@ const initialRevision = "cefbfd0c-1097-4c8a-b9be-ef373e8936d7";
 const updatedRevision = "f9740ba6-0872-4078-8966-dadc96b2992d";
 
 function list(valuationDate = "2026-11-20", serverInstantUtc = beforeMidnight) {
-  return { valuationDate, serverInstantUtc, engineVersion: "test", datasetVersion: "test", purchases: [] };
+  return {
+    valuationDate,
+    serverInstantUtc,
+    engineVersion: "test",
+    datasetVersion: "test",
+    catalog: seedCatalog,
+    purchases: [],
+  };
 }
 
 function valuedPurchase(
@@ -78,6 +88,30 @@ function portfolioView(initial, request, now = () => 123) {
     refresh,
   };
 }
+
+test("catalog issue defaults stay editable, preserve an existing draft and clear for a manual issue", () => {
+  const existing = {
+    issue: "EDO1136",
+    purchaseDate: "2026-11-20",
+    quantity: "1",
+    firstYearRate: "6,51",
+    margin: "1,02",
+  };
+  const published = { ...seedLookup.get("EDO1136"), firstYearRate: "5.35", margin: "0" };
+  assert.deepEqual(draftWithIssue(existing, "edo1136", published), {
+    ...existing,
+    issue: "edo1136",
+    firstYearRate: "5,35",
+    margin: "0",
+  });
+  assert.deepEqual(draftWithIssue(existing, "EDO1136"), existing);
+  assert.deepEqual(draftWithIssue(existing, "EDO0234", seedLookup.get("EDO0234")), {
+    ...existing,
+    issue: "EDO0234",
+    firstYearRate: "",
+    margin: "",
+  });
+});
 
 function available(interestPln) {
   return { status: "available", interestPln };

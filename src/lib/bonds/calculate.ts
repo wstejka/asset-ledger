@@ -1,4 +1,4 @@
-import type { InflationResolver, PurchaseInput, ValuationResult } from "../../types.ts";
+import type { BondCatalog, InflationResolver, PurchaseInput, ValuationResult } from "../../types.ts";
 import { addCalendarYears, assertCalendarDate, calendarDaysBetween } from "./calendar.ts";
 import {
   add,
@@ -9,7 +9,7 @@ import {
   multiply,
   roundPlnToCents,
 } from "./exact-arithmetic.ts";
-import { getBondIssue, purchaseInputSchema } from "./validation.ts";
+import { purchaseInputSchema } from "./validation.ts";
 
 export const ENGINE_VERSION = "bonds-v1";
 
@@ -17,10 +17,11 @@ export function calculatePurchase(
   input: PurchaseInput,
   valuationDate: string,
   resolveCpi: InflationResolver,
+  catalog: BondCatalog,
 ): ValuationResult {
   assertCalendarDate(valuationDate);
-  const purchase = purchaseInputSchema(valuationDate).parse(input);
-  const issue = getBondIssue(purchase.issue);
+  const purchase = purchaseInputSchema(valuationDate, catalog).parse(input);
+  const issue = catalog.get(purchase.issue);
   if (!issue) throw new Error("Validated issue is missing from the catalog");
   const quantity = BigInt(purchase.quantity);
   const capitalPln = centsToPln(10_000n * quantity);

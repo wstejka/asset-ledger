@@ -1,3 +1,4 @@
+import { bondCatalogLookup } from "./bonds/catalog.ts";
 import { selectValuationDate } from "./bonds/calendar.ts";
 import type { InflationResolver } from "../types.ts";
 import {
@@ -11,6 +12,7 @@ import {
   editPurchase,
   getPurchases,
   loadPurchaseCalculationContext,
+  loadPurchaseCatalog,
   PurchaseCpiChanged,
   PurchaseNotFound,
   PurchaseRevisionConflict,
@@ -96,12 +98,7 @@ export function createPurchaseHandlers(options: PurchaseApiOptions) {
         return failure(400, "invalid_request", "Lista zakupów nie przyjmuje parametrów wyceny.");
       }
       try {
-        const calculation = await loadPurchaseCalculationContext(
-          context.locals.supabase,
-          options.now?.(),
-          options.resolveCpi,
-        );
-        return json(await getPurchases(context.locals.supabase, calculation));
+        return json(await getPurchases(context.locals.supabase, options.now?.(), options.resolveCpi));
       } catch (error) {
         if (error instanceof PurchaseSessionInvalid) return failure(401, "unauthorized", "Zaloguj się ponownie.");
         return failure(500, "read_failed", "Nie udało się pobrać zakupów. Spróbuj ponownie.");
@@ -112,10 +109,11 @@ export function createPurchaseHandlers(options: PurchaseApiOptions) {
       if (request instanceof Response) return request;
       try {
         const instant = options.now?.() ?? new Date();
-        const parsed = purchaseSubmissionSchema(selectValuationDate(instant)).safeParse(request.body);
+        const catalog = bondCatalogLookup(await loadPurchaseCatalog(request.database));
+        const parsed = purchaseSubmissionSchema(selectValuationDate(instant), catalog).safeParse(request.body);
         if (!parsed.success) return invalidPurchase(parsed.error);
         const result = await writeWithCurrentCpi(request.database, instant, (calculation) =>
-          createPurchase(request.database, parsed.data, calculation),
+          createPurchase(request.database, parsed.data, calculation, catalog),
         );
         return json(result, result.created ? 201 : 200);
       } catch (error) {
@@ -139,11 +137,12 @@ export function createPurchaseHandlers(options: PurchaseApiOptions) {
       }
       try {
         const instant = options.now?.() ?? new Date();
-        const parsed = purchaseEditSchema(selectValuationDate(instant)).safeParse(request.body);
+        const catalog = bondCatalogLookup(await loadPurchaseCatalog(request.database));
+        const parsed = purchaseEditSchema(selectValuationDate(instant), catalog).safeParse(request.body);
         if (!parsed.success) return invalidPurchase(parsed.error);
         const id = purchaseId.data;
         const result = await writeWithCurrentCpi(request.database, instant, (calculation) =>
-          editPurchase(request.database, id, parsed.data, calculation),
+          editPurchase(request.database, id, parsed.data, calculation, catalog),
         );
         return json(result);
       } catch (error) {

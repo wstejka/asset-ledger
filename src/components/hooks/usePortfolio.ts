@@ -66,6 +66,8 @@ export function usePortfolio(initial: PortfolioInitialState) {
   return {
     ...state,
     stale: state.list !== null && state.list.valuationDate < state.today,
+    catalogReady:
+      state.list !== null && state.error === null && !state.refreshing && state.list.valuationDate >= state.today,
     refresh,
   };
 }

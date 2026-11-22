@@ -1,8 +1,17 @@
 import { z } from "zod";
-import type { PurchaseEdit, PurchaseInput, PurchaseList, PurchaseSubmission, ValuedPurchase } from "../types.ts";
+import type {
+  BondCatalog,
+  BondIssue,
+  PurchaseEdit,
+  PurchaseInput,
+  PurchaseList,
+  PurchaseSubmission,
+  ValuedPurchase,
+} from "../types.ts";
 import { cpiStatusSchema } from "./bonds/approved-cpi.ts";
+import { bondCatalogLookup, catalogIssuesSchema } from "./bonds/catalog.ts";
 import { isCalendarDate, selectValuationDate } from "./bonds/calendar.ts";
-import { getBondIssue, MAX_QUANTITY, purchaseInputSchema } from "./bonds/validation.ts";
+import { MAX_QUANTITY, purchaseInputSchema } from "./bonds/validation.ts";
 import { purchaseFieldErrors, purchaseIdSchema } from "./purchase-validation.ts";
 
 export type PurchaseFormField = "issue" | "purchaseDate" | "quantity" | "firstYearRate" | "margin";
@@ -19,13 +28,23 @@ export function draftFromPurchase(purchase: PurchaseInput): PurchaseDraft {
   };
 }
 
-export function validatePurchaseDraft(draft: PurchaseDraft, today: string) {
+export function draftWithIssue(draft: PurchaseDraft, value: string, defaults?: BondIssue): PurchaseDraft {
+  if (!defaults) return { ...draft, issue: value };
+  return {
+    ...draft,
+    issue: value,
+    firstYearRate: defaults.firstYearRate?.replace(".", ",") ?? "",
+    margin: defaults.margin?.replace(".", ",") ?? "",
+  };
+}
+
+export function validatePurchaseDraft(draft: PurchaseDraft, today: string, catalog: BondCatalog) {
   const issue = draft.issue.trim().toUpperCase();
   const quantity = /^\d+$/.test(draft.quantity) ? Number(draft.quantity) : NaN;
-  const parsed = purchaseInputSchema(today).safeParse({
+  const parsed = purchaseInputSchema(today, catalog).safeParse({
     ...draft,
     issue,
-    bondType: getBondIssue(issue)?.bondType,
+    bondType: catalog.get(issue)?.bondType,
     quantity,
     firstYearRate: draft.firstYearRate.replace(",", "."),
     margin: draft.margin.replace(",", "."),
@@ -60,6 +79,7 @@ const valuation = valuationMetadata.extend({ capitalPln: money });
 const portfolioListSchema = valuationMetadata.extend({
   serverInstantUtc: z.iso.datetime(),
   cpiStatus: cpiStatusSchema.optional(),
+  catalog: catalogIssuesSchema,
   purchases: z.array(
     z.object({
       id: purchaseIdSchema,
@@ -313,7 +333,11 @@ export function reconcilePurchaseEdit(
   if (!current) return { status: "missing" };
 
   if (reason === "uncertain") {
-    const { input } = validatePurchaseDraft(draftFromPurchase(current), list.valuationDate);
+    const { input } = validatePurchaseDraft(
+      draftFromPurchase(current),
+      list.valuationDate,
+      bondCatalogLookup(list.catalog),
+    );
     if (
       input &&
       current.bondType === attempt.bondType &&

@@ -2,13 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { usePortfolio, type PortfolioInitialState } from "@/components/hooks/usePortfolio";
 import { Button } from "@/components/ui/button";
-import type { ValuedPurchase } from "@/types";
+import type { BondIssue, ValuedPurchase } from "@/types";
 import PortfolioSummary from "./PortfolioSummary";
 import PurchaseForm from "./PurchaseForm";
 import PurchaseList from "./PurchaseList";
 
+const emptyCatalog: readonly BondIssue[] = [];
+
 export default function Portfolio({ initial }: { initial: PortfolioInitialState }) {
-  const { list, today, error, refreshing, stale, awaitingSavedPurchase, refresh } = usePortfolio(initial);
+  const { list, today, error, refreshing, stale, catalogReady, awaitingSavedPurchase, refresh } = usePortfolio(initial);
   const [editor, setEditor] = useState<{ purchase: ValuedPurchase | null } | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
   const [saveSessionExpired, setSaveSessionExpired] = useState(false);
@@ -26,6 +28,7 @@ export default function Portfolio({ initial }: { initial: PortfolioInitialState 
     formTrigger.current = trigger;
     setSaved(null);
     setEditor({ purchase });
+    void refresh("replace");
   }
 
   function closeForm() {
@@ -93,6 +96,9 @@ export default function Portfolio({ initial }: { initial: PortfolioInitialState 
         <PurchaseForm
           purchase={editor.purchase ?? undefined}
           today={today}
+          issues={list?.catalog ?? emptyCatalog}
+          catalogReady={catalogReady}
+          catalogLoading={refreshing}
           sessionExpired={sessionExpired}
           onSessionExpired={() => {
             setSaveSessionExpired(true);
