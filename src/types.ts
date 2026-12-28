@@ -103,3 +103,5 @@ export interface EditPurchaseResult {
   purchaseId: string;
   revision: string;
 }
+
+const prChecksLintProbe = true;
