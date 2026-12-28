@@ -40,13 +40,16 @@ export function assertPreviewBuildContext(head, env, mode) {
   return head;
 }
 
+export const previewJobsCron = "0 2 * * *";
+
 export function assertPreviewJobsConfig(config) {
   assert.equal(config.name, jobsName, "Jobs Worker name does not match the preview release target.");
   assert.equal(config.account_id, cloudflareAccountId, "Unexpected jobs Cloudflare account.");
   assert.equal(config.vars.APP_ENV, "preview", "Unexpected jobs environment.");
   assert.equal(config.vars.EXPECTED_SUPABASE_PROJECT_REF, preview.projectRef, "Unexpected jobs Supabase project.");
-  assert.equal(config.vars.JOBS_ENABLED, "false", "Preview jobs must be disabled.");
-  assert.deepEqual(config.triggers?.crons, [], "Preview jobs must have an explicit empty cron schedule.");
+  assert.ok(["true", "false"].includes(config.vars.JOBS_ENABLED), "Unexpected preview jobs flag.");
+  const crons = config.vars.JOBS_ENABLED === "true" ? [previewJobsCron] : [];
+  assert.deepEqual(config.triggers?.crons, crons, "Unexpected preview jobs cron schedule.");
   assert.equal(config.workers_dev, false, "Preview jobs must have workers.dev disabled.");
   assert.equal(config.preview_urls, false, "Preview jobs must have Version URLs disabled.");
   assert.equal(config.route, undefined, "Preview jobs must have no route.");
@@ -119,7 +122,9 @@ export async function readReleaseCheckout({ requireClean = true } = {}) {
 
 export function assertPreviewTargets() {
   assertBuiltWorkerConfig(readBuiltWorkerConfig(), "preview");
-  assertPreviewJobsConfig(unstable_readConfig({ config: resolve(repoRoot, jobsConfigPath), env: "preview" }));
+  const jobs = unstable_readConfig({ config: resolve(repoRoot, jobsConfigPath), env: "preview" });
+  assertPreviewJobsConfig(jobs);
+  assert.equal(jobs.vars.JOBS_ENABLED, "true", "Preview builds must preserve daily valuation.");
 }
 
 export function runPreviewWrangler(worker, args, env, authenticated = false) {

@@ -7,6 +7,7 @@ import {
   assertPreviewBuildContext,
   assertPreviewTargets,
   checkPreviewAccess,
+  previewJobsCron,
   previewWranglerEnvironment,
   readMasterSha,
   readReleaseCheckout,
@@ -109,13 +110,12 @@ function validateBindings(worker, bindings) {
   if (worker === "app") {
     assert.equal(values.get("APP_ORIGIN"), deploymentTargets.preview.origin, "Wrong stable preview origin.");
   } else {
-    assert.equal(values.get("JOBS_ENABLED"), "false", "Finish the shared preview jobs rehearsal before deployment.");
-    const temporary = new Set([
-      "SUPABASE_JOB_JWT",
-      "JOBS_PREVIEW_FAIL_AT",
-      "JOBS_HEARTBEAT_URL",
-      "JOBS_HEARTBEAT_FROM_UTC",
-    ]);
+    assert.equal(values.get("JOBS_ENABLED"), "true", "Preview daily valuation must be enabled.");
+    assert.ok(
+      bindings.some(({ name, type }) => name === "SUPABASE_JOB_JWT" && type === "secret_text"),
+      "Missing preview valuation secret.",
+    );
+    const temporary = new Set(["JOBS_PREVIEW_FAIL_AT", "JOBS_HEARTBEAT_URL", "JOBS_HEARTBEAT_FROM_UTC"]);
     assert.ok(
       !bindings.some(({ name }) => temporary.has(name)),
       "Remove temporary preview jobs rehearsal settings before deployment.",
@@ -168,7 +168,11 @@ function previewCloudflare(env) {
       );
       if (worker === "jobs") {
         const schedule = await scriptSettings(worker, "schedules");
-        assert.deepEqual(schedule.schedules, [], "Finish the shared preview cron rehearsal before deployment.");
+        assert.deepEqual(
+          schedule.schedules.map(({ cron }) => cron),
+          [previewJobsCron],
+          "Unexpected active preview valuation schedule.",
+        );
       }
     }
     const sha = version.annotations?.["workers/tag"];

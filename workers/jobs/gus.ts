@@ -15,7 +15,7 @@ const releaseIndex = `${releaseOrigin}/obszary-tematyczne/ceny-handel/wskazniki-
 const comparisonOrigin = "https://publikacje.new.stat.gov.pl";
 const comparisonPage = `${comparisonOrigin}/portal-publikacje/miesieczne-wskazniki-cen-towarow-i-uslug-konsumpcyjnych-od-1982-r`;
 const comparisonCsvPath =
-  /^\/sites\/default\/files\/\d{4}-(?:0[1-9]|1[0-2])\/miesieczne_wskazniki_cen_towarow_i_uslug_konsumpcyjnych_od_1982_roku\.csv$/;
+  /^\/sites\/default\/files\/\d{4}-(?:0[1-9]|1[0-2])\/miesieczne_wskazniki_cen_towarow_i_uslug_konsumpcyjnych_od_1982_roku(?:_\d+)?\.csv$/;
 type GusOrigin = typeof releaseOrigin | typeof comparisonOrigin;
 async function backoff(retryAfter?: string | null): Promise<void> {
   const delay =
