@@ -26,3 +26,35 @@ export const comparisonMarkup = (...urls: string[]) =>
 </a>`,
     )
     .join("");
+
+export const releaseIndex = "https://stat.gov.pl/obszary-tematyczne/ceny-handel/wskazniki-cen/";
+export const renamedCsv = comparisonUrl.replace(".csv", "_2.csv");
+
+export function gusResponses({
+  file = comparisonUrl,
+  files = [file, file, file.replace("stat.gov.pl", "evil.test")],
+  article = html,
+  table = csv,
+}: { file?: string; files?: string[]; article?: string; table?: typeof csv } = {}) {
+  const visited: string[] = [];
+  const request: typeof fetch = (input) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    visited.push(url);
+    const page = (body: string) => Promise.resolve(new Response(body, { headers: { "content-type": "text/html" } }));
+    switch (url) {
+      case releaseIndex:
+        return page(`<a href="${previousRelease}">Poprzednia</a><a href="${release}">Najnowsza</a>`);
+      case release:
+        return page(article);
+      case comparisonPage:
+        return page(comparisonMarkup(...files));
+      case file:
+        return Promise.resolve(
+          new Response(new Uint8Array(table), { headers: { "content-type": "application/octet-stream" } }),
+        );
+      default:
+        throw new Error(`Unexpected GUS fixture URL ${url}`);
+    }
+  };
+  return { request, visited };
+}
