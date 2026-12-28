@@ -69,3 +69,26 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 Cloudflare Workers Builds will run checks and deploy after pushes to `master`. Setup and verification are tracked in `context/deployment/deploy-plan.md`; do not assume the remote build connections already exist. Supabase migrations remain a separate reviewed release step. GitHub Actions is disabled for now; the starter workflow is preserved in `.github/disabled-workflows/ci.yml` as a reference.
 
 The app uses root `wrangler.jsonc`; select preview at build time with `CLOUDFLARE_ENV=preview npm run build`. Jobs use the separate `workers/jobs/wrangler.jsonc` and Wrangler `--env preview`. Both job environments have empty crons and `JOBS_ENABLED=false`; their entrypoint is a disabled scaffold. Before remote publication, verify the generated app target and complete the remaining Access/secrets/release gates in the plan. See `docs/reference/contract-surfaces.md` for exact environment names and Supabase references.
+
+## Unit and contract tests
+
+Use Vitest for new unit and contract tests. Import test APIs from `vitest`,
+restore spies after each test and use controlled inputs for external services.
+Keep existing `node:test` suites runnable until migrated. When migrating a suite,
+register it in `vitest.config.ts` and preserve the existing npm entry point.
+Keep workerd and local Supabase integration runners separate.
+
+- `npm run test:vitest` runs the Vitest suites registered in the project.
+- `npm run test:cpi` runs the GUS contracts and CPI freshness simulations.
+- `npm run test:portfolio-jobs:unit` also runs the legacy monitoring suite.
+- `npm run test:mutation:cpi` runs Stryker with Vitest and per-test coverage.
+  Review `reports/mutation/cpi.html`. Check the scoped ranges in
+  `stryker.cpi.config.mjs` after moving production code.
+
+## Mutation testing
+
+Repo uses Stryker for selective mutation testing on risk-critical modules.
+Run it only for code covered by the current change or a risk from test-plan.md,
+prefer narrowed scope with --mutate "path/to/file.ts:start-end", and do not chase
+100% mutation score. Survived mutants should be reviewed one by one: add an
+assertion only when the mutant represents a user-visible or business-relevant bug.

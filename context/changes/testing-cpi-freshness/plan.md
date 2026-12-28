@@ -184,12 +184,12 @@ Bez migracji aplikacji. Przy wycofaniu usunąć zmiany testowe i wpis §6.1 z te
 
 #### Automated
 
-- [x] 1.1 `npm run test:portfolio-jobs:unit` potwierdza równoważność nazw, rozbieżność 103,5/103,6, ochronę historii i odrzucenie wadliwych wejść.
-- [x] 1.2 Ta sama komenda sprawdza widoczność wersji, próg 24 h i przekroczenie po pominięciu przebiegu bez sieci i oczekiwania.
+- [x] 1.1 `npm run test:portfolio-jobs:unit` potwierdza równoważność nazw, rozbieżność 103,5/103,6, ochronę historii i odrzucenie wadliwych wejść. — 9bcf992
+- [x] 1.2 Ta sama komenda sprawdza widoczność wersji, próg 24 h i przekroczenie po pominięciu przebiegu bez sieci i oczekiwania. — 9bcf992
 
 #### Manual
 
-- [x] 1.3 Potwierdzić na wynikach, że symulacja rozróżnia czas sprawdzenia i zastosowania oraz pozostawia blokadę S-06.
+- [x] 1.3 Potwierdzić na wynikach, że symulacja rozróżnia czas sprawdzenia i zastosowania oraz pozostawia blokadę S-06. — 9bcf992
 
 ### Phase 2: Lokalna integracja
 

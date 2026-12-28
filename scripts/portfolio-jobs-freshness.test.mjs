@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
-import test from "node:test";
+import { afterEach, test, vi } from "vitest";
 import { fileURLToPath, URL } from "node:url";
 import { unstable_readConfig } from "wrangler";
 import manifest from "../src/data/inflation-publications.json" with { type: "json" };
@@ -9,6 +9,8 @@ import { createScheduledPortfolioHandler } from "../workers/jobs/index.ts";
 import { seedCatalog } from "./fixtures/bond-catalog.ts";
 import { gusResponses, html, renamedCsv } from "./fixtures/portfolio-jobs-gus.ts";
 import { datasetVersion } from "./inflation-source.mjs";
+
+afterEach(() => vi.restoreAllMocks());
 
 const { Response } = globalThis;
 const preview = unstable_readConfig({
@@ -53,16 +55,21 @@ const next = Date.parse("2026-12-01T02:00:00Z");
 const following = Date.parse("2026-12-02T02:00:00Z");
 const limit = 86_400_000;
 
-function scenario(t, { failWrite = false } = {}) {
+function scenario({ failWrite = false, rejectCheck = false, invalidSource = false } = {}) {
   assert.deepEqual(preview.triggers.crons, ["0 2 * * *"]);
-  t.mock.method(console, "info", () => undefined);
-  const responses = gusResponses({ file: renamedCsv, article: html.replace("13.11.2026", "30.11.2026") });
+  vi.spyOn(console, "info").mockImplementation(() => undefined);
+  const responses = gusResponses({
+    file: renamedCsv,
+    files: invalidSource ? [] : undefined,
+    article: html.replace("13.11.2026", "30.11.2026"),
+  });
   let now;
   let candidate;
   let checked;
   let committed;
   let confirmed;
   let rejectedWrite;
+  let failure;
   const handler = createScheduledPortfolioHandler(
     async (active, day) => {
       if (now < published) return { dataset: active, content: null };
@@ -86,7 +93,7 @@ function scenario(t, { failWrite = false } = {}) {
             return Response.json(september);
           case "record_portfolio_cpi_check":
             checked = { at: now, outcome: args.p_outcome };
-            return Response.json(true);
+            return Response.json(!(rejectCheck && now >= published));
           case "get_portfolio_job_purchases":
             return Response.json([purchase]);
           case "get_bond_catalog":
@@ -99,6 +106,7 @@ function scenario(t, { failWrite = false } = {}) {
             committed = args;
             return new Response(null, { status: 204 });
           case "fail_portfolio_job":
+            failure = args.p_error_code;
             return Response.json(true);
           default:
             assert.fail(`Unexpected RPC ${url.pathname}`);
@@ -111,6 +119,14 @@ function scenario(t, { failWrite = false } = {}) {
     async run(start) {
       now = start;
       const run = handler({ scheduledTime: start, cron: preview.triggers.crons[0] }, env);
+      if (now >= published && (invalidSource || rejectCheck)) {
+        const expected = invalidSource ? "invalid_source" : "valuation_failed";
+        await assert.rejects(run, new RegExp(expected));
+        assert.equal(failure, expected);
+        assert.equal(checked.outcome, invalidSource ? "unchanged" : "new_publication");
+        assert.equal(committed.p_dataset_version, september.datasetVersion);
+        return;
+      }
       if (failWrite && now >= published) {
         await assert.rejects(run, /valuation_failed/);
         assert.deepEqual(checked, { at: start, outcome: "new_publication" });
@@ -146,7 +162,8 @@ function scenario(t, { failWrite = false } = {}) {
       if (candidate && cpi === candidate.dataset.datasetVersion && valuation === cpi) confirmed ??= at;
       const elapsed = (confirmed ?? at) - published;
       if (confirmed === at || (confirmed === undefined && elapsed > limit))
-        t.diagnostic(
+        // eslint-disable-next-line no-console -- Keep simulated timestamps visible for manual acceptance.
+        console.debug(
           `CPI simulation: publication ${new Date(published).toISOString()}, last check ${new Date(checked.at).toISOString()}, ${confirmed ? "confirmed" : "pending"} after ${elapsed / 1000}s, over 24h: ${elapsed > limit}. S-06 remains blocked.`,
         );
       return { applied: confirmed !== undefined, elapsed, overdue: elapsed > limit };
@@ -159,8 +176,8 @@ for (const [label, start, delay, elapsed, overdue] of [
   ["one second late", next, 2000, 86_401_000, true],
   ["after a missed run", following, 1000, 172_800_000, true],
 ]) {
-  test(`CPI freshness uses the first matching portfolio read ${label}`, async (t) => {
-    const job = scenario(t);
+  test(`CPI freshness uses the first matching portfolio read ${label}`, async () => {
+    const job = scenario();
     await job.run(published - 1000);
     if (start === following) {
       assert.deepEqual(job.read(following), { applied: false, elapsed: 172_799_000, overdue: true });
@@ -178,9 +195,18 @@ for (const [label, start, delay, elapsed, overdue] of [
   });
 }
 
-test("CPI freshness remains unconfirmed and overdue after a successful check but failed write", async (t) => {
-  const job = scenario(t, { failWrite: true });
+test("CPI freshness remains unconfirmed and overdue after a successful check but failed write", async () => {
+  const job = scenario({ failWrite: true });
   await job.run(published - 1000);
   await job.run(next);
   assert.deepEqual(job.read(next + 2000), { applied: false, elapsed: 86_401_000, overdue: true });
 });
+
+for (const reason of ["invalidSource", "rejectCheck"]) {
+  test(`CPI cannot be published after ${reason}`, async () => {
+    const job = scenario({ [reason]: true });
+    await job.run(published - 1000);
+    await job.run(next);
+    assert.deepEqual(job.read(next + 2000), { applied: false, elapsed: 86_401_000, overdue: true });
+  });
+}

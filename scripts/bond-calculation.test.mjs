@@ -2,7 +2,7 @@ import { seedLookup } from "./fixtures/bond-catalog.ts";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
-import test from "node:test";
+import { test } from "vitest";
 import { runReferenceCases } from "./fixtures/bond-reference-runner.ts";
 import { calculatePurchase as calculateWithCatalog } from "../src/lib/bonds/calculate.ts";
 import {

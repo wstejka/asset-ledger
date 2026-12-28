@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
-import test from "node:test";
+import { afterEach, describe, test, vi } from "vitest";
 import { URL } from "node:url";
 import {
   comparisonMarkup,
@@ -17,6 +17,8 @@ import {
 } from "./fixtures/portfolio-jobs-gus.ts";
 import { datasetVersion } from "./inflation-source.mjs";
 import { checkGus, GusUnavailable } from "../workers/jobs/gus.ts";
+
+afterEach(() => vi.restoreAllMocks());
 
 const manifest = JSON.parse(readFileSync(new URL("../src/data/inflation-publications.json", import.meta.url), "utf8"));
 const observations = manifest.observations.filter(({ dataMonth }) => dataMonth <= "2026-09");
@@ -48,6 +50,14 @@ for (const file of [comparisonUrl, renamedCsv]) {
   });
 }
 
+test("GUS accepts a reissued file with a multi-digit suffix in a January directory", async () => {
+  const file = comparisonUrl.replace("2026-11", "2027-01").replace(".csv", "_12.csv");
+  const { request, visited } = gusResponses({ file });
+  const result = await checkGus(active, "2027-01-15", request);
+  assert.equal(visited.at(-1), file);
+  assert.equal(result.dataset.observations.at(-1).index, "103.5");
+});
+
 // Preserve the original Windows-1250 bytes when changing ASCII fields.
 const [header, row] = csv.toString("latin1").split("\n");
 const tableWith = (...rows) => Buffer.from([header, ...rows, ""].join("\n"), "latin1");
@@ -68,19 +78,22 @@ for (const [reason, table, error] of [
 for (const [value, differs] of [
   ["103,6", true],
   ["103,50", false],
+  ["103,5000", false],
+  ["103,05", true],
+  ["10,35", true],
 ]) {
-  test(`GUS keeps the dated index 103.5 for CSV ${value} and logs only a numerical difference`, async (t) => {
-    const info = t.mock.method(console, "info", () => undefined);
+  test(`GUS keeps the dated index 103.5 for CSV ${value} and logs only a numerical difference`, async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
     const { request } = gusResponses({ table: tableWith(row.replace("103,5", value)) });
     const { dataset } = await checkGus(active, day, request);
     assert.equal(dataset.observations.at(-1).index, "103.5");
-    const logged = info.mock.calls.some(({ arguments: args }) => args.includes("2026-10") && /differ/i.test(args[0]));
+    const logged = info.mock.calls.some((args) => args.includes("2026-10") && /differ/i.test(args[0]));
     assert.equal(logged, differs);
   });
 }
 
-test("GUS preserves the original fixing and source evidence across a table revision and rejects a conflicting release", async (t) => {
-  t.mock.method(console, "info", () => undefined);
+test("GUS preserves the original fixing and source evidence across a table revision and rejects a conflicting release", async () => {
+  vi.spyOn(console, "info").mockImplementation(() => undefined);
   const { dataset } = await checkGus(active, day, gusResponses().request);
   const original = JSON.parse(JSON.stringify(dataset));
   const table = tableWith(row.replace("103,5", "103,6"));
@@ -98,11 +111,41 @@ test("GUS preserves the original fixing and source evidence across a table revis
   assert.deepEqual(dataset, original);
 });
 
-test("GUS refuses missing and ambiguous official comparison files without attempting a download", async (t) => {
+test("GUS ignores unrelated spans and accepts whitespace around the official file URL", async () => {
+  const { request } = gusResponses();
+  const response = await checkGus(active, day, (url, init) => {
+    if (url.href !== comparisonPage) return request(url, init);
+    return htmlResponse(`
+      <span>Other downloads</span>
+      <span class="file-label">${renamedCsv}</span>
+      <span class = "hidden file-url">  ${comparisonUrl}  </span >
+    `);
+  });
+  assert.equal(response.dataset.observations.at(-1).index, "103.5");
+});
+
+test("GUS treats an integer CSV index and a decimal release as equal", async () => {
+  const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+  const { request } = gusResponses({
+    article: html.replace("3,5%", "3,0%"),
+    table: tableWith(row.replace("103,5", "103")),
+  });
+  const result = await checkGus(active, day, request);
+  assert.equal(result.dataset.observations.at(-1).index, "103.0");
+  assert.equal(
+    info.mock.calls.some((args) => args.includes("2026-10")),
+    false,
+  );
+});
+
+describe("GUS refuses missing and ambiguous official comparison files without attempting a download", () => {
   for (const [urls, expected] of [
     [
       [
         comparisonUrl.replace("stat.gov.pl", "other.test"),
+        comparisonUrl.replace("stat.gov.pl", "mirror.test"),
+        comparisonUrl.replace("/sites/", "/archive/sites/"),
+        comparisonUrl.replace("2026-11", "2026-00"),
         comparisonUrl.replace(".csv", "-inna-seria.csv"),
         comparisonUrl + "?token=fixture",
       ],
@@ -111,7 +154,7 @@ test("GUS refuses missing and ambiguous official comparison files without attemp
     [[comparisonUrl, renamedCsv], /Ambiguous official GUS comparison CSV/],
     [[comparisonUrl, comparisonUrl.replace("2026-11", "2026-12")], /Ambiguous official GUS comparison CSV/],
   ]) {
-    await t.test(`${expected.source}: ${urls.at(-1)}`, async () => {
+    test(`${expected.source}: ${urls.at(-1)}`, async () => {
       const { request, visited } = gusResponses({ files: urls });
       await assert.rejects(checkGus(active, day, request), expected);
       assert.deepEqual(visited, [releaseIndex, release, comparisonPage]);
