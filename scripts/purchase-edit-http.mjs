@@ -153,7 +153,7 @@ export async function verifyPurchaseEditHttp({ scenario, owner, request, require
   }
 }
 
-function expectValuation({ list, row, parameters, valuationDate, capitalPln, interestPln, requireThat }) {
+export function expectValuation({ list, row, parameters, valuationDate, capitalPln, interestPln, requireThat }) {
   const entry = list.purchases.find((purchase) => purchase.id === row.id);
   const available = interestPln !== null;
   const status = available ? "available" : "unavailable";
@@ -180,7 +180,7 @@ function expectValuation({ list, row, parameters, valuationDate, capitalPln, int
   );
 }
 
-function expectSummary(list, capitalPln, interestPln, unavailableInterestCount, requireThat) {
+export function expectSummary(list, capitalPln, interestPln, unavailableInterestCount, requireThat) {
   requireThat(
     isDeepStrictEqual(summarizePortfolio(list), {
       valuationDate: list.valuationDate,

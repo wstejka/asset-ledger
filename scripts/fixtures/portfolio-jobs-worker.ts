@@ -1,29 +1,13 @@
 import { checkGus } from "../../workers/jobs/gus.ts";
 import { createScheduledPortfolioHandler } from "../../workers/jobs/index.ts";
-
-import {
-  comparisonMarkup,
-  comparisonPage,
-  comparisonUrl,
-  csv,
-  html,
-  previousRelease,
-  release,
-} from "./portfolio-jobs-gus.ts";
+import { gusResponses, releaseIndex, renamedCsv, septemberConflict } from "./portfolio-jobs-gus.ts";
 
 const scheduled = createScheduledPortfolioHandler((active, day) => {
+  const { request } = gusResponses({ file: renamedCsv });
   let indexRequests = 0;
-  return checkGus(active, day, (input) => {
+  return checkGus(active, day, (input, init) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-    if (url === comparisonUrl) {
-      return Promise.resolve(new Response(csv, { headers: { "content-type": "application/octet-stream" } }));
-    }
-    if (url === comparisonPage) {
-      return Promise.resolve(
-        new Response(comparisonMarkup(comparisonUrl), { headers: { "content-type": "text/html" } }),
-      );
-    }
-    if (url.endsWith("/wskazniki-cen/") && indexRequests++ === 0) {
+    if (url === releaseIndex && indexRequests++ === 0) {
       const body = new ReadableStream<Uint8Array>({
         pull(controller) {
           controller.error(new Error("Fixture connection dropped after headers"));
@@ -31,14 +15,7 @@ const scheduled = createScheduledPortfolioHandler((active, day) => {
       });
       return Promise.resolve(new Response(body, { headers: { "content-type": "text/html" } }));
     }
-    return Promise.resolve(
-      new Response(
-        url === release ? html : `<a href="${previousRelease}">Poprzednia</a><a href="${release}">Najnowsza</a>`,
-        {
-          headers: { "content-type": "text/html" },
-        },
-      ),
-    );
+    return request(input, init);
   });
 });
 const failed = createScheduledPortfolioHandler((active, day) =>
@@ -48,8 +25,37 @@ const failed = createScheduledPortfolioHandler((active, day) =>
 type Event = Parameters<typeof scheduled>[0];
 type Env = Parameters<typeof scheduled>[1];
 
+// workerd exposes the scheduled event outcome, not the rejected promise's message.
+// Return ok only when both the exact source conflict and its classification were seen.
+async function verifyConflict(event: Event, env: Env) {
+  const evidence = { rejectedIndex: false };
+  const conflict = createScheduledPortfolioHandler(async (active, day) => {
+    try {
+      return await checkGus(active, day, septemberConflict());
+    } catch (error) {
+      evidence.rejectedIndex =
+        error instanceof Error &&
+        error.message === "Refusing to overwrite published gus-cpi-2026-09-published-2026-10-14.index";
+      throw error;
+    }
+  });
+  try {
+    await conflict(event, env);
+  } catch (error) {
+    if (
+      evidence.rejectedIndex &&
+      error instanceof Error &&
+      error.message === "Daily portfolio job failed: invalid_source"
+    )
+      return;
+    throw error;
+  }
+  throw new Error("Expected conflicting September publication to fail");
+}
+
 export default {
   scheduled(event: Event, env: Env) {
+    if (event.cron === "2 2 * * *") return verifyConflict(event, env);
     return (event.cron === "1 2 * * *" ? failed : scheduled)(event, env);
   },
 };

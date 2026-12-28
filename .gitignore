@@ -35,3 +35,7 @@ pnpm-debug.log*
 
 # public source acquisition cache
 .cache/inflation-history/
+
+# stryker temp files
+.stryker-tmp
+/reports/mutation/

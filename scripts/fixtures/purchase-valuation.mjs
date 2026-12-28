@@ -2,7 +2,6 @@ import { seedCatalog } from "./bond-catalog.ts";
 import { fileURLToPath, URL } from "node:url";
 
 const valuationInstants = {
-  "daily-cpi": "2027-01-11T23:30:00.000Z",
   amounts: "2022-09-22T22:30:00.000Z",
   "missing-cpi": "2023-06-13T22:30:00.000Z",
 };
@@ -15,8 +14,9 @@ const routes = new Set(
 );
 
 // This plugin is registered only by the generated local integration config.
-export function purchaseValuationFixture(scenario) {
-  const instant = valuationInstants[scenario];
+export function purchaseValuationFixture(scenario, readInstant) {
+  const daily = scenario.startsWith("daily-cpi");
+  const instant = daily ? readInstant : valuationInstants[scenario];
   const baseline = scenario === "baseline";
   if (!instant && !baseline) throw new Error("Unknown purchase valuation fixture");
   const handlerOptions = "{ origin: APP_ORIGIN }";
@@ -26,10 +26,11 @@ export function purchaseValuationFixture(scenario) {
       enforce: "pre",
       transform(source, id) {
         const file = id.split("?")[0];
-        if (scenario === "daily-cpi" && file === dashboard && source.includes("const instant = new Date();")) {
+        if (daily && file === dashboard && !id.includes("?")) {
+          if (!source.includes("const instant = new Date();")) this.error("Could not inject the CPI dashboard clock");
           return source.replace("const instant = new Date();", `const instant = new Date(${JSON.stringify(instant)});`);
         }
-        if (file === purchaseService && scenario !== "daily-cpi") {
+        if (file === purchaseService && !daily) {
           // The legacy purchase suite also runs before the S-07 catalog migration.
           const loadCatalogError = 'if (error) throw new Error("Bond catalog could not be loaded");';
           if (!source.includes(loadCatalogError)) this.error("Could not inject the legacy purchase catalog fixture");
@@ -52,11 +53,18 @@ export function purchaseValuationFixture(scenario) {
         }
         if (!routes.has(file) || baseline) return;
         if (!source.includes(handlerOptions)) this.error("Could not inject purchase handler test dependencies");
-        if (scenario === "daily-cpi") {
-          // Writes must satisfy the database's real date guard. Read-only valuation
-          // advances to the next period to observe a missing CPI fixing.
-          const writeClock = '{ origin: APP_ORIGIN, now: () => new Date("2026-11-20T23:30:00.000Z") }';
+        if (daily) {
           const readClock = `{ origin: APP_ORIGIN, now: () => new Date(${JSON.stringify(instant)}) }`;
+          if (file.endsWith("/[id].ts")) {
+            if (!source.includes("handlers.PATCH(context, context.params.id)"))
+              this.error("Could not inject the CPI PATCH clock");
+            return source.replace(handlerOptions, readClock);
+          }
+          if (!source.includes("handlers.GET(context)") || !source.includes("handlers.POST(context)")) {
+            this.error("Could not inject the CPI GET and POST clocks");
+          }
+          // Keep the original creation and replay date independent from GET and PATCH.
+          const writeClock = '{ origin: APP_ORIGIN, now: () => new Date("2026-11-20T23:30:00.000Z") }';
           return source
             .replace(handlerOptions, writeClock)
             .replace("handlers.GET(context)", `createPurchaseHandlers(${readClock}).GET(context)`);
