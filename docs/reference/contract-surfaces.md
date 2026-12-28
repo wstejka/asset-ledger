@@ -9,7 +9,8 @@ Registry of load-bearing names and contracts.
 - Production jobs: `asset-ledger-jobs`, `workers/jobs/wrangler.jsonc`, default environment.
 - Preview jobs: `asset-ledger-jobs-preview`, jobs `env.preview`, selected with Wrangler `--env preview`.
 - Temporary preview bootstrap: `workers/maintenance/wrangler.jsonc` targets the same `asset-ledger-preview` Worker with a plain HTTP 503 maintenance response and no bindings. Use it only to establish the Worker before configuring Access; it does not create another Worker or implement the application.
-- Production branch: `master`. Cloudflare Workers Builds is the planned automatic deployment runner; GitHub Actions is disabled.
+- Cloudflare Workers Builds deploys preview after updates to `master`. The owner manually releases the accepted SHA to production.
+- GitHub Actions runs [`PR checks`](../github-workflow.md#kontrole-pr-do-master) only for review-ready PRs targeting `master`. This advisory job has read-only repository access and no deployment credentials.
 
 ## Environment configuration
 
@@ -25,7 +26,7 @@ Registry of load-bearing names and contracts.
 ## Local verification
 
 - `npm run test:deployment`: environment isolation, public-key guard and disabled-job checks.
-- `npm run verify:cloudflare`: lint, Astro diagnostics, deployment configuration and auth tests. Bond calculation tests run separately with `npm run test:bonds` and `npm run test:bonds:workerd`; job tests await job implementation.
+- `npm run verify:cloudflare`: lint, Astro diagnostics, deployment configuration and auth tests. Bond calculation tests run separately with `npm run test:bonds` and `npm run test:bonds:workerd`. The PR workflow runs portfolio job tests separately with `npm run test:portfolio-jobs:unit`.
 - `npm run check:worker-build -- production` or `-- preview`: verify the generated Worker/account/vars/Version URLs match the requested release and no extra KV/Images bindings are provisioned. Run after each separate build, before upload.
 - `npm run smoke`: local-only password auth fixture. It creates a synthetic user in disposable local Supabase.
 - `session: false` and adapter `imageService: "passthrough"` avoid provisioning unused Astro KV sessions and Cloudflare Images. Supabase auth uses its own cookies.

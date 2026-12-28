@@ -136,6 +136,23 @@ Jedna instalacja ogranicza koszt. Limit 15 minut jest początkowym założeniem.
 
 Brak migracji danych. Wycofanie zmiany polega na cofnięciu aktywnego workflow i aktualizacji dokumentacji. Wyłączony starter pozostaje na miejscu.
 
+## Odbiór na GitHubie — 2026-12-28
+
+Próby w `wstejka/asset-ledger` na bazie `5e8d8eb` używały kopii workflow z `664a688`. W tabeli podano SHA gałęzi źródłowej. Linki prowadzą do przebiegów GitHub Actions.
+
+| PR | Zdarzenie | SHA | Wynik |
+| --- | --- | --- | --- |
+| [#18](https://github.com/wstejka/asset-ledger/pull/18) | Otwarcie draftu | `294dacd` | [skipped](https://github.com/wstejka/asset-ledger/actions/runs/52327217953) |
+| #18 | Aktualizacja draftu | `065a0e4` | [skipped](https://github.com/wstejka/asset-ledger/actions/runs/52327252766) |
+| #18 | Gotowy do review bez nowego commita | `065a0e4` | [success](https://github.com/wstejka/asset-ledger/actions/runs/52327286783), cztery kontrole w jobie trwającym 2 min 27 s |
+| #18 | Ponowne otwarcie | `065a0e4` | [success](https://github.com/wstejka/asset-ledger/actions/runs/52327391187) |
+| #18 | Aktualizacja z nieużywaną zmienną | `2108575` | [failure](https://github.com/wstejka/asset-ledger/actions/runs/52327446758), ESLint w `verify:cloudflare`, kod 1 |
+| #18 | Cofnięcie błędu | `2b93238` | [success](https://github.com/wstejka/asset-ledger/actions/runs/52327863648), `gh pr checks 18 --repo wstejka/asset-ledger` potwierdził `pass` w 58 s |
+| [#19](https://github.com/wstejka/asset-ledger/pull/19) | Otwarcie do `test/pr-checks-664a688-base` | `065a0e4` | Brak konfliktu i 0 przebiegów dla gałęzi `test/pr-checks-664a688-other` |
+| [#20](https://github.com/wstejka/asset-ledger/pull/20) | Otwarcie gotowego PR do `master` | `9d93ec8` | [success](https://github.com/wstejka/asset-ledger/actions/runs/52327302078), 1 min 42 s |
+
+Przy czerwonym wyniku #18 polecenie `gh pr checks 18 --required` nie wykazało wymaganych kontroli. GitHub zwrócił `protected: false` dla `master`. Nie zmieniano zasad ochrony. Wszystkie trzy PR-y zamknięto bez scalenia i usunięto cztery tymczasowe gałęzie. Zdalny `master` pozostał na `5e8d8eb`. Próby potwierdzają działanie pliku z gałęzi PR. Workflow nie został jeszcze włączony na zdalnym `master`.
+
 ## References
 
 - [Opis zmiany](change.md)
@@ -150,22 +167,22 @@ Brak migracji danych. Wycofanie zmiany polega na cofnięciu aktywnego workflow i
 
 #### Automated
 
-- [x] 1.1 `actionlint .github/workflows/pr-checks.yml` kończy się bez błędów.
-- [x] 1.2 W czystej kopii bez plików środowiskowych i sekretów `npm ci` oraz cztery polecenia z fazy 1 kończą się kodem 0.
+- [x] 1.1 `actionlint .github/workflows/pr-checks.yml` kończy się bez błędów. — 664a688
+- [x] 1.2 W czystej kopii bez plików środowiskowych i sekretów `npm ci` oraz cztery polecenia z fazy 1 kończą się kodem 0. — 664a688
 
 #### Manual
 
-- [x] 1.3 Przegląd konfiguracji potwierdza cztery zdarzenia, filtr master, pomijanie draftów, minimalne uprawnienia i brak wdrożeń.
+- [x] 1.3 Przegląd konfiguracji potwierdza cztery zdarzenia, filtr master, pomijanie draftów, minimalne uprawnienia i brak wdrożeń. — 664a688
 
 ### Phase 2: Odbiór i dokumentacja
 
 #### Automated
 
-- [ ] 2.1 `git diff --check` i `git diff --cached --check` dla zmienionych dokumentów nie zgłaszają błędów.
-- [ ] 2.2 `gh pr checks <numer> --repo wstejka/asset-ledger` pokazuje sukces PR checks po poprawce dla najnowszej wersji PR.
+- [x] 2.1 `git diff --check` i `git diff --cached --check` dla zmienionych dokumentów nie zgłaszają błędów.
+- [x] 2.2 `gh pr checks <numer> --repo wstejka/asset-ledger` pokazuje sukces PR checks po poprawce dla najnowszej wersji PR.
 
 #### Manual
 
-- [ ] 2.3 Draft i jego aktualizacja pomijają job, a przejście do review bez commita uruchamia cztery kontrole.
-- [ ] 2.4 Otwarcie i ponowne otwarcie gotowego PR uruchamiają job, a aktualizacja pokazuje błąd i po poprawce sukces.
-- [ ] 2.5 PR do innej gałęzi pomija workflow. Wynik na master pozostaje informacyjny, a dokumentacja zachowuje podział odpowiedzialności za wydania.
+- [x] 2.3 Draft i jego aktualizacja pomijają job, a przejście do review bez commita uruchamia cztery kontrole.
+- [x] 2.4 Otwarcie i ponowne otwarcie gotowego PR uruchamiają job, a aktualizacja pokazuje błąd i po poprawce sukces.
+- [x] 2.5 PR do innej gałęzi pomija workflow. Wynik na master pozostaje informacyjny, a dokumentacja zachowuje podział odpowiedzialności za wydania.
