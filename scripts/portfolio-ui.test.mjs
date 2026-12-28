@@ -631,3 +631,18 @@ test("daily batch indicators distinguish the Warsaw deadline, missing runs and s
     );
   }
 });
+
+test("CPI source confirmation expires at 24 h even when today's run completed", () => {
+  const cpiStatus = {
+    lastSourceCheckAt: "2026-11-20T05:00:00Z",
+    latestRun: { valuationDate: "2026-11-21", status: "completed", finishedAt: "2026-11-21T02:00:00Z" },
+  };
+  for (const [serverInstantUtc, stale] of [
+    ["2026-11-21T04:59:59.999Z", false],
+    ["2026-11-21T05:00:00.000Z", true],
+  ]) {
+    const status = portfolioJobStatus({ valuationDate: "2026-11-21", serverInstantUtc, cpiStatus });
+    assert.equal(status.outcome, "completed");
+    assert.equal(status.sourceStale, stale);
+  }
+});

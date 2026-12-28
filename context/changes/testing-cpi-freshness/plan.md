@@ -195,13 +195,13 @@ Bez migracji aplikacji. Przy wycofaniu usunąć zmiany testowe i wpis §6.1 z te
 
 #### Automated
 
-- [ ] 2.1 `npm run test:portfolio-jobs:local` potwierdza zachowanie danych i ostrzeżenie przed ponowieniem oraz aktywację innej wersji po sukcesie.
-- [ ] 2.2 Ten sam przebieg potwierdza zapis braku CPI, GET, przyczynę w wierszu, kapitał, częściową sumę i licznik oraz niedostępną sumę przy samych brakach.
-- [ ] 2.3 `npm run test:portfolio-ui`, `npm run test:purchases:unit` i `npm run lint` przechodzą, w tym rozróżnienie zera i braku oraz nadzór procesów.
+- [x] 2.1 `npm run test:portfolio-jobs:local` potwierdza zachowanie danych i ostrzeżenie przed ponowieniem oraz aktywację innej wersji po sukcesie.
+- [x] 2.2 Ten sam przebieg potwierdza zapis braku CPI, GET, przyczynę w wierszu, kapitał, częściową sumę i licznik oraz niedostępną sumę przy samych brakach.
+- [x] 2.3 `npm run test:portfolio-ui`, `npm run test:purchases:unit` i `npm run lint` przechodzą, w tym rozróżnienie zera i braku oraz nadzór procesów.
 
 #### Manual
 
-- [ ] 2.4 Sprawdzić w lokalnym HTML treść ostrzeżenia przy awarii i rozróżnienie wyniku niepełnego od niedostępnego po ponowieniu.
+- [x] 2.4 Sprawdzić w lokalnym HTML treść ostrzeżenia przy awarii i rozróżnienie wyniku niepełnego od niedostępnego po ponowieniu.
 
 ### Phase 3: Odbiór i §6.1
 

@@ -1,9 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { isolatedUrl, withIsolatedCpiSupabase } from "./isolated-cpi-supabase.mjs";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, URL } from "node:url";
 import { createClient } from "@supabase/supabase-js";
@@ -11,7 +9,6 @@ import { selectValuationDate } from "../src/lib/bonds/calendar.ts";
 import { client, testUsers } from "./security-test-support.mjs";
 import { localProcessEnvironment, supervise } from "./local-process-supervisor.mjs";
 
-const isolatedUrl = "http://127.0.0.1:55421";
 const fixture = {
   bond_type: "EDO",
   issue: "EDO0632",
@@ -22,14 +19,33 @@ const fixture = {
 };
 
 const exportPath = (relative) => fileURLToPath(new URL(relative, import.meta.url));
-const pass = (name) => process.send({ type: "pass", name });
+const pass = (name) => console.log(`PASS ${name}`);
+const onMessage = (message) => {
+  if (message.type === "pass") pass(message.name);
+  if (message.type === "failure") console.error(`FAIL ${message.name}`);
+};
 
 function response(result) {
   if (result.error) throw new Error(`Test database operation failed (${result.error.code})`);
   return result.data;
 }
 
-async function verifyJob({ target, users, jobJwt }) {
+async function verifyJob({ target, users, jobJwt, directory }) {
+  const submissionId = randomUUID();
+  const app = (scenario, instant) =>
+    supervise(process.execPath, [exportPath("./purchase-integration-worker.mjs")], {
+      timeoutMs: 180_000,
+      env: localProcessEnvironment(),
+      input: { target, users, directory, scenario, instant, submissionId },
+      onMessage,
+    });
+  const invoke = (time, cron = "0 2 * * *") =>
+    supervise(process.execPath, [exportPath("./test-portfolio-jobs.mjs")], {
+      timeoutMs: 140_000,
+      env: localProcessEnvironment(),
+      input: { target, jobJwt, time, cron },
+      onMessage,
+    });
   assert.equal(target.url, isolatedUrl);
   const now = new Date();
   const today = selectValuationDate(now);
@@ -136,6 +152,128 @@ async function verifyJob({ target, users, jobJwt }) {
   assert.deepEqual(await list(), [beforePublication]);
   pass("a delayed run whose purchase revision is current cannot replace today's owner valuation");
 
+  await invoke(yesterday);
+  assert.equal((await current()).latestRun.status, "failed");
+  assert.notEqual((await current()).latestRun.valuationDate, today);
+  assert.deepEqual(await list(), [beforePublication]);
+
+  const second = client(target);
+  const secondList = async () => response(await second.rpc("get_own_purchases")).purchases;
+  let december;
+  if (!hasOctober) {
+    // Only a past valuation can be persisted. The September seed lacks the October fixing for December.
+    await app("daily-cpi-patch", "2026-12-11T23:30:00.000Z");
+    response(await second.auth.signInWithPassword({ email: users[1].email, password: users[1].password }));
+    [december] = await secondList();
+    assert.equal(december.valuation.unavailableReason, "missing_cpi");
+  }
+
+  const beforeFailure = await current();
+  await invoke(currentTime, "1 2 * * *");
+  const failed = await current();
+  assert.equal(failed.latestRun.status, "failed");
+  assert.equal(failed.latestRun.valuationDate, today);
+  assert.equal(failed.datasetVersion, before.datasetVersion);
+  assert.equal(failed.lastSourceCheckAt, beforeFailure.lastSourceCheckAt);
+  assert.deepEqual(await list(), [beforePublication]);
+  pass("failed GUS check records failure without changing CPI or persisted snapshots");
+
+  if (!hasOctober) {
+    assert.deepEqual(await secondList(), [december]);
+    await invoke(currentTime, "2 2 * * *");
+    const conflict = await current();
+    assert.equal(conflict.latestRun.status, "failed");
+    assert.equal(conflict.latestRun.valuationDate, today);
+    assert.notEqual(conflict.latestRun.finishedAt, failed.latestRun.finishedAt);
+    assert.equal(conflict.content, beforeFailure.content);
+    assert.equal(conflict.datasetVersion, beforeFailure.datasetVersion);
+    assert.equal(conflict.lastSourceCheckAt, beforeFailure.lastSourceCheckAt);
+    assert.deepEqual(await list(), [beforePublication]);
+    pass("invalid_source rejects the changed September index without overwriting CPI or valuations");
+    assert.deepEqual(await secondList(), [december]);
+    await app("daily-cpi-failed", new Date().toISOString());
+    assert.deepEqual(await secondList(), [december]);
+    assert.deepEqual(await list(), [beforePublication]);
+    assert.deepEqual(await current(), conflict);
+  }
+
+  await invoke(currentTime);
+  const approved = await current();
+  assert.equal(JSON.parse(approved.content).observations.at(-1).dataMonth, "2026-10");
+  assert.equal(approved.latestRun.status, "completed");
+  assert.ok(Date.parse(approved.lastSourceCheckAt) > Date.parse(failed.lastSourceCheckAt));
+  const original = JSON.parse(before.content);
+  const activated = JSON.parse(approved.content);
+  assert.deepEqual(activated.observations.slice(0, original.observations.length), original.observations);
+  assert.deepEqual(activated.rateFixings.slice(0, original.rateFixings.length), original.rateFixings);
+  assert.equal(activated.observations.at(-1).index, "103.5");
+  const [published] = await list();
+  assert.equal(published.valuation.valuationDate, today);
+  assert.equal(published.valuation.datasetVersion, approved.datasetVersion);
+  assert.equal(published.id, beforePublication.id);
+  assert.equal(published.revision, beforePublication.revision);
+  assert.equal(published.valuation.status, "available");
+  assert.notEqual(published.valuation.interestPln, beforePublication.valuation.interestPln);
+  assert.equal(await lease(yesterday), null);
+  assert.equal(await lease(currentTime), null);
+
+  if (hasOctober) {
+    assert.equal(approved.datasetVersion, before.datasetVersion);
+    assert.equal(approved.content, before.content);
+    pass("unchanged CPI records a successful check and replaces the snapshot without a new dataset");
+    return;
+  }
+  assert.notEqual(approved.datasetVersion, before.datasetVersion);
+  pass("real workerd retries the interrupted response and publishes the newest dated release");
+
+  const [recovered] = await secondList();
+  assert.equal(recovered.id, december.id);
+  assert.equal(recovered.revision, december.revision);
+  assert.equal(recovered.valuation.datasetVersion, approved.datasetVersion);
+  assert.equal(recovered.valuation.valuationDate, today);
+  assert.equal(recovered.valuation.status, "available");
+  assert.ok(Number(recovered.valuation.interestPln) > 13);
+  await app("daily-cpi-recovered", new Date().toISOString());
+  // Start the independent January boundary case with an empty synthetic portfolio.
+  response(await second.from("purchases").delete().eq("id", december.id));
+  assert.deepEqual(await secondList(), []);
+  await app("daily-cpi-start", "2027-01-08T23:30:00.000Z");
+  await app("daily-cpi", "2027-01-11T23:30:00.000Z");
+
+  const newInputs = { ...inputs, submissionId: randomUUID() };
+  const { submissionId: _submissionId, ...editInputs } = inputs;
+  const edit = (p_valuation) =>
+    owner.rpc("update_purchase_with_valuation", {
+      p_id: published.id,
+      p_expected_revision: beforePublication.revision,
+      p_input: { ...editInputs, quantity: 3 },
+      p_valuation,
+    });
+
+  assert.equal((await create(newInputs, snapshot)).error?.message, "purchase_cpi_changed");
+  assert.equal((await edit(snapshot)).error?.message, "purchase_cpi_changed");
+  assert.deepEqual(await list(), [published]);
+  assert.deepEqual(response(await create(inputs, snapshot)), { ...receipt, created: false });
+
+  const updatedSnapshot = {
+    ...snapshot,
+    valuationDate: yesterday.slice(0, 10),
+    interestPln: "3.00",
+    datasetVersion: approved.datasetVersion,
+  };
+  const newPurchase = response(await create(newInputs, updatedSnapshot)).purchase;
+  const updated = response(await edit(updatedSnapshot));
+  assert.notEqual(updated.revision, beforePublication.revision);
+  assert.equal((await list()).find(({ id }) => id === published.id).valuation.datasetVersion, approved.datasetVersion);
+  const afterEdit = await list();
+  assert.deepEqual(response(await create(inputs, updatedSnapshot)), { ...receipt, created: false });
+  assert.deepEqual(await list(), afterEdit);
+  response(await owner.from("purchases").delete().eq("id", newPurchase.id));
+  pass("stale POST and PATCH have no side effects after CPI activation and replay keeps the first receipt");
+}
+
+async function runWorker({ target, jobJwt, time, cron }) {
+  assert.equal(target.url, isolatedUrl);
   const { createTestHarness } = await import("wrangler");
   const server = createTestHarness({
     workers: [
@@ -165,71 +303,10 @@ async function verifyJob({ target, users, jobJwt }) {
         bindings.SUPABASE_JOB_JWT === jobJwt,
       "Scheduled integration requires the isolated Worker bindings",
     );
-    const invoke = (time, cron = "0 2 * * *") => worker.scheduled({ scheduledTime: new Date(time), cron });
-    await invoke(yesterday);
-    assert.equal((await current()).latestRun.status, "failed");
-    assert.notEqual((await current()).latestRun.valuationDate, today);
-    assert.deepEqual(await list(), [beforePublication]);
-
-    const beforeFailure = await current();
-    await invoke(currentTime, "1 2 * * *");
-    const failed = await current();
-    assert.equal(failed.latestRun.status, "failed");
-    assert.equal(failed.latestRun.valuationDate, today);
-    assert.equal(failed.datasetVersion, before.datasetVersion);
-    assert.equal(failed.lastSourceCheckAt, beforeFailure.lastSourceCheckAt);
-    assert.deepEqual(await list(), [beforePublication]);
-    pass("failed GUS check records failure without changing CPI or persisted snapshots");
-
-    const first = await invoke(currentTime);
-    assert.equal(first.outcome, "ok", "same-day scheduled invocation completes after failure");
-    const approved = await current();
-    assert.equal(JSON.parse(approved.content).observations.at(-1).dataMonth, "2026-10");
-    assert.equal(approved.latestRun.status, "completed");
-    assert.notEqual(approved.lastSourceCheckAt, failed.lastSourceCheckAt);
-    const [published] = await list();
-    assert.equal(published.valuation.valuationDate, today);
-    assert.equal(published.valuation.datasetVersion, approved.datasetVersion);
-    assert.equal(published.revision, beforePublication.revision);
-    assert.notEqual(published.valuation.interestPln, beforePublication.valuation.interestPln);
-    assert.equal(await lease(yesterday), null);
-    assert.equal(await lease(currentTime), null);
-
-    if (hasOctober) {
-      assert.equal(approved.datasetVersion, before.datasetVersion);
-      assert.equal(approved.content, before.content);
-      pass("unchanged CPI records a successful check and replaces the snapshot without a new dataset");
-      return;
-    }
-    assert.notEqual(approved.datasetVersion, before.datasetVersion);
-    pass("real workerd retries the interrupted response and publishes the newest dated release");
-
-    const newInputs = { ...inputs, submissionId: randomUUID() };
-    const { submissionId: _submissionId, ...editInputs } = inputs;
-    const edit = (p_valuation) =>
-      owner.rpc("update_purchase_with_valuation", {
-        p_id: published.id,
-        p_expected_revision: beforePublication.revision,
-        p_input: { ...editInputs, quantity: 3 },
-        p_valuation,
-      });
-
-    assert.equal((await create(newInputs, snapshot)).error?.message, "purchase_cpi_changed");
-    assert.equal((await edit(snapshot)).error?.message, "purchase_cpi_changed");
-    assert.deepEqual(await list(), [published]);
-    assert.deepEqual(response(await create(inputs, snapshot)), { ...receipt, created: false });
-
-    const updatedSnapshot = { ...snapshot, datasetVersion: approved.datasetVersion };
-    const newPurchase = response(await create(newInputs, updatedSnapshot)).purchase;
-    const updated = response(await edit(updatedSnapshot));
-    assert.notEqual(updated.revision, beforePublication.revision);
-    assert.equal(
-      (await list()).find(({ id }) => id === published.id).valuation.datasetVersion,
-      approved.datasetVersion,
-    );
-    assert.deepEqual(response(await create(inputs, updatedSnapshot)), { ...receipt, created: false });
-    response(await owner.from("purchases").delete().eq("id", newPurchase.id));
-    pass("stale POST and PATCH have no side effects after CPI activation and replay keeps the first receipt");
+    const result = await worker.scheduled({ scheduledTime: new Date(time), cron });
+    const expectedFailure = cron === "1 2 * * *" || selectValuationDate(time) !== selectValuationDate();
+    if (expectedFailure) assert.notEqual(result.outcome, "ok", "Expected scheduled failure");
+    else assert.equal(result.outcome, "ok", "Unexpected scheduled outcome");
   } finally {
     await server.close();
   }
@@ -240,7 +317,7 @@ if (process.send) {
   process.env.WRANGLER_SEND_METRICS = "false";
   process.env.WRANGLER_WRITE_LOGS = "false";
   try {
-    await verifyJob(input);
+    await runWorker(input);
   } catch (error) {
     // Test labels, never raw HTTP responses or credentials.
     process.send({
@@ -263,48 +340,23 @@ if (process.send) {
       ]),
     });
 
-  const target = {
-    url: process.env.ASSET_LEDGER_TEST_SUPABASE_URL,
-    key: process.env.ASSET_LEDGER_TEST_SUPABASE_ANON_KEY,
-    adminKey: process.env.ASSET_LEDGER_TEST_SUPABASE_SERVICE_ROLE_KEY,
-  };
-  const jobJwt = process.env.ASSET_LEDGER_TEST_SUPABASE_JOB_JWT;
-  if (target.url !== isolatedUrl || !target.key || !target.adminKey || !jobJwt) {
-    throw new Error("Requires disposable local Supabase on 127.0.0.1:55421 and isolated test credentials");
-  }
-  const appTarget = { url: target.url, key: target.key };
-  const job = createClient(target.url, target.key, { accessToken: async () => jobJwt });
-  const initial = response(await job.rpc("get_portfolio_cpi"));
-  const rows = response(await client(target, true).from("purchases").select("id").limit(1));
-  if (
-    initial.latestRun ||
-    initial.lastSourceCheckAt ||
-    rows.length ||
-    !["2026-09", "2026-10"].includes(JSON.parse(initial.content).observations.at(-1).dataMonth)
-  ) {
-    throw new Error("Disposable S-05 database must be fresh, empty and seeded through September or October 2026");
-  }
-  const onMessage = (message) => {
-    if (message.type === "pass") console.log(`PASS ${message.name}`);
-    if (message.type === "failure") console.error(`FAIL ${message.name}`);
-  };
-  const directory = await mkdtemp(join(tmpdir(), "portfolio-cpi-integration-"));
-  try {
-    await testUsers(target, 2, async (users) => {
-      await supervise(process.execPath, [exportPath("./test-portfolio-jobs.mjs")], {
-        timeoutMs: 140_000,
-        env: localProcessEnvironment(),
-        input: { target: appTarget, users, jobJwt },
-        onMessage,
-      });
-      await supervise(process.execPath, [exportPath("./purchase-integration-worker.mjs")], {
-        timeoutMs: 180_000,
-        env: localProcessEnvironment(),
-        input: { target: appTarget, users, directory, scenario: "daily-cpi" },
-        onMessage,
-      });
+  for (const month of ["2026-09", "2026-10"]) {
+    await withIsolatedCpiSupabase(month, async ({ target, jobJwt, directory }) => {
+      if (target.url !== isolatedUrl || !target.key || !target.adminKey || !jobJwt)
+        throw new Error("Missing isolated test credentials");
+      const job = createClient(target.url, target.key, { accessToken: async () => jobJwt });
+      const initial = response(await job.rpc("get_portfolio_cpi"));
+      const rows = response(await client(target, true).from("purchases").select("id").limit(1));
+      if (
+        initial.latestRun ||
+        initial.lastSourceCheckAt ||
+        rows.length ||
+        JSON.parse(initial.content).observations.at(-1).dataMonth !== month
+      ) {
+        throw new Error(`Disposable CPI database must be fresh, empty and seeded through ${month}`);
+      }
+      const appTarget = { url: target.url, key: target.key };
+      await testUsers(target, 2, (users) => verifyJob({ target: appTarget, users, jobJwt, directory }));
     });
-  } finally {
-    await rm(directory, { recursive: true, force: true });
   }
 }
