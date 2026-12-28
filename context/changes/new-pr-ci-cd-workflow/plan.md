@@ -178,11 +178,11 @@ Przy czerwonym wyniku #18 polecenie `gh pr checks 18 --required` nie wykazało w
 
 #### Automated
 
-- [x] 2.1 `git diff --check` i `git diff --cached --check` dla zmienionych dokumentów nie zgłaszają błędów.
-- [x] 2.2 `gh pr checks <numer> --repo wstejka/asset-ledger` pokazuje sukces PR checks po poprawce dla najnowszej wersji PR.
+- [x] 2.1 `git diff --check` i `git diff --cached --check` dla zmienionych dokumentów nie zgłaszają błędów. — 5ef7593
+- [x] 2.2 `gh pr checks <numer> --repo wstejka/asset-ledger` pokazuje sukces PR checks po poprawce dla najnowszej wersji PR. — 5ef7593
 
 #### Manual
 
-- [x] 2.3 Draft i jego aktualizacja pomijają job, a przejście do review bez commita uruchamia cztery kontrole.
-- [x] 2.4 Otwarcie i ponowne otwarcie gotowego PR uruchamiają job, a aktualizacja pokazuje błąd i po poprawce sukces.
-- [x] 2.5 PR do innej gałęzi pomija workflow. Wynik na master pozostaje informacyjny, a dokumentacja zachowuje podział odpowiedzialności za wydania.
+- [x] 2.3 Draft i jego aktualizacja pomijają job, a przejście do review bez commita uruchamia cztery kontrole. — 5ef7593
+- [x] 2.4 Otwarcie i ponowne otwarcie gotowego PR uruchamiają job, a aktualizacja pokazuje błąd i po poprawce sukces. — 5ef7593
+- [x] 2.5 PR do innej gałęzi pomija workflow. Wynik na master pozostaje informacyjny, a dokumentacja zachowuje podział odpowiedzialności za wydania. — 5ef7593

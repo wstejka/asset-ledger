@@ -1,7 +1,7 @@
 ---
 change_id: new-pr-ci-cd-workflow
 title: Validate new pull requests with the first GitHub Actions workflow
-status: implementing
+status: implemented
 created: 2026-12-28
 updated: 2026-12-28
 archived_at: null
