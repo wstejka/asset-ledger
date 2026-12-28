@@ -74,6 +74,31 @@ Milestone odpowiada etapowi opisującemu wynik produktu. Przypisuj do niego wszy
 
 Brak otwartych issues nie dowodzi ukończenia etapu, jeśli część zgłoszeń porzucono lub usunięto ich zakres. Przed zamknięciem porównaj wynik z PRD i warunkami etapu.
 
+## Kontrole PR do master
+
+[Workflow CI](../.github/workflows/pr-checks.yml) uruchamia w GitHub Actions jeden job `PR checks` dla PR-ów do `master`. Obsługuje otwarcie (`opened`), ponowne otwarcie (`reopened`), aktualizację gałęzi źródłowej (`synchronize`) i oznaczenie PR jako gotowego do przeglądu (`ready_for_review`). Ostatnie zdarzenie wystarcza do uruchomienia kontroli bez nowego commita. Draft pomija job. PR do innej gałęzi oraz sam push na `master` nie uruchamiają tego workflow.
+
+Sprawdź wynik dla aktualnego SHA w zakładce Checks lub poleceniem `gh pr checks <numer> --repo wstejka/asset-ledger`. Wynik jest informacyjny i nie blokuje scalenia.
+
+| Wynik     | Znaczenie                                                                                                      |
+| --------- | -------------------------------------------------------------------------------------------------------------- |
+| `success` | Wszystkie cztery kontrole zakończyły się powodzeniem.                                                          |
+| `failure` | Sprawdź log pierwszego nieudanego kroku, także instalacji zależności. Po poprawce wypchnij commit na gałąź PR. |
+| `skipped` | Job został pominięty. Dla draftu oznacz PR jako gotowy, gdy chcesz uruchomić kontrole.                         |
+
+Aby odtworzyć przebieg w czystej kopii, użyj Node z `.nvmrc` i npm z pola `packageManager` w `package.json`. Nie potrzebujesz plików `.env` ani `.dev.vars`. Uruchom kolejno poniższe polecenia i zatrzymaj się na pierwszym błędzie.
+
+```sh
+export CI=1 ASTRO_TELEMETRY_DISABLED=1
+npm ci
+npm run verify:cloudflare
+npm run test:purchases:unit
+npm run test:portfolio-jobs:unit
+npm run test:preview-release
+```
+
+Job ma limit 15 minut i uprawnienie `contents: read`. Działa bez sekretów aplikacji i niczego nie wdraża. Po zmianie `master` Cloudflare Workers Builds wdraża preview. Po odbiorze właściciel ręcznie wydaje ten sam SHA na produkcję zgodnie z [planem wdrożenia](../context/deployment/deploy-plan.md).
+
 ## GH CLI
 
 Operacje dla tego projektu wykonuj na koncie osobistym `wstejka`, jawnie wskazując repozytorium `wstejka/asset-ledger`. Sprawdź tożsamość używaną przez proces; token ze zmiennej środowiskowej może wybrać inne konto niż zapisane logowanie. Nie zmieniaj globalnie konta firmowego na potrzeby pojedynczej operacji i nie zapisuj tokenów w dokumentach ani poleceniach.

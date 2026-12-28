@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: PR checks
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: "1"
+      ASTRO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Use npm from package.json
+        run: |
+          manager=$(node -p "require('./package.json').packageManager")
+          [[ "$manager" =~ ^npm@[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$manager" != "npm@$(npm --version)" ]]; then
+            npm install --global "$manager"
+          fi
+      - run: npm ci
+      - run: npm run verify:cloudflare
+      - run: npm run test:purchases:unit
+      - run: npm run test:portfolio-jobs:unit
+      - run: npm run test:preview-release

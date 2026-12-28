@@ -66,7 +66,7 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 
 ## Deployment
 
-Cloudflare Workers Builds will run checks and deploy after pushes to `master`. Setup and verification are tracked in `context/deployment/deploy-plan.md`; do not assume the remote build connections already exist. Supabase migrations remain a separate reviewed release step. GitHub Actions is disabled for now; the starter workflow is preserved in `.github/disabled-workflows/ci.yml` as a reference.
+Cloudflare Workers Builds will run checks and deploy after pushes to `master`. Setup and verification are tracked in `context/deployment/deploy-plan.md`; do not assume the remote build connections already exist. Supabase migrations remain a separate reviewed release step. GitHub Actions runs advisory [PR checks](docs/github-workflow.md#kontrole-pr-do-master) for review-ready PRs targeting `master` without deployment credentials. The starter remains disabled in `.github/disabled-workflows/ci.yml`.
 
 The app uses root `wrangler.jsonc`; select preview at build time with `CLOUDFLARE_ENV=preview npm run build`. Jobs use the separate `workers/jobs/wrangler.jsonc` and Wrangler `--env preview`. Both job environments have empty crons and `JOBS_ENABLED=false`; their entrypoint is a disabled scaffold. Before remote publication, verify the generated app target and complete the remaining Access/secrets/release gates in the plan. See `docs/reference/contract-surfaces.md` for exact environment names and Supabase references.
 
