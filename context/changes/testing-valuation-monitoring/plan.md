@@ -88,9 +88,9 @@ Brak zmian schematu i konfiguracji. Nie modyfikować środowiska po odczycie.
 
 #### Automated
 
-- [x] 1.1 `npm run test:portfolio-jobs:unit` potwierdza kolejność zapisu i sygnału w symulacji, obsługę błędu i duplikatu oraz zgodność CSV i granice 24 h.
+- [x] 1.1 `npm run test:portfolio-jobs:unit` potwierdza kolejność zapisu i sygnału w symulacji, obsługę błędu i duplikatu oraz zgodność CSV i granice 24 h. — 06005a8
 
 #### Manual
 
-- [x] 1.2 Odczyt preview potwierdza ukończenie dla wybranego dnia i pozwala ocenić terminowość albo dokumentuje brak lub opóźnienie zapisu.
-- [x] 1.3 Raport rozdziela wynik symulacji, trwały zapis i brakujące dowody odbioru S-08.
+- [x] 1.2 Odczyt preview potwierdza ukończenie dla wybranego dnia i pozwala ocenić terminowość albo dokumentuje brak lub opóźnienie zapisu. — 9181f27
+- [x] 1.3 Raport rozdziela wynik symulacji, trwały zapis i brakujące dowody odbioru S-08. — c0a0210
