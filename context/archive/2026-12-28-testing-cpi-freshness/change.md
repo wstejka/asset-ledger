@@ -1,10 +1,10 @@
 ---
 change_id: testing-cpi-freshness
 title: Aktualność CPI — testy kontraktowe i lokalne testy integracyjne
-status: impl_reviewed
+status: archived
 created: 2026-12-28
 updated: 2026-12-29
-archived_at: null
+archived_at: 2026-12-29T09:37:23Z
 ---
 
 ## Notes
