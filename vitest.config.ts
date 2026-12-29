@@ -4,6 +4,11 @@ export const cpiTests = ["scripts/portfolio-jobs-gus.test.mjs", "scripts/portfol
 
 export default defineConfig({
   test: {
-    include: [...cpiTests, "scripts/bond-calculation.test.mjs", "src/**/*.{test,spec}.ts"],
+    include: [
+      ...cpiTests,
+      "scripts/bond-calculation.test.mjs",
+      "scripts/agent-hooks.test.mjs",
+      "src/**/*.{test,spec}.ts",
+    ],
   },
 });
