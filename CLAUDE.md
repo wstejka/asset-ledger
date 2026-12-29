@@ -10,7 +10,11 @@ Before every task status change, read and follow [docs/github-workflow.md](docs/
 
 ## 10x branches and pull requests
 
+Start every new slice by creating a separate directory for its branch with `git worktree add` before writing any change files, including during `/10x-new`. Keep the main checkout on `master`.
+
 **One 10x change = one branch = one pull request.** Use the same branch for all implementation phases of a given `context/changes/<change-id>/` plan. Commit each completed phase separately. Open a single PR targeting `master` after all phases are complete.
+
+When asked to clean up archived local branches, verify that their work is preserved and back up any unsaved changes first. Remove each associated worktree directory with `git worktree remove`, then delete the local branch. Leave remote branches and unrelated worktrees untouched. Verify both `git branch` and `git worktree list` before reporting completion.
 
 ## Key conventions
 
