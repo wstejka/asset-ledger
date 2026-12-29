@@ -43,7 +43,7 @@
 | 1 | Aktualność CPI | Rozpoznać poprawny CSV, odrzucić błędne dane i ujawnić braki | #1, #4 | kontrakt, integracja | complete | `context/archive/2026-12-28-testing-cpi-freshness/` |
 | 2 | Monitoring wycen | Wykryć brak zapisu i powrót do działania (S-08) | #2, #1 | integracja, odbiór alertu | complete | `context/archive/2026-12-29-testing-valuation-monitoring/` |
 | 3 | Zgodność z PKO | Wykryć różnice na granicy okresów | #3 | jednostkowe, referencyjne | complete | `context/archive/2026-12-29-testing-pko-comparison/` |
-| 4 | Kontrole przed wydaniem | Chronić wyceny, harmonogram i prywatność | #1–#5 | CI, integracja, e2e | not started | — |
+| 4 | Kontrole przed wydaniem | Chronić wyceny, harmonogram i prywatność | #1–#5 | CI, integracja, e2e | implementing | `context/changes/testing-release-checks/` |
 
 Wyniki fazy 1 zawiera sekcja [Progress](../archive/2026-12-28-testing-cpi-freshness/plan.md#progress).
 
@@ -106,7 +106,22 @@ TBD — see §3 Phase 2. Niezależna kontrola braku uruchomienia, awarii przed z
 **Odbiór PKO pozostaje otwarty (0/9).** Dwie historyczne obserwacje nie obejmują badanych dni względem rocznic zakupów. Dla każdej serii porównuj ten sam zakup w dniach −1, 0 i +1 względem jego rocznicy w Europe/Warsaw. Sprawdź nominał oraz odsetki brutto (wartość aktualna minus nominał) osobno według §5. Brak wyniku nie oznacza zera. Zapisuj tylko anonimowe wyniki i liczbę porównań.
 
 ### 6.4 Wydanie preview
-TBD — see §3 Phase 4. Odmowa obcemu kontu, zapis i ponowny odczyt właściciela, konfiguracja zadania po wdrożeniu.
+
+**Szybkie testy lokalne.** W katalogu projektu uruchom `npm run test:release:quick`. Z katalogu nadrzędnego użyj `npm --prefix asset_ledger run test:release:quick`. Przy pierwszym uruchomieniu zainstaluj zależności przez `npm ci` w projekcie. Po instalacji testy działają bez Dockera, sieci i przeglądarki.
+
+Skrót w [package.json](../../package.json) uruchamia kolejno `test:bonds`, `test:purchases:unit`, `test:portfolio-jobs:unit`, `test:preview-release`, `test:portfolio-ui` i `test:deployment`. Pierwszy błąd zatrzymuje przebieg. Powtórz wskazany zestaw, np. `npm run test:portfolio-ui`, a po poprawce uruchom ponownie całość.
+
+29.12.2026 na Node.js 26.13.0 przeszły 184 ze 184 testów w 6,02 s dla całej komendy. W osobnej próbie w kopii tymczasowej wymuszony błąd drugiego zestawu zakończył polecenie kodem 1. Pozostałe cztery zestawy nie wystartowały.
+
+**Odbiór konkretnego wydania.** Dla każdego punktu zapisz SHA, datę, wynik i odnośnik do dowodu bez sekretów lub danych prywatnych. Brak dowodu oznacz jako „niezweryfikowane”. Poniższe kontrole wykraczają poza sam szybki przebieg.
+
+| Kontrola | Warunek odbioru | Stan po szybkim przebiegu |
+|---|---|---|
+| CI | Potwierdź wszystkie wymagane wyniki z §5, w tym `verify:cloudflare`, dla właściwej rewizji. | Niezweryfikowane |
+| Wyceny i zapis | Dla tego samego SHA zachowaj wynik `test:bonds` ze skrótu. Uruchom `npm run test:bonds:workerd` oraz `npm run test:portfolio-jobs:local` według §6.1. Sprawdź zapis i ponowienie. | Niezweryfikowane |
+| Izolacja kont | Uruchom `npm run test:rls:local` z lokalnym Supabase. Obce konto nie widzi ani nie modyfikuje zakupu. Właściciel ponownie odczytuje niezmienione dane. | Niezweryfikowane |
+| Wersje i zadania na preview | W [potwierdzeniu wydania](../deployment/deploy-plan.md#record-preview-acceptance) `PREVIEW_RELEASE_RECEIPT` sprawdź SHA i identyfikatory wersji względem aktywnych Workerów app i jobs. Sprawdź `JOBS_ENABLED=true`, jedyny cron `0 2 * * *` UTC i obecność `SUPABASE_JOB_JWT` typu `secret_text` bez odczytu wartości. Obecność sekretu nie potwierdza wykonania zadania. | Niezweryfikowane |
+| Pełny przebieg na preview | Na stabilnym preview zaloguj się kontem testowym, zapisz jeden zakup i odśwież stronę. Sprawdź, czy zakup występuje raz, a sumy kapitału i odsetek odpowiadają liście. Ponownie porównaj obie aktywne wersje z potwierdzeniem. Jeśli uległy zmianie, powtórz odbiór z nowym potwierdzeniem. | Niezweryfikowane |
 
 ## 7. What We Deliberately Don't Test
 
