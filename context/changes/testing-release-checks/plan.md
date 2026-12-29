@@ -112,10 +112,10 @@ Bez migracji. Użyj Node.js z `.nvmrc` i istniejących zależności. Przy pierws
 
 #### Automated
 
-- [x] 1.1 `npm run test:release:quick` uruchamia sześć zestawów po jednym razie w ustalonej kolejności i kończy się powodzeniem.
-- [x] 1.2 `git diff --check` przechodzi bez błędów.
+- [x] 1.1 `npm run test:release:quick` uruchamia sześć zestawów po jednym razie w ustalonej kolejności i kończy się powodzeniem. — d8d091f
+- [x] 1.2 `git diff --check` przechodzi bez błędów. — d8d091f
 
 #### Manual
 
-- [x] 1.3 Kontrolowana awaria drugiego zestawu w tymczasowej kopii daje niezerowy kod i zatrzymuje przebieg przed trzecim zestawem.
-- [x] 1.4 §3 i §6.4 zawierają ścieżkę, wynik, czas, sposób ponowienia i oddzielną listę wymaganych dowodów wydania.
+- [x] 1.3 Kontrolowana awaria drugiego zestawu w tymczasowej kopii daje niezerowy kod i zatrzymuje przebieg przed trzecim zestawem. — d8d091f
+- [x] 1.4 §3 i §6.4 zawierają ścieżkę, wynik, czas, sposób ponowienia i oddzielną listę wymaganych dowodów wydania. — d8d091f

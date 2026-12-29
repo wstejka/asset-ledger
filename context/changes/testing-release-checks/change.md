@@ -1,7 +1,7 @@
 ---
 change_id: testing-release-checks
 title: Szybkie kontrole przed wydaniem
-status: implementing
+status: implemented
 created: 2026-12-29
 updated: 2026-12-29
 archived_at: null
