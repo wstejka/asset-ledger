@@ -207,9 +207,9 @@ Bez migracji aplikacji. Przy wycofaniu usunąć zmiany testowe i wpis §6.1 z te
 
 #### Automated
 
-- [x] 3.1 Po odtworzeniu jednorazowej bazy przechodzą `npm run test:portfolio-jobs:unit` i `npm run test:portfolio-jobs:local` według §6.1.
-- [x] 3.2 `git diff --check` przechodzi, a zmiana w `context/foundation/test-plan.md` ogranicza się do §6.1.
+- [x] 3.1 Po odtworzeniu jednorazowej bazy przechodzą `npm run test:portfolio-jobs:unit` i `npm run test:portfolio-jobs:local` według §6.1. — 1e5db48
+- [x] 3.2 `git diff --check` przechodzi, a zmiana w `context/foundation/test-plan.md` ogranicza się do §6.1. — 1e5db48
 
 #### Manual
 
-- [x] 3.3 Porównać §6.1 z wynikami dla #1 i #4 oraz potwierdzić, że wykrycie przekroczenia pozostawia S-06 zablokowane.
+- [x] 3.3 Porównać §6.1 z wynikami dla #1 i #4 oraz potwierdzić, że wykrycie przekroczenia pozostawia S-06 zablokowane. — 1e5db48
