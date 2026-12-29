@@ -136,6 +136,50 @@ test("a=0 and first anniversary do not consult a CPI provider", () => {
   assert.equal(calculatePurchase(purchase, "2025-02-01", unexpected).interestPln, "6.80");
 });
 
+// F-01 covers February 1 itself. Its neighbors use 365/366 of year one and 1/365 of year two.
+for (const [id, before, after] of [
+  ["edo0234-first-anniversary", "6.78", "6.82"],
+  ["ros0230-first-anniversary", "6.73", "6.77"],
+  ["rod0236-first-anniversary", "7.03", "7.07"],
+]) {
+  const { bondType, issue, purchaseDate, quantity, firstYearRate, margin } = fixtures.cases.find(
+    (entry) => entry.id === id,
+  );
+  const input = { bondType, issue, purchaseDate, quantity, firstYearRate, margin };
+
+  for (const [date, interestPln] of [
+    ["2025-01-31", before],
+    ["2025-02-02", after],
+  ]) {
+    test(`${issue} on ${date} around the first anniversary`, () => {
+      const lookups = [];
+      const result = calculatePurchase(input, date, (start) => {
+        const observation = resolveInflation(start);
+        lookups.push(start);
+        assert.equal(observation.dataMonth, "2024-12");
+        assert.equal(observation.publicationDate, "2025-01-15");
+        assert.equal(observation.index, "104.7");
+        return observation;
+      });
+
+      assert.deepEqual(lookups, date === "2025-01-31" ? [] : ["2025-02-01"]);
+      assert.deepEqual(result, { status: "available", capitalPln: "100.00", interestPln });
+    });
+  }
+}
+
+test("EDO0234 on 2025-02-02 accrues on capitalized interest with synthetic CPI", () => {
+  // At 5.25%, one day on 106.80 PLN rounds to two cents, but on 100 PLN to just one.
+  const result = calculatePurchase(purchase, "2025-02-02", () => ({
+    id: "synthetic-104",
+    dataMonth: "2024-12",
+    publicationDate: "2025-01-15",
+    index: "104.0",
+    sourceId: "test",
+  }));
+  assert.deepEqual(result, { status: "available", capitalPln: "100.00", interestPln: "6.82" });
+});
+
 test("missing CPI differs from zero inflation and a provider failure", () => {
   const zero = () => ({
     id: "zero",
