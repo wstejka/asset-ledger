@@ -88,7 +88,7 @@ Brak zmian schematu i konfiguracji. Nie modyfikować środowiska po odczycie.
 
 #### Automated
 
-- [ ] 1.1 `npm run test:portfolio-jobs:unit` potwierdza kolejność zapisu i sygnału w symulacji, obsługę błędu i duplikatu oraz zgodność CSV i granice 24 h.
+- [x] 1.1 `npm run test:portfolio-jobs:unit` potwierdza kolejność zapisu i sygnału w symulacji, obsługę błędu i duplikatu oraz zgodność CSV i granice 24 h.
 
 #### Manual
 
