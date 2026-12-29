@@ -42,7 +42,7 @@
 |---|---|---|---|---|---|---|
 | 1 | Aktualność CPI | Rozpoznać poprawny CSV, odrzucić błędne dane i ujawnić braki | #1, #4 | kontrakt, integracja | implementing | `context/changes/testing-cpi-freshness/` |
 | 2 | Monitoring wycen | Wykryć brak zapisu i powrót do działania (S-08) | #2, #1 | integracja, odbiór alertu | complete | `context/archive/2026-12-29-testing-valuation-monitoring/` |
-| 3 | Zgodność z PKO | Wykryć różnice na granicy okresów | #3 | jednostkowe, referencyjne | not started | — |
+| 3 | Zgodność z PKO | Wykryć różnice na granicy okresów | #3 | jednostkowe, referencyjne | implementing | `context/changes/testing-pko-comparison/` |
 | 4 | Kontrole przed wydaniem | Chronić wyceny, harmonogram i prywatność | #1–#5 | CI, integracja, e2e | not started | — |
 
 Postęp prac w fazie 1 opisuje sekcja [Progress](../changes/testing-cpi-freshness/plan.md#progress).
@@ -100,7 +100,10 @@ Na końcu każdej fazy dopisz lokalizację, nazewnictwo, przykład i polecenie u
 TBD — see §3 Phase 2. Niezależna kontrola braku uruchomienia, awarii przed zapisem i ponowienia.
 
 ### 6.3 Rocznica i PKO
-TBD — see §3 Phase 3. Oddziel przypadki obliczeniowe F-01 od potwierdzonych, zanonimizowanych obserwacji PKO.
+
+**Testy obliczeniowe.** Uruchom `npm run test:bonds` z katalogu projektu. 29.12.2026 przeszły 64 z 64 testów w 0,56 s dla całej komendy po instalacji zależności. Dla EDO0234, ROS0230 i ROD0236 sprawdzamy osobno kapitał i odsetki brutto na 31 stycznia, 1 i 2 lutego 2025 r. Trzy rocznice pochodzą z F-01. Sześć sąsiednich wycen sprawdza też, że dopiero po rocznicy silnik pobiera CPI za grudzień 2024 z publikacji styczniowej (104,7). Dodatkowa próba z syntetycznym indeksem 104,0 wykrywa pominięcie kapitalizacji EDO po różnicy jednego grosza.
+
+**Odbiór PKO pozostaje otwarty (0/9).** Dwie historyczne obserwacje nie obejmują badanych dni względem rocznic zakupów. Dla każdej serii porównuj ten sam zakup w dniach −1, 0 i +1 względem jego rocznicy w Europe/Warsaw. Sprawdź nominał oraz odsetki brutto (wartość aktualna minus nominał) osobno według §5. Brak wyniku nie oznacza zera. Zapisuj tylko anonimowe wyniki i liczbę porównań.
 
 ### 6.4 Wydanie preview
 TBD — see §3 Phase 4. Odmowa obcemu kontu, zapis i ponowny odczyt właściciela, konfiguracja zadania po wdrożeniu.
