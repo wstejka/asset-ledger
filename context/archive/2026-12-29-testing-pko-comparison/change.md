@@ -1,10 +1,10 @@
 ---
 change_id: testing-pko-comparison
 title: Zgodność wycen z PKO na granicy roku odsetkowego
-status: impl_reviewed
+status: archived
 created: 2026-12-29
 updated: 2026-12-29
-archived_at: null
+archived_at: 2026-12-29T10:39:23Z
 ---
 
 ## Notes
