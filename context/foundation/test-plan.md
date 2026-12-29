@@ -40,12 +40,12 @@
 
 | # | Phase name | Goal (one line) | Risks covered | Test types | Status | Change folder |
 |---|---|---|---|---|---|---|
-| 1 | Aktualność CPI | Rozpoznać poprawny CSV, odrzucić błędne dane i ujawnić braki | #1, #4 | kontrakt, integracja | implementing | `context/changes/testing-cpi-freshness/` |
+| 1 | Aktualność CPI | Rozpoznać poprawny CSV, odrzucić błędne dane i ujawnić braki | #1, #4 | kontrakt, integracja | complete | `context/archive/2026-12-28-testing-cpi-freshness/` |
 | 2 | Monitoring wycen | Wykryć brak zapisu i powrót do działania (S-08) | #2, #1 | integracja, odbiór alertu | complete | `context/archive/2026-12-29-testing-valuation-monitoring/` |
 | 3 | Zgodność z PKO | Wykryć różnice na granicy okresów | #3 | jednostkowe, referencyjne | complete | `context/archive/2026-12-29-testing-pko-comparison/` |
 | 4 | Kontrole przed wydaniem | Chronić wyceny, harmonogram i prywatność | #1–#5 | CI, integracja, e2e | not started | — |
 
-Postęp prac w fazie 1 opisuje sekcja [Progress](../changes/testing-cpi-freshness/plan.md#progress).
+Wyniki fazy 1 zawiera sekcja [Progress](../archive/2026-12-28-testing-cpi-freshness/plan.md#progress).
 
 ## 4. Stack
 
