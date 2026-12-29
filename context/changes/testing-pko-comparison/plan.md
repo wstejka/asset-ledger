@@ -109,9 +109,9 @@ Bez migracji i nowych zależności.
 
 #### Automated
 
-- [x] 1.1 `npm run test:bonds` przechodzi dla dziewięciu punktów z tabeli, poprawnych wywołań CPI i syntetycznej próby kapitalizacji.
-- [x] 1.2 Wszystkie 57 wcześniejszych testów nadal przechodzi w tym samym przebiegu.
+- [x] 1.1 `npm run test:bonds` przechodzi dla dziewięciu punktów z tabeli, poprawnych wywołań CPI i syntetycznej próby kapitalizacji. — a29c260
+- [x] 1.2 Wszystkie 57 wcześniejszych testów nadal przechodzi w tym samym przebiegu. — a29c260
 
 #### Manual
 
-- [x] 1.3 §6.3 zawiera komendę, wynik, czas i osobny stan odbioru PKO bez danych prywatnych.
+- [x] 1.3 §6.3 zawiera komendę, wynik, czas i osobny stan odbioru PKO bez danych prywatnych. — a29c260
