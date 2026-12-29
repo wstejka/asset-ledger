@@ -92,5 +92,5 @@ Brak zmian schematu i konfiguracji. Nie modyfikować środowiska po odczycie.
 
 #### Manual
 
-- [ ] 1.2 Odczyt preview potwierdza ukończenie dla wybranego dnia i pozwala ocenić terminowość albo dokumentuje brak lub opóźnienie zapisu.
+- [x] 1.2 Odczyt preview potwierdza ukończenie dla wybranego dnia i pozwala ocenić terminowość albo dokumentuje brak lub opóźnienie zapisu.
 - [ ] 1.3 Raport rozdziela wynik symulacji, trwały zapis i brakujące dowody odbioru S-08.
