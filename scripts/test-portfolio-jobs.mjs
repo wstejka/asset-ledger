@@ -9,7 +9,7 @@ import { selectValuationDate } from "../src/lib/bonds/calendar.ts";
 import { client, testUsers } from "./security-test-support.mjs";
 import { localProcessEnvironment, supervise } from "./local-process-supervisor.mjs";
 
-const fixture = {
+const historicalPurchase = {
   bond_type: "EDO",
   issue: "EDO0632",
   purchase_date: "2022-06-15",
@@ -17,6 +17,10 @@ const fixture = {
   first_year_rate: "6.5",
   margin: "1.25",
 };
+
+// The last interest period ended in 2024. The live SQL date can advance
+// without requiring any CPI beyond the October 2026 seed.
+const maturedPurchase = { ...historicalPurchase, issue: "EDO1124", purchase_date: "2014-11-15" };
 
 const exportPath = (relative) => fileURLToPath(new URL(relative, import.meta.url));
 const pass = (name) => console.log(`PASS ${name}`);
@@ -30,7 +34,8 @@ function response(result) {
   return result.data;
 }
 
-async function verifyJob({ target, users, jobJwt, directory }) {
+async function verifyJob({ target, users, jobJwt, directory, offsetMs }) {
+  const fixture = offsetMs === 0 ? maturedPurchase : historicalPurchase;
   const submissionId = randomUUID();
   const app = (scenario, instant) =>
     supervise(process.execPath, [exportPath("./purchase-integration-worker.mjs")], {
@@ -43,11 +48,11 @@ async function verifyJob({ target, users, jobJwt, directory }) {
     supervise(process.execPath, [exportPath("./test-portfolio-jobs.mjs")], {
       timeoutMs: 140_000,
       env: localProcessEnvironment(),
-      input: { target, jobJwt, time, cron },
+      input: { target, jobJwt, time, cron, offsetMs },
       onMessage,
     });
   assert.equal(target.url, isolatedUrl);
-  const now = new Date();
+  const now = new Date(Date.now() + offsetMs);
   const today = selectValuationDate(now);
   const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - 86_400_000).toISOString();
   const currentTime = now.toISOString();
@@ -68,6 +73,9 @@ async function verifyJob({ target, users, jobJwt, directory }) {
   const current = async () => rpc("get_portfolio_cpi");
   const before = await current();
   const hasOctober = JSON.parse(before.content).observations.at(-1).dataMonth === "2026-10";
+
+  assert.equal(hasOctober, offsetMs === 0);
+  if (!hasOctober) assert.equal(today, "2026-12-20");
 
   const lease = (time, seconds = 60) =>
     rpc("begin_portfolio_job", {
@@ -191,7 +199,7 @@ async function verifyJob({ target, users, jobJwt, directory }) {
     assert.deepEqual(await list(), [beforePublication]);
     pass("invalid_source rejects the changed September index without overwriting CPI or valuations");
     assert.deepEqual(await secondList(), [december]);
-    await app("daily-cpi-failed", new Date().toISOString());
+    await app("daily-cpi-failed", new Date(Date.now() + offsetMs).toISOString());
     assert.deepEqual(await secondList(), [december]);
     assert.deepEqual(await list(), [beforePublication]);
     assert.deepEqual(await current(), conflict);
@@ -201,6 +209,8 @@ async function verifyJob({ target, users, jobJwt, directory }) {
   const approved = await current();
   assert.equal(JSON.parse(approved.content).observations.at(-1).dataMonth, "2026-10");
   assert.equal(approved.latestRun.status, "completed");
+  assert.equal(selectValuationDate(new Date(approved.lastSourceCheckAt)), today);
+  pass(`SQL and worker agree on ${today} for ${fixture.issue} (${hasOctober ? "real" : "historical"} clock)`);
   assert.ok(Date.parse(approved.lastSourceCheckAt) > Date.parse(failed.lastSourceCheckAt));
   const original = JSON.parse(before.content);
   const activated = JSON.parse(approved.content);
@@ -233,7 +243,7 @@ async function verifyJob({ target, users, jobJwt, directory }) {
   assert.equal(recovered.valuation.valuationDate, today);
   assert.equal(recovered.valuation.status, "available");
   assert.ok(Number(recovered.valuation.interestPln) > 13);
-  await app("daily-cpi-recovered", new Date().toISOString());
+  await app("daily-cpi-recovered", new Date(Date.now() + offsetMs).toISOString());
   // Start the independent January boundary case with an empty synthetic portfolio.
   response(await second.from("purchases").delete().eq("id", december.id));
   assert.deepEqual(await secondList(), []);
@@ -272,7 +282,7 @@ async function verifyJob({ target, users, jobJwt, directory }) {
   pass("stale POST and PATCH have no side effects after CPI activation and replay keeps the first receipt");
 }
 
-async function runWorker({ target, jobJwt, time, cron }) {
+async function runWorker({ target, jobJwt, time, cron, offsetMs }) {
   assert.equal(target.url, isolatedUrl);
   const { createTestHarness } = await import("wrangler");
   const server = createTestHarness({
@@ -280,6 +290,7 @@ async function runWorker({ target, jobJwt, time, cron }) {
       {
         configPath: exportPath("./fixtures/portfolio-jobs-wrangler.jsonc"),
         secrets: {
+          TEST_JOB_OFFSET_MS: String(offsetMs),
           APP_ENV: "local",
           EXPECTED_SUPABASE_PROJECT_REF: "local",
           JOBS_ENABLED: "true",
@@ -304,7 +315,8 @@ async function runWorker({ target, jobJwt, time, cron }) {
       "Scheduled integration requires the isolated Worker bindings",
     );
     const result = await worker.scheduled({ scheduledTime: new Date(time), cron });
-    const expectedFailure = cron === "1 2 * * *" || selectValuationDate(time) !== selectValuationDate();
+    const expectedFailure =
+      cron === "1 2 * * *" || selectValuationDate(time) !== selectValuationDate(new Date(Date.now() + offsetMs));
     if (expectedFailure) assert.notEqual(result.outcome, "ok", "Expected scheduled failure");
     else assert.equal(result.outcome, "ok", "Unexpected scheduled outcome");
   } finally {
@@ -341,7 +353,7 @@ if (process.send) {
     });
 
   for (const month of ["2026-09", "2026-10"]) {
-    await withIsolatedCpiSupabase(month, async ({ target, jobJwt, directory }) => {
+    await withIsolatedCpiSupabase(month, async ({ target, jobJwt, directory, offsetMs }) => {
       if (target.url !== isolatedUrl || !target.key || !target.adminKey || !jobJwt)
         throw new Error("Missing isolated test credentials");
       const job = createClient(target.url, target.key, { accessToken: async () => jobJwt });
@@ -356,7 +368,7 @@ if (process.send) {
         throw new Error(`Disposable CPI database must be fresh, empty and seeded through ${month}`);
       }
       const appTarget = { url: target.url, key: target.key };
-      await testUsers(target, 2, (users) => verifyJob({ target: appTarget, users, jobJwt, directory }));
+      await testUsers(target, 2, (users) => verifyJob({ target: appTarget, users, jobJwt, directory, offsetMs }));
     });
   }
 }

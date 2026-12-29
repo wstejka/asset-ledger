@@ -11,6 +11,25 @@ import { localProcessEnvironment, supervise } from "./local-process-supervisor.m
 export const isolatedUrl = "http://127.0.0.1:55421";
 const cli = "./node_modules/.bin/supabase";
 
+// Shift only the job clocks in the September project's private migration copies.
+// Keep elapsed time (leases), Warsaw date guards and real auth/token clocks intact.
+async function prepareHistoricalJobs(directory) {
+  const offsetMs = Date.parse("2026-12-20T12:00:00Z") - Date.now();
+  for (const [file, count] of [
+    ["20261121125307_cpi_publications_and_job_runs.sql", 6],
+    ["20261121150000_publish_daily_valuations.sql", 4],
+    ["20261121153000_guard_valuation_freshness.sql", 5],
+  ]) {
+    const path = join(directory, "supabase/migrations", file);
+    const sql = await readFile(path, "utf8");
+    const clocks = /\b(?:clock|statement)_timestamp\(\)/g;
+    assert.equal(sql.match(clocks)?.length, count, `Review historical job clocks in ${file}`);
+    const shifted = sql.replace(clocks, (clock) => `(${clock} + interval '${offsetMs} milliseconds')`);
+    await writeFile(path, shifted);
+  }
+  return offsetMs;
+}
+
 async function prepareSeptemberSeed(directory) {
   const seed = join(directory, "supabase/migrations/20261121125308_seed_cpi_publications.sql");
   const source = await readFile(seed, "utf8");
@@ -87,7 +106,11 @@ export async function withIsolatedCpiSupabase(month, run) {
         .replace(/^(\w*port = )5432(\d)$/gm, (_, prefix, digit) => prefix + "5542" + digit)
         .replaceAll("localhost:4321", "localhost:4322"),
     );
-    if (month === "2026-09") await prepareSeptemberSeed(directory);
+    let offsetMs = 0;
+    if (month === "2026-09") {
+      await prepareSeptemberSeed(directory);
+      offsetMs = await prepareHistoricalJobs(directory);
+    }
     console.log(`Starting disposable Supabase ${project}, CPI through ${month}`);
     try {
       await invoke(
@@ -98,7 +121,7 @@ export async function withIsolatedCpiSupabase(month, run) {
         ],
         180_000,
       );
-      await run({ ...localCredentials(directory, env), directory, month });
+      await run({ ...localCredentials(directory, env), directory, month, offsetMs });
     } finally {
       await invoke(["stop", "--no-backup", "--project-id", project], 60_000);
     }
