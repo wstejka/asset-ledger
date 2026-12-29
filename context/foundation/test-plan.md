@@ -40,12 +40,12 @@
 
 | # | Phase name | Goal (one line) | Risks covered | Test types | Status | Change folder |
 |---|---|---|---|---|---|---|
-| 1 | Aktualność CPI | Rozpoznać poprawny CSV, odrzucić błędne dane i ujawnić braki | #1, #4 | kontrakt, integracja | change opened | `context/changes/testing-cpi-freshness/` |
+| 1 | Aktualność CPI | Rozpoznać poprawny CSV, odrzucić błędne dane i ujawnić braki | #1, #4 | kontrakt, integracja | implementing | `context/changes/testing-cpi-freshness/` |
 | 2 | Monitoring wycen | Wykryć brak zapisu i powrót do działania (S-08) | #2, #1 | integracja, odbiór alertu | not started | — |
 | 3 | Zgodność z PKO | Wykryć różnice na granicy okresów | #3 | jednostkowe, referencyjne | not started | — |
 | 4 | Kontrole przed wydaniem | Chronić wyceny, harmonogram i prywatność | #1–#5 | CI, integracja, e2e | not started | — |
 
-Status `change opened` w fazie 1 oznacza zatwierdzenie nazwy i przekazanie do `/10x-new`. Polecenie utworzy katalog i `change.md`.
+Postęp prac w fazie 1 opisuje sekcja [Progress](../changes/testing-cpi-freshness/plan.md#progress).
 
 ## 4. Stack
 
@@ -84,9 +84,17 @@ Status `change opened` w fazie 1 oznacza zatwierdzenie nazwy i przekazanie do `/
 Na końcu każdej fazy dopisz lokalizację, nazewnictwo, przykład i polecenie uruchomienia.
 
 ### 6.1 Publikacja GUS
-- Kontrakty i symulacje w Vitest (checked: 2026-12-28) mają nazwy `scripts/portfolio-jobs-*.test.mjs`. Przykłady to `scripts/portfolio-jobs-gus.test.mjs` (zwykła nazwa i `_2.csv`) oraz `scripts/portfolio-jobs-freshness.test.mjs` (pierwszy zgodny odczyt po zapisie). Dodaj plik do `cpiTests` w `vitest.config.ts`.
-- Uruchom `npm run test:cpi -- --reporter=verbose` dla czasów symulacji i `npm run test:mutation:cpi` dla mutacji. Sprawdź `reports/mutation/cpi.html` i zakresy w `stryker.cpi.config.mjs`. Przekroczenie wykryte w symulacji nie zamyka S-06.
-- Lokalna integracja i niepełny portfel pozostają do uzupełnienia po odbiorze kolejnych etapów zmiany `testing-cpi-freshness`.
+
+1. W katalogu projektu użyj wersji Node.js z `.nvmrc` i zainstaluj zależności przez `npm ci`. Uruchom `npm run test:portfolio-jobs:unit`. Czasy symulacji pokaże `npm run test:cpi -- --reporter=verbose`.
+2. Uruchom lokalny Docker z gniazdem Unix. Pozostaw wolne porty 55421 i 55422. Wykonaj `npm run test:portfolio-jobs:local` bez równoległych przebiegów. Zostaw `ASSET_LEDGER_TEST_SUPABASE_URL` nieustawioną lub użyj wyłącznie `http://127.0.0.1:55421`.
+3. Skrypt `scripts/isolated-cpi-supabase.mjs` odczytuje `API_URL`, `ANON_KEY`, `SERVICE_ROLE_KEY` i `JWT_SECRET` z lokalnego `supabase status`. Sam przygotowuje `SUPABASE_URL`, `SUPABASE_KEY` i krótkotrwały `SUPABASE_JOB_JWT` dla workera. Nie wpisuj sekretów ręcznie.
+4. `scripts/test-portfolio-jobs.mjs` uruchamia kolejno dwie puste bazy. Przed pierwszym startem skrypt skraca historię w kopii migracji do 2026-09 i przelicza wersję. W pierwszej bazie zegary zadań SQL, workera i odczytów awarii oraz odzyskania są przesunięte na 20.12.2026. Skrypt sam ustawia `TEST_JOB_OFFSET_MS`. Druga baza korzysta z domyślnej historii do 2026-10 i rzeczywistego dnia warszawskiego. EDO1124 zakończyła naliczanie w 2024 r., więc jej wycena nie wymaga nowszego CPI. W obu bazach próba publikacji za wczoraj musi zostać odrzucona. Po każdej próbie skrypt zatrzymuje jednorazowy projekt przez `stop --no-backup` i usuwa katalog tymczasowy. Aby odtworzyć obie bazy, powtórz polecenie lokalne.
+
+**#1 — nazwa i czas.** W `scripts/portfolio-jobs-gus.test.mjs` zwykły CSV i `_2.csv` osobno dają indeks 103,5 za październik 2026 dla okresu od grudnia. Przy CSV 103,6 obowiązuje datowany komunikat 103,5, a różnica trafia do logu. W `scripts/portfolio-jobs-freshness.test.mjs` od symulowanej publikacji do sprawdzenia mija 23 h 59 min 59 s. Pomiar kończy pierwszy zgodny odczyt CPI i wycen po zapisie. Dokładnie 24 h mieści się w limicie, 24 h 1 s i 48 h po pominięciu przebiegu przekraczają go. Błąd zapisu pozostawia wynik bez potwierdzenia. Symulacja wykrywa przekroczenie, ale nie gwarantuje terminu na produkcji. [Pytanie 3 roadmapy](roadmap.md#open-roadmap-questions) nadal blokuje S-06.
+
+**#4 — ochrona historii i brak odsetek.** Konflikt wrześniowego komunikatu daje `invalid_source` i `failed`. CPI oraz zapisane wyceny pozostają bez zmian. Przed ponowieniem dashboard ostrzega o użyciu ostatniego zatwierdzonego CPI. Po sukcesie ostrzeżenie znika. Październik aktywuje nową wersję tylko w pierwszej bazie. W `scripts/daily-cpi-http.mjs` PATCH, zapis i GET dla EDO1235 z 12.12.2026 potwierdzają 200,00 PLN kapitału, `missing_cpi` i odsetki `null`. W odczycie z 12.01.2027 sama EDO0136 daje „Odsetki niedostępne”. Portfel mieszany pokazuje 400,00 PLN kapitału, 0,60 PLN odsetek, „Wynik niepełny” i jeden brak. Dostępne 0,00 PLN pozostaje liczbą.
+
+**Rozszerzanie.** Nowe testy Vitest (checked: 2026-12-28) nazwij `scripts/portfolio-jobs-*.test.mjs` i dodaj do `cpiTests` w `vitest.config.ts`. Odpowiedzi GUS są w `scripts/fixtures/portfolio-jobs-gus.ts`. Dla mutacji sprawdź zakres w `stryker.cpi.config.mjs`, uruchom `npm run test:mutation:cpi` i przejrzyj `reports/mutation/cpi.html`.
 
 ### 6.2 Ukończenie wyceny
 TBD — see §3 Phase 2. Niezależna kontrola braku uruchomienia, awarii przed zapisem i ponowienia.

@@ -1,8 +1,20 @@
-import { checkGus } from "../../workers/jobs/gus.ts";
+import { checkGus, type CheckGus } from "../../workers/jobs/gus.ts";
 import { createScheduledPortfolioHandler } from "../../workers/jobs/index.ts";
 import { gusResponses, releaseIndex, renamedCsv, septemberConflict } from "./portfolio-jobs-gus.ts";
 
-const scheduled = createScheduledPortfolioHandler((active, day) => {
+type Handler = ReturnType<typeof createScheduledPortfolioHandler>;
+type Event = Parameters<Handler>[0];
+type Env = Parameters<Handler>[1] & { TEST_JOB_OFFSET_MS: string };
+
+function testHandler(source: CheckGus) {
+  return (event: Event, env: Env) => {
+    const offsetMs = Number(env.TEST_JOB_OFFSET_MS);
+    if (!Number.isSafeInteger(offsetMs)) throw new Error("Missing test job clock offset");
+    return createScheduledPortfolioHandler(source, { now: () => Date.now() + offsetMs })(event, env);
+  };
+}
+
+const scheduled = testHandler((active, day) => {
   const { request } = gusResponses({ file: renamedCsv });
   let indexRequests = 0;
   return checkGus(active, day, (input, init) => {
@@ -18,18 +30,15 @@ const scheduled = createScheduledPortfolioHandler((active, day) => {
     return request(input, init);
   });
 });
-const failed = createScheduledPortfolioHandler((active, day) =>
+const failed = testHandler((active, day) =>
   checkGus(active, day, () => Promise.resolve(new Response(null, { status: 503 }))),
 );
-
-type Event = Parameters<typeof scheduled>[0];
-type Env = Parameters<typeof scheduled>[1];
 
 // workerd exposes the scheduled event outcome, not the rejected promise's message.
 // Return ok only when both the exact source conflict and its classification were seen.
 async function verifyConflict(event: Event, env: Env) {
   const evidence = { rejectedIndex: false };
-  const conflict = createScheduledPortfolioHandler(async (active, day) => {
+  const conflict = testHandler(async (active, day) => {
     try {
       return await checkGus(active, day, septemberConflict());
     } catch (error) {

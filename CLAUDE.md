@@ -8,6 +8,10 @@ Before every task status change, read and follow [docs/github-workflow.md](docs/
 
 `context/foundation/roadmap.md` is the source of task statuses. Update it first, then reflect its statuses and recorded blockers in the corresponding GitHub issue labels and open/closed state. Synchronization is one-way: roadmap → GitHub. Do not import GitHub status changes into the roadmap. Verify consistency after updating; if GitHub cannot be updated, report the pending synchronization.
 
+## 10x branches and pull requests
+
+**One 10x change = one branch = one pull request.** Use the same branch for all implementation phases of a given `context/changes/<change-id>/` plan. Commit each completed phase separately. Open a single PR targeting `master` after all phases are complete.
+
 ## Key conventions
 
 - **Path alias**: `@/*` maps to `./src/*` (tsconfig paths).
