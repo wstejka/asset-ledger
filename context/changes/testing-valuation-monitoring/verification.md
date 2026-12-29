@@ -29,3 +29,9 @@ order by r.scheduled_at;
 ```
 
 Dla oczekiwanej daty szukaj `completed` z wywołaniem od 02:00 UTC i zakończeniem do 04:30 UTC włącznie. Wcześniejsze wywołanie jest poza oknem, późniejsze zakończenie oznacza spóźnienie. Brak wiersza przebiegu, `running` lub `failed` nie potwierdzają zapisu.
+
+## 1.3 S-08 — odbiór otwarty
+
+Wykonano [krótką weryfikację](plan.md#progress). Symulacja potwierdza zachowanie Workera, a odczyt bazy potwierdza terminowy zapis dla badanego dnia. W [zgłoszeniu S-08](https://github.com/wstejka/asset-ledger/issues/11) i [raporcie S-05](../../archive/2026-11-21-automatically-current-portfolio/verification.md#L13-L20) brakuje dowodów niezależnego wykrycia pominięcia, odbioru e-maila bez logowania oraz potwierdzenia odzyskania przez monitor po zapisie. W S-05 sprawdzono awarię i ponowienie bez monitora.
+
+Nie wywoływano awarii ani nie wysyłano wiadomości. Weryfikacja nie rozstrzyga [gwarancji aktualności CPI w S-06](../../foundation/roadmap.md#L262-L264).
