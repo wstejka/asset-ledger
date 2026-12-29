@@ -1,10 +1,10 @@
 ---
 change_id: testing-valuation-monitoring
 title: Monitoring wycen (S-08) — testy integracyjne i odbiór alertu
-status: impl_reviewed
+status: archived
 created: 2026-12-29
 updated: 2026-12-29
-archived_at: null
+archived_at: 2026-12-29T10:23:14Z
 ---
 
 ## Notes
