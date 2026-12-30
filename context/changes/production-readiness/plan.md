@@ -162,8 +162,8 @@ Zmiana nie wymaga migracji bazy. Zachować standardową kontrolę oczekujących 
 
 #### Automated
 
-- [ ] 2.1 Skrypt wydania potwierdza zgodność SHA i obu wersji z planem oraz wyłączone zadania.
-- [ ] 2.2 Próby HTTP bez sesji potwierdzają 200 na produkcyjnym /auth/signin, przekierowanie /dashboard do logowania, 401 na /api/purchases i przekierowanie preview do Access.
+- [x] 2.1 Skrypt wydania potwierdza zgodność SHA i obu wersji z planem oraz wyłączone zadania.
+- [x] 2.2 Próby HTTP bez sesji potwierdzają 200 na produkcyjnym /auth/signin, przekierowanie /dashboard do logowania, 401 na /api/purchases i przekierowanie preview do Access.
 
 #### Manual
 
