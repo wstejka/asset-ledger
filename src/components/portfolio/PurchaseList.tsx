@@ -31,12 +31,13 @@ function Interest({ valuation }: { valuation: PurchaseValuation }) {
 interface Props {
   purchases: readonly ValuedPurchase[];
   headingRef: Ref<HTMLHeadingElement>;
+  onDelete: (purchase: ValuedPurchase, trigger: HTMLButtonElement) => void;
   onEdit: (purchase: ValuedPurchase, trigger: HTMLButtonElement) => void;
   editorOpen: boolean;
   editingId?: string;
 }
 
-export default function PurchaseList({ purchases, headingRef, onEdit, editorOpen, editingId }: Props) {
+export default function PurchaseList({ purchases, headingRef, onEdit, onDelete, editorOpen, editingId }: Props) {
   const [range, setRange] = useState<{ from: string | null; to: string | null }>(emptyRange);
   const result = filterPurchasesByDate(purchases, range.from, range.to);
   const statusId = useId();
@@ -155,6 +156,20 @@ export default function PurchaseList({ purchases, headingRef, onEdit, editorOpen
                   }}
                 >
                   Edytuj
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-3 ml-3 min-h-11 text-red-700 hover:bg-red-50 hover:text-red-800"
+                  aria-haspopup="dialog"
+                  aria-label={`Usuń zakup ${issue} z ${formatPortfolioDate(purchaseDate)}, ${purchase.quantity} szt.`}
+                  disabled={editorOpen}
+                  onClick={(event) => {
+                    onDelete(purchase, event.currentTarget);
+                  }}
+                >
+                  Usuń
                 </Button>
               </li>
             );

@@ -166,24 +166,24 @@ Bez migracji bazy. Przed testami przygotować zależności w worktree, lokalne S
 
 #### Automated
 
-- [x] 1.1 `npm run test:vitest` sprawdza walidację, autoryzację, odpowiedzi i błędy DELETE.
-- [x] 1.2 `npm run test:purchases:local` potwierdza w workerd i Supabase usunięcie tylko wskazanej wersji, odmowę dla obcego konta i brak skutku powtórki.
-- [x] 1.3 `npm run test:rls:local` oraz `npm run test:purchases:unit` potwierdzają izolację i dotychczasowe kontrakty.
-- [x] 1.4 `npm run verify:cloudflare` przechodzi po dodaniu trasy.
+- [x] 1.1 `npm run test:vitest` sprawdza walidację, autoryzację, odpowiedzi i błędy DELETE. — 8efae64
+- [x] 1.2 `npm run test:purchases:local` potwierdza w workerd i Supabase usunięcie tylko wskazanej wersji, odmowę dla obcego konta i brak skutku powtórki. — 8efae64
+- [x] 1.3 `npm run test:rls:local` oraz `npm run test:purchases:unit` potwierdzają izolację i dotychczasowe kontrakty. — 8efae64
+- [x] 1.4 `npm run verify:cloudflare` przechodzi po dodaniu trasy. — 8efae64
 
 #### Manual
 
-- [x] 1.5 W wynikach lokalnej integracji potwierdź, że próba z nieaktualną rewizją pozostawiła zmieniony zakup i drugi podobny wpis.
+- [x] 1.5 W wynikach lokalnej integracji potwierdź, że próba z nieaktualną rewizją pozostawiła zmieniony zakup i drugi podobny wpis. — 8efae64
 
 ### Phase 2: Interfejs i test E2E
 
 #### Automated
 
-- [ ] 2.1 `npm run test:vitest` i `npm run test:portfolio-ui` sprawdzają konflikty, utratę odpowiedzi, błąd odczytu, sesję i wyścig odświeżeń.
-- [ ] 2.2 `npm run test:e2e` potwierdza anulowanie, usunięcie wybranego wpisu, poprawne sumy po przeładowaniu i pusty portfel po usunięciu ostatniej pozycji.
-- [ ] 2.3 `npm run verify:cloudflare` przechodzi z nowym interfejsem.
+- [x] 2.1 `npm run test:vitest` i `npm run test:portfolio-ui` sprawdzają konflikty, utratę odpowiedzi, błąd odczytu, sesję i wyścig odświeżeń.
+- [x] 2.2 `npm run test:e2e` potwierdza anulowanie, usunięcie wybranego wpisu, poprawne sumy po przeładowaniu i pusty portfel po usunięciu ostatniej pozycji.
+- [x] 2.3 `npm run verify:cloudflare` przechodzi z nowym interfejsem.
 
 #### Manual
 
-- [ ] 2.4 Na wąskim ekranie i klawiaturą sprawdź dane okna, anulowanie, powrót fokusu oraz zachowanie filtra po usunięciu.
-- [ ] 2.5 W dwóch kartach zmień zakup z 2 na 20 sztuk i potwierdź, że stare okno nie usuwa zmienionego wpisu.
+- [x] 2.4 Na wąskim ekranie i klawiaturą sprawdź dane okna, anulowanie, powrót fokusu oraz zachowanie filtra po usunięciu.
+- [x] 2.5 W dwóch kartach zmień zakup z 2 na 20 sztuk i potwierdź, że stare okno nie usuwa zmienionego wpisu.
