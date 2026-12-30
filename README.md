@@ -1,18 +1,20 @@
 # AssetLedger
 
-AssetLedger to prywatny rejestr zakupów polskich obligacji skarbowych **EDO, ROS i ROD**. Dla każdego zakupu pokazuje kapitał nominalny i odsetki brutto naliczone do dnia wyceny. Filtr dat zawęża listę zakupów, a podsumowanie zawsze obejmuje cały portfel.
+AssetLedger tracks purchases of Polish retail Treasury bonds in the EDO, ROS and ROD series. For each purchase, it shows the principal and gross interest accrued through the valuation date. You can filter the list by purchase date. The totals always cover your entire portfolio.
 
-[Uruchomienie lokalne](#uruchomienie-lokalne) · [Przykładowy zakup](#przykładowy-zakup) · [Testy](#testy) · [Dokumentacja](#dokumentacja)
+[Local setup](#local-setup) · [Example purchase](#example-purchase) · [Tests](#tests) · [Documentation](#documentation)
 
-## Jak działa portfel
+## How the portfolio works
 
-- **Dostęp do danych.** Po zalogowaniu widzisz własne zakupy. Aplikacja sprawdza sesję, a polityki Row Level Security (RLS) w PostgreSQL ograniczają dostęp do wierszy właściciela.
-- **Zakupy.** Wybierasz emisję z katalogu, podajesz datę i liczbę obligacji oraz sprawdzasz oprocentowanie i marżę. Każdy zakup możesz edytować lub trwale usunąć po potwierdzeniu. Jeżeli w drugiej karcie zmieniono wpis, trzeba ponownie sprawdzić jego dane przed usunięciem.
-- **Wycena.** W pierwszym roku obowiązuje oprocentowanie z zakupu. W kolejnych latach silnik uwzględnia marżę, inflację (CPI) i roczną kapitalizację. Naliczanie kończy się najpóźniej w dniu wykupu. Gdy brakuje wymaganego odczytu CPI, aplikacja pokazuje kapitał i oznacza odsetki jako niedostępne.
+Sign in to see your purchases. The app checks your session, and PostgreSQL row-level security policies restrict access to your own records.
 
-## Uruchomienie lokalne
+Choose a bond issue from the catalog, enter the purchase date and quantity, then check the interest rate and margin. You can edit a purchase or confirm its permanent deletion. If someone edits the purchase in another tab, you have to review the updated details before you can delete it.
 
-Potrzebujesz Gita, Node.js z [`.nvmrc`](.nvmrc), npm zgodnego z polem `packageManager` w [package.json](package.json) i działającego Dockera. Poniższe polecenia zakładają dostęp do GitHuba przez SSH oraz zainstalowany nvm.
+The first year uses the rate you recorded at purchase. In later years, the rate depends on the margin and inflation as measured by the consumer price index, or CPI. Interest compounds annually and stops accruing at maturity. If a required CPI reading is missing, the app still shows the principal and marks interest as unavailable.
+
+## Local setup
+
+You'll need Git, a running Docker installation and the Node.js version in [`.nvmrc`](.nvmrc). Use the npm version listed under `packageManager` in [package.json](package.json). These commands assume you have nvm installed and SSH access to GitHub.
 
 ```bash
 git clone git@github.com:wstejka/asset-ledger.git
@@ -24,97 +26,104 @@ npx supabase migration up --local
 cp .dev.vars.example .dev.vars
 ```
 
-W pliku `.dev.vars` ustaw `SUPABASE_KEY` na lokalny klucz **publishable** lub **anon** z wyniku `npx supabase status`. Zachowaj pozostałe wartości z [szablonu](.dev.vars.example). Klucze uprzywilejowane, w tym `service_role`, są odrzucane przez aplikację. Plików z kluczami i hasłami nie dodawaj do repozytorium.
+Run `npx supabase status`. Copy the local publishable or anon key into `SUPABASE_KEY` in `.dev.vars`. Keep the other values from the [template](.dev.vars.example). The app rejects privileged keys such as `service_role`. Keep keys and passwords out of Git.
+
+Start the development server.
 
 ```bash
 npm run dev
 ```
 
-[Utwórz konto lokalne](http://localhost:4321/auth/signup), [zaloguj się](http://localhost:4321/auth/signin) i otwórz [portfel](http://localhost:4321/dashboard). Lokalnie wystarczy e-mail i hasło. W chmurze logowanie odbywa się przez Google. Lokalna konsola [Supabase Studio](http://localhost:54323) pozwala sprawdzić dane. Po pracy zatrzymaj serwer przez Ctrl+C i uruchom `npx supabase stop`.
+[Create a local account](http://localhost:4321/auth/signup), [sign in](http://localhost:4321/auth/signin) and open [your portfolio](http://localhost:4321/dashboard). Use an email address and password locally. The hosted app uses Google sign-in.
 
-## Przykładowy zakup
+You can inspect the local database in [Supabase Studio](http://localhost:54323). When you're done, press Ctrl+C to stop the server, then run `npx supabase stop`.
 
-W pustym portfelu wybierz **Dodaj nowe** i wpisz dane z [testu wyceny EDO1124](tests/e2e/portfolio-edo1124.spec.ts).
+## Example purchase
 
-| Emisja  | Data zakupu | Liczba obligacji | Oprocentowanie w pierwszym roku | Marża |
-| ------- | ----------- | ---------------: | ------------------------------: | ----: |
-| EDO1124 | 15.11.2014  |                2 |                            6,5% | 1,25% |
+Start with an empty portfolio. Click **Dodaj nowe** to add a purchase. Use the same values as the [EDO1124 valuation test](tests/e2e/portfolio-edo1124.spec.ts). This issue has already matured, so you'll get the same result regardless of when you run the example.
 
-Kliknij **Zapisz zakup** i odśwież stronę. Na liście powinien pozostać jeden zakup. Zarówno przy zakupie, jak i w podsumowaniu zobaczysz **200,00 zł kapitału** i **151,10 zł odsetek brutto**. Termin wykupu tej emisji już minął, więc wynik nie zależy od dzisiejszej daty.
+| Issue   | Purchase date    | Bonds | First-year rate | Margin |
+| ------- | ---------------- | ----: | --------------: | -----: |
+| EDO1124 | 15 November 2014 |     2 |            6.5% |  1.25% |
 
-Zmień liczbę obligacji na jedną i sprawdź, czy podsumowanie pokazuje 100,00 zł kapitału i 75,55 zł odsetek. Usuń przykładowy zakup, potwierdź operację i sprawdź, czy portfel jest pusty.
+The Polish form accepts `6,5` for the rate and `1,25` for the margin. Click **Zapisz zakup** to save, then reload the page. You should see one purchase. Both the purchase and the portfolio summary should show **PLN 200.00 in principal** and **PLN 151.10 in gross interest**.
 
-## Architektura
+Change the quantity to one bond and save. The totals should drop to PLN 100.00 in principal and PLN 75.55 in gross interest. Delete the purchase and confirm. The portfolio should now be empty.
 
-| Warstwa                                     | Odpowiedzialność                                                                                                                     |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| [Astro i React](src/components/portfolio)   | Strony renderowane na serwerze oraz interaktywne formularze, filtry i lista zakupów. Interfejs korzysta z TypeScript i Tailwind CSS. |
-| [API zakupów](src/lib/purchase-api.ts)      | `GET` i `POST /api/purchases` oraz `PATCH` i `DELETE /api/purchases/:id`. Obsługa sesji, walidacji i konfliktów wersji.              |
-| [Silnik wyceny](src/lib/bonds/calculate.ts) | Obliczenia na ułamkach, kapitalizacja i zaokrąglenie wartości jednej obligacji do groszy przed przemnożeniem przez liczbę sztuk.     |
-| [Supabase](supabase/migrations)             | Uwierzytelnianie, PostgreSQL, polityki RLS, katalog emisji i historia CPI.                                                           |
-| [Cloudflare Workers](workers)               | Aplikacja działa w środowisku Workers. Oddzielne procesy obsługują zadania okresowe i aktualizacje katalogu.                         |
+## Architecture
 
-## Testy
+| Component                                      | What it does                                                                                                                                                   |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Astro and React](src/components/portfolio)    | Astro renders pages on the server. React handles the forms, filters and purchase list. The UI uses TypeScript and Tailwind CSS.                                |
+| [Purchases API](src/lib/purchase-api.ts)       | Handles `GET` and `POST` at `/api/purchases` and `PATCH` and `DELETE` at `/api/purchases/:id`. Checks sessions, validates input and detects conflicting edits. |
+| [Valuation engine](src/lib/bonds/calculate.ts) | Uses fractions to calculate compound interest. It rounds the value of one bond to the nearest grosz before multiplying by the quantity.                        |
+| [Supabase](supabase/migrations)                | Provides authentication and stores purchases, the bond catalog and historical CPI readings in PostgreSQL. Row-level security protects each user's purchases.   |
+| [Cloudflare Workers](workers)                  | Hosts the app. Separate workers run scheduled jobs and update the bond catalog.                                                                                |
 
-Po `npm ci` możesz uruchomić poniższe zestawy bez lokalnej bazy.
+## Tests
 
-| Polecenie                    | Zakres                                                                                                                      |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `npm run test:vitest`        | Testy Vitest, w tym obliczenia oraz obsługa błędów usuwania i odczytu.                                                      |
-| `npm run test:release:quick` | Sześć zestawów obejmujących wycenę, zakupy, zadania okresowe, wydanie preview, interfejs portfela i konfigurację wdrożenia. |
-| `npm run verify:cloudflare`  | ESLint, diagnostyka Astro, konfiguracja środowisk i walidacja uwierzytelniania.                                             |
+After `npm ci`, you can run these checks without a local database.
 
-### Testy przeglądarkowe
+| Command                      | Coverage                                                                                                              |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `npm run test:vitest`        | Vitest suites covering bond calculations and error handling when reading or deleting purchases.                       |
+| `npm run test:release:quick` | Six suites covering valuation, purchases, scheduled jobs, preview releases, the portfolio UI and deployment settings. |
+| `npm run verify:cloudflare`  | ESLint, Astro diagnostics, deployment configuration and authentication checks.                                        |
 
-[Plan testów, §5](context/foundation/test-plan.md#5-quality-gates) wskazuje ryzyko utraty zakupu lub rozbieżności kwot po odświeżeniu. [Test EDO1124](tests/e2e/portfolio-edo1124.spec.ts) sprawdza liczbę wpisów, kapitał i odsetki przed przeładowaniem i po nim. [Testy usuwania](tests/e2e/portfolio-delete.spec.ts) obejmują m.in. edycję w drugiej karcie i utratę odpowiedzi serwera.
+### Browser tests
 
-1. Uruchom lokalne Supabase i skonfiguruj `.dev.vars` według instrukcji powyżej.
-2. Przez lokalny formularz rejestracji utwórz osobne konto z pustym portfelem. W katalogu głównym projektu utwórz ignorowany przez Git plik `.env.e2e`. Wpisz w nim `E2E_USERNAME` (adres e-mail konta) i `E2E_PASSWORD` w formacie `NAZWA=wartość`, każdą zmienną w osobnym wierszu.
-3. Zainstaluj Chromium i uruchom Playwright.
+A purchase can disappear after a reload, or the portfolio totals can disagree with the purchase list. [Section 5 of the test plan](context/foundation/test-plan.md#5-quality-gates) covers this risk. The [EDO1124 test](tests/e2e/portfolio-edo1124.spec.ts) checks the purchase count, principal and interest before and after a reload. The [deletion tests](tests/e2e/portfolio-delete.spec.ts) cover edits in another tab and lost server responses.
+
+1. Start local Supabase and configure `.dev.vars` as described in [Local setup](#local-setup).
+2. Use the local signup form to create a separate test account. Leave its portfolio empty.
+3. Create `.env.e2e` in the project root. Git ignores this file. Set `E2E_USERNAME` to the account's email address and `E2E_PASSWORD` to its password. Use one `NAME=value` pair per line.
+4. Install Chromium and run Playwright.
 
 ```bash
 npx playwright install chromium
 npm run test:e2e
 ```
 
-[Skrypt E2E](scripts/test-e2e.mjs) buduje tymczasową kopię aplikacji na porcie 4323. Serwer deweloperski może nadal działać na 4321. Raport otworzysz poleceniem `npx playwright show-report`.
+The [E2E script](scripts/test-e2e.mjs) builds a temporary copy of the app and runs it on port 4323. You can leave the development server running on port 4321. Run `npx playwright show-report` to open the report.
 
-### Integracja i izolacja danych
+### Integration and data isolation
 
-Na lokalnej bazie testowej z zastosowanymi migracjami uruchom kolejno oba zestawy.
+Apply the migrations to your local test database, then run these suites in order.
 
 ```bash
 npm run test:purchases:local
 npm run test:rls:local
 ```
 
-Pierwszy zestaw wymaga wolnego portu 4322 i sprawdza operacje zakupów przez HTTP oraz funkcje bazy. Drugi sprawdza uprawnienia dwóch użytkowników i klienta anonimowego. Skrypty zakładają i usuwają konta testowe.
+The first suite needs port 4322 free. It tests the purchases API over HTTP and calls the database functions directly. The second checks access permissions for two users and an anonymous client. Both scripts create and remove their own test accounts.
 
-- `npm run smoke` sprawdza lokalny przepływ rejestracji, logowania i wylogowania na działającym serwerze z testową bazą.
-- `npm run test:session:local` wymaga wolnego portu 4321. Tymczasowo restartuje Supabase z czasem życia tokenu skróconym do 60 sekund. Po przerwaniu procesu sprawdź, czy `jwt_expiry` w [config.toml](supabase/config.toml) wynosi 3600. W razie potrzeby przywróć tę wartość i wykonaj `npx supabase stop`, a następnie `npx supabase start`.
-- `npm run test:rls:preview` wymaga dostępu do wydzielonego projektu preview przez Supabase CLI. Operacje na zakupach korzystają z sesji użytkowników testowych.
+- `npm run smoke` tests signup, sign-in and sign-out against a running local server and a disposable database.
+- `npm run test:session:local` needs port 4321 free. It restarts local Supabase with a temporary 60-second token lifetime. If you interrupt the test, check that `jwt_expiry` in [config.toml](supabase/config.toml) is back to 3600. If needed, restore that value, run `npx supabase stop`, then run `npx supabase start`.
+- `npm run test:rls:preview` requires Supabase CLI access to the dedicated preview project. The script uses each test user's session for purchase operations.
 
 ## Deployment
 
-[GitHub Actions](.github/workflows/pr-checks.yml) sprawdza pull requesty. Po scaleniu do `master` Cloudflare Workers Builds wdraża wersję preview za Cloudflare Access. Publikacja produkcyjna wymaga osobnego zatwierdzenia sprawdzonego commitu.
+[GitHub Actions](.github/workflows/pr-checks.yml) checks pull requests. After a merge to `master`, Cloudflare Workers Builds deploys the preview behind Cloudflare Access. A production release requires separate approval for the commit tested in preview.
 
-Pakiet preview możesz sprawdzić lokalnie bez publikacji.
+You can check the preview build locally without deploying it.
 
 ```bash
 CLOUDFLARE_ENV=preview npm run build
 npm run check:worker-build -- preview
 ```
 
-Konfigurację docelowego środowiska określa się podczas budowania. Przed wydaniem sprawdź [kontrakty konfiguracji](docs/reference/contract-surfaces.md), [procedurę preview](context/deployment/deploy-plan.md#preview-cutover-checklist) i [procedurę produkcyjną](context/deployment/deploy-plan.md#phase-7-first-production-deployment). Zadania okresowe mają [osobną konfigurację](workers/jobs/wrangler.jsonc).
+Choose the target environment at build time. Before releasing, review the [configuration contracts](docs/reference/contract-surfaces.md), [preview checklist](context/deployment/deploy-plan.md#preview-cutover-checklist) and [production release procedure](context/deployment/deploy-plan.md#phase-7-first-production-deployment). Scheduled jobs have their own [Worker configuration](workers/jobs/wrangler.jsonc).
 
-## Dokumentacja
+## Documentation
 
-- [Wymagania produktu](context/foundation/prd.md) i [roadmapa](context/foundation/roadmap.md)
-- [Stos technologiczny](context/foundation/tech-stack.md) i [infrastruktura](context/foundation/infrastructure.md)
-- [Plan testów](context/foundation/test-plan.md) i [narzędzia testowe](context/foundation/test-stack.md)
-- [Praca z GitHub Issues i pull requestami](docs/github-workflow.md)
-- [Archiwum zmian](context/archive) i przykład pracy z 10xWorkflow nad usuwaniem zakupów — [plan](context/archive/2026-12-30-delete-bond-purchase/plan.md) oraz [przegląd implementacji](context/archive/2026-12-30-delete-bond-purchase/reviews/impl-review.md)
+Most project documents are in Polish.
 
-## Licencja
+- [Product requirements](context/foundation/prd.md) and [roadmap](context/foundation/roadmap.md)
+- [Technology stack](context/foundation/tech-stack.md) and [infrastructure](context/foundation/infrastructure.md)
+- [Test plan](context/foundation/test-plan.md) and [testing tools](context/foundation/test-stack.md)
+- [GitHub Issues and pull request workflow](docs/github-workflow.md)
+- [Change archive](context/archive). For an example of 10xWorkflow, see the [plan](context/archive/2026-12-30-delete-bond-purchase/plan.md) and [implementation review](context/archive/2026-12-30-delete-bond-purchase/reviews/impl-review.md) for deleting a bond purchase.
+
+## License
 
 MIT
