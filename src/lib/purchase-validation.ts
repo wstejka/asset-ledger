@@ -20,3 +20,5 @@ export function purchaseFieldErrors(error: z.ZodError): Record<string, string[]>
   }
   return errors;
 }
+
+export const purchaseDeleteSchema = z.strictObject({ expectedRevision: z.uuid() });

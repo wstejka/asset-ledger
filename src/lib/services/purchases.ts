@@ -264,3 +264,30 @@ export async function editPurchase(
   }
   return editResultSchema.parse(data);
 }
+
+export interface PurchaseDeleteDatabase {
+  from(table: "purchases"): {
+    delete(): {
+      match(filter: { id: string; revision: string }): {
+        select(columns: "id"): PromiseLike<{ data: unknown; error: { code?: string; message?: string } | null }>;
+      };
+    };
+  };
+}
+
+export async function deletePurchase(database: PurchaseDeleteDatabase, id: string, expectedRevision: string) {
+  // RLS scopes the owner. Match the displayed revision in the same statement as the deletion.
+  const { data, error } = await database
+    .from("purchases")
+    .delete()
+    .match({ id, revision: expectedRevision })
+    .select("id");
+  if (error) {
+    checkSessionError(error);
+    throw new Error("Purchase deletion failed", { cause: error });
+  }
+  if (Array.isArray(data) && data.length === 0) throw new PurchaseNotFound();
+  if (!z.tuple([z.object({ id: z.literal(id) })]).safeParse(data).success)
+    throw new Error("Unexpected purchase deletion result");
+  return { purchaseId: id };
+}

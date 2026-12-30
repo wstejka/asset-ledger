@@ -24,7 +24,7 @@
 | 2 | Po wdrożeniu ustają przeliczenia bez powiadomienia. | High | High | Q2–3, ponad miesiąc przerwy, S-08, `scripts/` (12/60 dni) |
 | 3 | Przy zmianie roku odsetkowego wynik odbiega od PKO. | High | Medium | Q1 i Q4, PRD Guardrails, archiwum F-01 i S-01 |
 | 4 | Błędny CPI wypiera poprawny lub brak odsetek wygląda jak zero. | High | Medium | Q4, PRD Business Logic, S-05 |
-| 5 | Osoba bez sesji lub drugi użytkownik odczytuje lub zmienia cudzy zakup. | High | Medium | PRD FR-001, archiwum S-03, `supabase/migrations/` (11/60 dni) |
+| 5 | Osoba bez sesji lub drugi użytkownik odczytuje lub zmienia cudzy zakup. Usunięcie dotyczy cudzej lub zmienionej pozycji. | High | Medium | PRD FR-001, FR-009, archiwum S-03, `supabase/migrations/` (11/60 dni) |
 
 ### Risk Response Guidance
 
