@@ -8,19 +8,32 @@ const groups = {
 } as const;
 type BondType = keyof typeof groups;
 
-// EDO1136, ROS1132 and ROD1138 in the F-01 source registry, respectively.
-const templates: Record<BondType, { terms: string; annexes: string }> = {
+// Reviewed layouts per family, in order: November 2026, December 2026 and January 2027.
+// Same terms and ordered formula glyphs. Each PDF layout retains its exact signature.
+const templates: Record<BondType, { terms: string; annexes: string[] }> = {
   EDO: {
     terms: "ca617b52135e1bad358f235c46316edf16ef27a65eb6d3e2a73062e09c47e84a",
-    annexes: "6dd275aecc01ed8104335dd48d44cf1b8d1a059ea73f0db8ba844648943ee13b",
+    annexes: [
+      "6dd275aecc01ed8104335dd48d44cf1b8d1a059ea73f0db8ba844648943ee13b",
+      "8bb3232292c297713f2d44b1349a11c58f037d855ce5e82e9065f93c6830adc8",
+      "84a1b5d0e877965cd5142aff542e240da0e5a83ee1126918bfe1967396b6fa0e",
+    ],
   },
   ROS: {
     terms: "370b16d186c4eaaff725ea6a7358cbaa073bf9ee2419e171a53d8ad3324d22e7",
-    annexes: "bb81fe58ea9d08b5e67304a8bbee5a3b76b4e0eae1a2900e33fd2ed8bd63cb15",
+    annexes: [
+      "bb81fe58ea9d08b5e67304a8bbee5a3b76b4e0eae1a2900e33fd2ed8bd63cb15",
+      "31f56bfc6bc8a31c0743f34fc70f37dfa236993e91eee1e366bb9b1c00e1b5ea",
+      "df87006164a6929dfab2022189bb6b05a33ccd3164e77c19e8289c0364092fad",
+    ],
   },
   ROD: {
     terms: "8b52651bd0df75ceb09c1e21776a327e8ada86165072405a1756e8ce5759ab97",
-    annexes: "efcc50295dc34efcda24442296d440cd7d071654ba0a653825842166d2073757",
+    annexes: [
+      "efcc50295dc34efcda24442296d440cd7d071654ba0a653825842166d2073757",
+      "6311d5c7495962ce1306ee9a0d2aad7766588c73c8ee15edb05ca9eaf94a6602",
+      "fce06e52387e493533166e787a5be7dc98af611dca0ad0d04aa18fea2360d535",
+    ],
   },
 };
 
@@ -223,7 +236,7 @@ export async function verifyPositionedLetter(
   const template = templates[bondType];
   if (
     (await sha256(encoder.encode(terms.staticTerms))) !== template.terms ||
-    (await sha256(encoder.encode(annexSignature(annexes)))) !== template.annexes
+    !template.annexes.includes(await sha256(encoder.encode(annexSignature(annexes))))
   ) {
     return { status: "review", reason: "unsupported_terms" };
   }

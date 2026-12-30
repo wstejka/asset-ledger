@@ -442,7 +442,7 @@ npm run --silent release:production -- "$APPROVAL_URL" > "$asset_ledger_prefligh
 npm run --silent release:production -- "$APPROVAL_URL" --apply "$asset_ledger_preflight"
 ```
 
-The first command verifies the owner’s comment, preview version IDs and SHA tags, the candidate’s ancestry on GitHub `master` and the active production pair. It builds the production targets, runs both Wrangler dry-runs and reads the validated production Supabase migration plan. Apply repeats those checks and compares the resulting preflight with the reviewed JSON before writing. It applies the exact pending migrations, verifies the resulting schema and deploys jobs before app. Save the successful JSON with the SHA, active Worker version IDs and applied migration set. Review `appWorkersDevBefore` even if neither version ID changed. The app can start closed or open. Its address must stay in the reviewed state through the jobs deployment and must be enabled after app deployment. Neither Worker may have extra routes, custom domains, Version URLs or cron triggers. The jobs Worker must keep its workers.dev address disabled. [Worker versions and deployments](https://developers.cloudflare.com/workers/versions-and-deployments/)
+The first command verifies the owner’s comment, preview version IDs and SHA tags, the candidate’s ancestry on GitHub `master` and the active production pair. It builds the production targets, runs both Wrangler dry-runs and reads the validated production Supabase migration plan. Apply repeats those checks and compares the resulting preflight with the reviewed JSON before writing. It applies the exact pending migrations, verifies the resulting schema and deploys jobs before app. Save the successful JSON with the SHA, active Worker version IDs and applied migration set. Review `appWorkersDevBefore` even if neither version ID changed. The app can start closed or open. Its address must stay in the reviewed state through the jobs deployment and must be enabled after app deployment. Neither Worker may have extra routes, custom domains or Version URLs. Only jobs has a trigger, exactly `0 2 * * *` UTC. The jobs Worker must keep its workers.dev address disabled. [Worker versions and deployments](https://developers.cloudflare.com/workers/versions-and-deployments/)
 
 ### Verify Google sign-in and close the app on failure
 
@@ -450,17 +450,20 @@ The first command verifies the owner’s comment, preview version IDs and SHA ta
 2. Use a fresh browser session and a new Google account outside the former test list. Check the return to the production dashboard, refresh, sign out, verify denied access and sign in again. Compare distinguishable synthetic data with a separate account to confirm isolation. Keep only the test outcomes, time, SHA and version IDs outside the checkout. Exclude identities, cookies, OAuth codes and portfolio values.
 3. On failure after publication, disable the workers.dev address of **asset-ledger** only in Cloudflare Workers settings under Domains & Routes. Verify the app is unreachable, Version URLs remain disabled and preview still redirects to Access. Keep automation paused. For partial deployments follow [production recovery](#production-acceptance-and-recovery). A new deployment reopens the hostname, so repeat preflight and approval before retrying.
 
-### Separate production job activation in S-06
-- [ ] Create the production `asset-ledger-catalog` Worker from `workers/catalog/wrangler.jsonc` with `CATALOG_ENABLED=false` and an empty `triggers.crons` list. Verify the deployed Worker has no cron triggers.
-- [ ] Enable the production catalog importer only after verifying that the S-07 migrations are applied to production Supabase and that both deployed production Workers, `asset-ledger` and `asset-ledger-jobs`, can read the catalog from that database. Then set `CATALOG_ENABLED=true`, configure the catalog cron and verify the deployed trigger.
-- [ ] After product and job acceptance, set the production job's `JOBS_ENABLED` true and `triggers.crons` to `["0 2 * * *"]` in the reviewed configuration. Leave preview unchanged. Deploy the trigger change explicitly:
+### Production refresh jobs
 
-```sh
-npx wrangler deploy --config workers/jobs/wrangler.jsonc --env ""
-```
+Production refresh was activated independently of the remaining S-06 acceptance checks. The application and valuation Worker share a source tag. The catalog Worker is deployed separately. Keep automatic production Builds paused and keep the preview environment unchanged.
 
-- [ ] Verify the deployed trigger, then observe an actual scheduled completion in phase 8. Changes may take up to 15 minutes to propagate and can miss an invocation during that period. Do not treat waiting 15 minutes as proof the next daily run executed.
-- [ ] Confirm both production Build connections are paused. After approving public activation separately, verify both deployed Worker tags, production runtime settings and the application flow before closing the release.
+| Worker | Daily UTC | Enabled variable | Scoped secret |
+| --- | --- | --- | --- |
+| asset-ledger-jobs | 02:00 | JOBS_ENABLED | SUPABASE_JOB_JWT |
+| asset-ledger-catalog | 06:00 | CATALOG_ENABLED | SUPABASE_CATALOG_JWT |
+
+Keep both Workers private with no routes, custom domains, workers.dev or Version URLs. Each needs its own scoped role token plus the production SUPABASE_URL and public SUPABASE_KEY. Renew both tokens before 2027-03-30 16:09 UTC. Never send the signing secret to Workers.
+
+Check active versions and schedules after deploying. Confirm publication in portfolio_jobs.portfolio_job_runs and data coverage in bond_catalog.import_runs, bond_catalog.import_results and bond_catalog.import_coverage. A completed discovery run can still contain rejected documents. Check any new layout against the official terms and formula glyphs before accepting a new signature. See [catalog recovery](../../workers/catalog/README.md).
+
+To pause one job, remove only that Worker's triggers and deploy the matching disabled flag on that production target. Record the last good version before changing it. Keep the release guard in sync with any intentional pause. Do not roll back published records automatically.
 
 Optional custom domain: owner configures DNS/domain ownership separately, verifies TLS, updates the fixed targets in `src/lib/deployment-config.ts` together with `APP_ORIGIN` and the build verification expectations, Supabase Site URL/redirect allowlist and any Google origin configuration, then tests the complete OAuth round trip before switching users. Retain the previous origin as a deliberate temporary recovery path; remove obsolete allowlist entries after acceptance.
 

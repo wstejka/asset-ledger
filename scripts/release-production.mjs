@@ -215,6 +215,8 @@ function readWorker(worker, path, token) {
   return readCloudflare(`workers/scripts/${worker}/${path}`, token, `Cloudflare ${worker} ${path.split("/")[0]}`);
 }
 
+const dailyValuationCron = "0 2 * * *";
+
 function verifyProductionBindings(worker, bindings) {
   assert.ok(Array.isArray(bindings), `Production ${worker} version has no binding list.`);
   const values = new Map(bindings.filter(({ type }) => type === "plain_text").map(({ name, text }) => [name, text]));
@@ -224,7 +226,14 @@ function verifyProductionBindings(worker, bindings) {
     "Unexpected production Supabase target.",
   );
   if (worker === "jobs") {
-    assert.ok(values.get("JOBS_ENABLED") === "false", "Production portfolio jobs must be disabled for this release.");
+    assert.equal(values.get("JOBS_ENABLED"), "true", "Production portfolio jobs must remain enabled.");
+    const names = new Set(bindings.filter(({ type }) => type === "secret_text").map(({ name }) => name));
+    for (const name of ["SUPABASE_KEY", "SUPABASE_URL", "SUPABASE_JOB_JWT"])
+      assert.ok(names.has(name), "Missing job secret: " + name);
+    assert.ok(
+      !bindings.some(({ name }) => name === "JOBS_PREVIEW_FAIL_AT"),
+      "A preview failure flag cannot be installed on production.",
+    );
   } else {
     assert.ok(values.get("APP_ORIGIN") === production.origin, "Unexpected production app origin.");
     const secrets = new Set(bindings.filter(({ type }) => type === "secret_text").map(({ name }) => name));
@@ -254,9 +263,10 @@ async function readProductionWorker(worker, token) {
   assert.equal(version.id, id, `Cloudflare returned a different production ${worker} version.`);
   verifyProductionBindings(worker, version.resources?.bindings);
   assert.equal(subdomain.previews_enabled, false, `Production ${worker} must have Version URLs disabled.`);
-  assert.ok(
-    Array.isArray(schedules.schedules) && !schedules.schedules.length,
-    `Production ${worker} must have an empty cron schedule.`,
+  assert.deepEqual(
+    schedules.schedules?.map(({ cron }) => cron),
+    worker === "jobs" ? [dailyValuationCron] : [],
+    "Unexpected production schedule for " + worker,
   );
   assert.ok(Array.isArray(routes) && !routes.length, `Production ${worker} must have no routes.`);
   assert.ok(Array.isArray(domains) && !domains.length, `Production ${worker} must have no custom domains.`);
@@ -390,14 +400,14 @@ function productionServices(env) {
           config.account_id === cloudflareAccountId &&
           config.vars.APP_ENV === "production" &&
           config.vars.EXPECTED_SUPABASE_PROJECT_REF === production.projectRef &&
-          config.vars.JOBS_ENABLED === "false" &&
+          config.vars.JOBS_ENABLED === "true" &&
           config.workers_dev === false &&
           config.preview_urls === false &&
           !config.route &&
           !config.routes?.length,
         "Unexpected production jobs configuration.",
       );
-      assert.deepEqual(config.triggers?.crons, [], "Production jobs must have an explicit empty cron schedule.");
+      assert.deepEqual(config.triggers?.crons, [dailyValuationCron], "Unexpected production jobs schedule.");
       for (const worker of deployOrder) await wranglerDeploy(worker, ["--dry-run"]);
     },
     async assertCheckout(sha) {
