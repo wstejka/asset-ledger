@@ -351,3 +351,44 @@ export function reconcilePurchaseEdit(
   }
   return { status: "review", current };
 }
+
+type DeleteTarget = Pick<ValuedPurchase, "id" | "revision">;
+type DeleteOutcome = "deleted" | "missing" | "uncertain";
+
+export async function sendPurchaseDelete(
+  { id, revision }: DeleteTarget,
+  request = fetch,
+): Promise<DeleteOutcome | "session" | "rejected"> {
+  try {
+    const response = await request(`/api/purchases/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ expectedRevision: revision }),
+    });
+    if (response.status === 401) return "session";
+    if (response.status === 404) return "missing";
+    if ([400, 403, 415].includes(response.status)) return "rejected";
+    if (response.status === 200) {
+      const body: unknown = await response.json();
+      if (z.object({ purchaseId: z.literal(id) }).safeParse(body).success) return "deleted";
+    }
+    console.error("Unconfirmed purchase deletion", response.status);
+  } catch (error) {
+    console.error("Purchase deletion request failed", error instanceof Error ? error.name : "UnknownError");
+  }
+  return "uncertain";
+}
+
+export function deletionMessage(
+  outcome: DeleteOutcome,
+  target: DeleteTarget,
+  purchases: readonly DeleteTarget[] | null,
+) {
+  if (outcome === "deleted") return "Zakup usunięto.";
+  if (!purchases) return "Nie udało się potwierdzić usunięcia. Ponów odczyt portfela.";
+  const current = purchases.find((p) => p.id === target.id);
+  if (!current)
+    return outcome === "missing" ? "Zakup jest już niedostępny." : "Na aktualnej liście nie ma tego zakupu.";
+  if (current.revision !== target.revision) return "Zakup zmienił się. Sprawdź aktualne dane i wybierz zakup ponownie.";
+  return "Zakup nadal jest na liście. Sprawdź dane przed kolejną próbą.";
+}

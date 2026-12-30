@@ -2,6 +2,7 @@ import { bondCatalogLookup } from "./bonds/catalog.ts";
 import { selectValuationDate } from "./bonds/calendar.ts";
 import type { InflationResolver } from "../types.ts";
 import {
+  purchaseDeleteSchema,
   purchaseEditSchema,
   purchaseFieldErrors,
   purchaseIdSchema,
@@ -9,6 +10,8 @@ import {
 } from "./purchase-validation.ts";
 import {
   createPurchase,
+  deletePurchase,
+  type PurchaseDeleteDatabase,
   editPurchase,
   getPurchases,
   loadPurchaseCalculationContext,
@@ -22,9 +25,9 @@ import {
   type PurchaseDatabase,
 } from "./services/purchases.ts";
 
-interface PurchaseRequestContext {
+interface PurchaseRequestContext<Database = PurchaseDatabase> {
   request: Request;
-  locals: { user: unknown; supabase: PurchaseDatabase | null };
+  locals: { user: unknown; supabase: Database | null };
 }
 
 interface PurchaseApiOptions {
@@ -41,10 +44,10 @@ function failure(status: number, error: string, message: string): Response {
   return json({ error, message }, status);
 }
 
-async function readWriteRequest(
-  { request, locals }: PurchaseRequestContext,
+async function readWriteRequest<Database>(
+  { request, locals }: PurchaseRequestContext<Database>,
   origin: string | undefined,
-): Promise<{ database: PurchaseDatabase; body: unknown } | Response> {
+): Promise<{ database: Database; body: unknown } | Response> {
   if (!locals.user || !locals.supabase) {
     return failure(401, "unauthorized", "Zaloguj się ponownie.");
   }
@@ -126,6 +129,30 @@ export function createPurchaseHandlers(options: PurchaseApiOptions) {
           "write_uncertain",
           "Nie udało się potwierdzić zapisu. Ponów żądanie z tym samym identyfikatorem wysłania.",
         );
+      }
+    },
+    async DELETE(context: PurchaseRequestContext<PurchaseDeleteDatabase>, id: string | undefined): Promise<Response> {
+      const request = await readWriteRequest(context, options.origin);
+      if (request instanceof Response) return request;
+      const purchaseId = purchaseIdSchema.safeParse(id);
+      const parsed = purchaseDeleteSchema.safeParse(request.body);
+      if (!purchaseId.success || !parsed.success || new URL(context.request.url).search)
+        return failure(400, "invalid_request", "Podaj identyfikator i wersję zakupu.");
+      try {
+        return json(
+          await deletePurchase(request.database, purchaseId.data.toLowerCase(), parsed.data.expectedRevision),
+        );
+      } catch (error) {
+        if (error instanceof PurchaseSessionInvalid) return failure(401, "unauthorized", "Zaloguj się ponownie.");
+        if (error instanceof PurchaseNotFound) return failure(404, "purchase_not_found", "Zakup jest niedostępny.");
+        // Database messages and details can contain private row data.
+        const cause = error instanceof Error ? error.cause : undefined;
+        const code = cause && typeof cause === "object" && "code" in cause ? cause.code : undefined;
+        console.error("Purchase DELETE failed", {
+          type: error instanceof Error ? error.name : "UnknownError",
+          cause: typeof code === "string" && /^[A-Z0-9]{5,10}$/.test(code) ? code : "unconfirmed_result",
+        });
+        return failure(500, "write_uncertain", "Nie udało się potwierdzić usunięcia. Sprawdź aktualną listę.");
       }
     },
     async PATCH(context: PurchaseRequestContext, id: string | undefined): Promise<Response> {

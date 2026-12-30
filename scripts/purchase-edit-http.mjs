@@ -151,6 +151,39 @@ export async function verifyPurchaseEditHttp({ scenario, owner, request, require
   } else {
     pass("Workerd PATCH and GET preserve capital and expose missing CPI after correcting the purchase date");
   }
+
+  const sibling = await readRow(otherCreated.body.purchase.id);
+  const remove = (expectedRevision, options = {}) =>
+    request({ expectedRevision }, { method: "DELETE", id, ...options });
+  const denied = await remove(afterRow.revision, { who: null });
+  const crossOrigin = await remove(afterRow.revision, { originHeader: "https://foreign.example" });
+  requireThat(denied.status === 401 && crossOrigin.status === 403, "DELETE requires session and same origin");
+  const missing = await remove(afterRow.revision, { id: randomUUID() });
+  const foreign = await remove(afterRow.revision, { who: 1 });
+  const outdated = await remove(oldRevision);
+  requireThat(
+    missing.status === 404 &&
+      isDeepStrictEqual(foreign, missing) &&
+      isDeepStrictEqual(outdated, missing) &&
+      isDeepStrictEqual(await readRow(), afterRow) &&
+      isDeepStrictEqual(await readRow(sibling.id), sibling),
+    "DELETE rejects stale, missing and foreign IDs identically and preserves both rows",
+  );
+  pass("Stale DELETE preserved edited purchase and sibling");
+  const removed = await remove(afterRow.revision);
+  requireThat(
+    removed.status === 200 && isDeepStrictEqual(removed.body, { purchaseId: id }),
+    "DELETE confirms exact ID",
+  );
+  const absent = await owner.from("purchases").select("id").eq("id", id);
+  requireThat(
+    !absent.error &&
+      absent.data.length === 0 &&
+      isDeepStrictEqual(await remove(afterRow.revision), missing) &&
+      isDeepStrictEqual(await readRow(sibling.id), sibling),
+    "DELETE removes only the chosen row and rejects replay",
+  );
+  pass("Workerd DELETE removed only the selected revision, including when interest is unavailable");
 }
 
 export function expectValuation({ list, row, parameters, valuationDate, capitalPln, interestPln, requireThat }) {

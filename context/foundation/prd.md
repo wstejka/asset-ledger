@@ -65,6 +65,8 @@ Runda kontrargumentów zakończona dla sześciu pierwotnych wymagań. FR-006 usu
   > Socrates: Rozważono niejasne znaczenie aktywów i odsetek. Podsumowanie pozostaje; użytkownik potwierdził doprecyzowanie definicji w fazie zasad obliczeń.
 - FR-008: Aplikacja przechowuje katalog emisji ROS, EDO i ROD w bazie danych, która zastępuje plik JSON jako źródło katalogu. Aplikacja cyklicznie sprawdza, czy opublikowano emisje na nowy miesiąc. Dla każdej opublikowanej emisji, której brakuje w bazie, pobiera i zapisuje nazwę emisji, oprocentowanie pierwszego roku oraz zasady oprocentowania w kolejnych latach, w tym marżę dodawaną do inflacji. Priority: must-have
 
+- FR-009: Właściciel może trwale usunąć jeden własny zakup po potwierdzeniu emisji, daty, liczby sztuk i kapitału. Zmiana danych w innej karcie wymaga ponownego wyboru i potwierdzenia. Po usunięciu filtr pozostaje aktywny, a sumy obejmują cały pozostały portfel. Priority: must-have
+
 ## Non-Functional Requirements
 
 - Dopuszczalny błąd wynosi najwyżej 0,1% względem PKO, osobno dla odsetek i kapitału tych samych zakupów na ten sam dzień. PKO jest rozstrzygającym odniesieniem, arkusz może służyć pomocniczo. Dla niezerowej wartości odniesienia błąd względny to różnica bezwzględna podzielona przez kwotę PKO, pomnożona przez 100%. Gdy PKO pokazuje 0,00 zł, aplikacja musi również pokazać dokładnie 0,00 zł.
