@@ -102,13 +102,23 @@ export function resolveProductionBaseline(active, legacy) {
   return { ...pair, sha: legacy.sha, appBuildId: legacy.appBuildId, jobsBuildId: legacy.jobsBuildId };
 }
 
+async function readVerifiedPair(services, expectedAppWorkersDev) {
+  const pair = await services.readProductionPair();
+  assert.equal(pair.jobs.workersDev, false, "Production jobs must have workers.dev disabled.");
+  assert.equal(typeof pair.app.workersDev, "boolean", "Missing production app workers.dev state.");
+  if (expectedAppWorkersDev !== undefined) {
+    assert.equal(pair.app.workersDev, expectedAppWorkersDev, "Unexpected production app workers.dev state.");
+  }
+  return pair;
+}
+
 export async function preflightProduction({ sha, files, approvalLink, legacy }, services) {
   const approval = verifyProductionApproval(approvalLink, await services.readApproval(approvalLink), sha, files);
   const master = await services.readMaster();
   await services.assertAncestor(sha, master, "The accepted SHA must belong to origin/master.");
   await services.checkPreview(approval, sha);
   await services.checkBuilds();
-  const active = await services.readProductionPair();
+  const active = await readVerifiedPair(services);
   const baseline = resolveProductionBaseline(active, legacy);
   await services.assertAncestor(baseline.sha, sha, "Production cannot be downgraded by an ordinary release.");
   await services.buildAndDryRun();
@@ -119,6 +129,7 @@ export async function preflightProduction({ sha, files, approvalLink, legacy }, 
     sha,
     approval,
     baseline,
+    appWorkersDevBefore: active.app.workersDev,
     workerDryRuns: deployOrder.map((worker) => workers[worker]),
     migrations: files,
     pending,
@@ -131,7 +142,7 @@ export async function releaseProduction(plan, reviewed, services) {
     "Production preflight changed. Review and save a fresh plan before applying.",
   );
   await services.checkBuilds();
-  const active = await services.readProductionPair();
+  const active = await readVerifiedPair(services, plan.appWorkersDevBefore);
   assert.ok(
     active.app.id === plan.baseline.appVersionId && active.jobs.id === plan.baseline.jobsVersionId,
     "Production changed after preflight. Review the current pair before applying.",
@@ -142,19 +153,19 @@ export async function releaseProduction(plan, reviewed, services) {
     await services.database.applyMigrations(plan.migrations, plan.pending);
     await services.assertCheckout(plan.sha);
     await services.checkBuilds();
-    const current = await services.readProductionPair();
+    const current = await readVerifiedPair(services, plan.appWorkersDevBefore);
     assert.ok(
       current.app.id === active.app.id && current.jobs.id === active.jobs.id,
       "Production Workers changed during migration. Reconcile the pair before deploying.",
     );
     const jobsVersionId = await services.deploy("jobs", plan.sha, message);
-    const afterJobs = await services.readProductionPair();
+    const afterJobs = await readVerifiedPair(services, plan.appWorkersDevBefore);
     assert.ok(
       afterJobs.app.id === active.app.id && afterJobs.jobs.id === jobsVersionId,
       "Production Workers changed during jobs deployment.",
     );
     const appVersionId = await services.deploy("app", plan.sha, message);
-    const confirmed = await services.readProductionPair();
+    const confirmed = await readVerifiedPair(services, true);
     assert.ok(
       confirmed.app.id === appVersionId &&
         confirmed.jobs.id === jobsVersionId &&
@@ -242,17 +253,19 @@ async function readProductionWorker(worker, token) {
   ]);
   assert.equal(version.id, id, `Cloudflare returned a different production ${worker} version.`);
   verifyProductionBindings(worker, version.resources?.bindings);
-  assert.ok(
-    subdomain.enabled === false && subdomain.previews_enabled === false,
-    `Production ${worker} must have workers.dev and Version URLs disabled.`,
-  );
+  assert.equal(subdomain.previews_enabled, false, `Production ${worker} must have Version URLs disabled.`);
   assert.ok(
     Array.isArray(schedules.schedules) && !schedules.schedules.length,
     `Production ${worker} must have an empty cron schedule.`,
   );
   assert.ok(Array.isArray(routes) && !routes.length, `Production ${worker} must have no routes.`);
   assert.ok(Array.isArray(domains) && !domains.length, `Production ${worker} must have no custom domains.`);
-  return { id, sha: version.annotations?.["workers/tag"], message: version.annotations?.["workers/message"] };
+  return {
+    id,
+    sha: version.annotations?.["workers/tag"],
+    message: version.annotations?.["workers/message"],
+    workersDev: subdomain.enabled,
+  };
 }
 
 function readJson(path, label) {
@@ -394,7 +407,9 @@ function productionServices(env) {
       await wranglerDeploy(worker, ["--tag", sha, "--message", message]);
       for (let attempt = 0; attempt < 3; attempt += 1) {
         const observed = await readProductionWorker(worker, productionToken);
-        if (observed.sha === sha && observed.message === message) return observed.id;
+        if (observed.sha === sha && observed.message === message && observed.workersDev === (worker === "app")) {
+          return observed.id;
+        }
         if (attempt < 2) await wait(1000);
       }
       throw new Error(`Production ${worker} did not activate the uploaded version.`);
