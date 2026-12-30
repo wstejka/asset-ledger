@@ -1,10 +1,10 @@
 ---
 change_id: delete-bond-purchase
 title: Usuwanie zakupów obligacji w AssetLedger
-status: impl_reviewed
+status: archived
 created: 2026-12-30
 updated: 2026-12-30
-archived_at: null
+archived_at: 2026-12-30T14:45:47Z
 ---
 
 ## Notes
