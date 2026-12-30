@@ -1,7 +1,7 @@
 ---
 change_id: dodajmy
 title: Usuwanie zakupów obligacji w AssetLedger
-status: implementing
+status: implemented
 created: 2026-12-30
 updated: 2026-12-30
 archived_at: null

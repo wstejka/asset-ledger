@@ -179,11 +179,11 @@ Bez migracji bazy. Przed testami przygotować zależności w worktree, lokalne S
 
 #### Automated
 
-- [x] 2.1 `npm run test:vitest` i `npm run test:portfolio-ui` sprawdzają konflikty, utratę odpowiedzi, błąd odczytu, sesję i wyścig odświeżeń.
-- [x] 2.2 `npm run test:e2e` potwierdza anulowanie, usunięcie wybranego wpisu, poprawne sumy po przeładowaniu i pusty portfel po usunięciu ostatniej pozycji.
-- [x] 2.3 `npm run verify:cloudflare` przechodzi z nowym interfejsem.
+- [x] 2.1 `npm run test:vitest` i `npm run test:portfolio-ui` sprawdzają konflikty, utratę odpowiedzi, błąd odczytu, sesję i wyścig odświeżeń. — e2c7a07
+- [x] 2.2 `npm run test:e2e` potwierdza anulowanie, usunięcie wybranego wpisu, poprawne sumy po przeładowaniu i pusty portfel po usunięciu ostatniej pozycji. — e2c7a07
+- [x] 2.3 `npm run verify:cloudflare` przechodzi z nowym interfejsem. — e2c7a07
 
 #### Manual
 
-- [x] 2.4 Na wąskim ekranie i klawiaturą sprawdź dane okna, anulowanie, powrót fokusu oraz zachowanie filtra po usunięciu.
-- [x] 2.5 W dwóch kartach zmień zakup z 2 na 20 sztuk i potwierdź, że stare okno nie usuwa zmienionego wpisu.
+- [x] 2.4 Na wąskim ekranie i klawiaturą sprawdź dane okna, anulowanie, powrót fokusu oraz zachowanie filtra po usunięciu. — e2c7a07
+- [x] 2.5 W dwóch kartach zmień zakup z 2 na 20 sztuk i potwierdź, że stare okno nie usuwa zmienionego wpisu. — e2c7a07
