@@ -1,208 +1,120 @@
-# 10x Astro Starter
+# AssetLedger
 
-![](./public/template.png)
+AssetLedger to prywatny rejestr zakupów polskich obligacji skarbowych **EDO, ROS i ROD**. Dla każdego zakupu pokazuje kapitał nominalny i odsetki brutto naliczone do dnia wyceny. Filtr dat zawęża listę zakupów, a podsumowanie zawsze obejmuje cały portfel.
 
-A modern, opinionated starter template for building fast, accessible web applications.
+[Uruchomienie lokalne](#uruchomienie-lokalne) · [Przykładowy zakup](#przykładowy-zakup) · [Testy](#testy) · [Dokumentacja](#dokumentacja)
 
-## Tech Stack
+## Jak działa portfel
 
-- [Astro](https://astro.build/) v7 - Modern web framework with server-first rendering
-- [React](https://react.dev/) v19 - UI library for interactive components
-- [TypeScript](https://www.typescriptlang.org/) v6 - Type-safe JavaScript
-- [Tailwind CSS](https://tailwindcss.com/) v4 - Utility-first CSS framework
-- [Supabase](https://supabase.com/) - Authentication and backend-as-a-service
-- [Cloudflare Workers](https://workers.cloudflare.com/) - Edge deployment runtime
+- **Dostęp do danych.** Po zalogowaniu widzisz własne zakupy. Aplikacja sprawdza sesję, a polityki Row Level Security (RLS) w PostgreSQL ograniczają dostęp do wierszy właściciela.
+- **Zakupy.** Wybierasz emisję z katalogu, podajesz datę i liczbę obligacji oraz sprawdzasz oprocentowanie i marżę. Każdy zakup możesz edytować lub trwale usunąć po potwierdzeniu. Jeżeli w drugiej karcie zmieniono wpis, trzeba ponownie sprawdzić jego dane przed usunięciem.
+- **Wycena.** W pierwszym roku obowiązuje oprocentowanie z zakupu. W kolejnych latach silnik uwzględnia marżę, inflację (CPI) i roczną kapitalizację. Naliczanie kończy się najpóźniej w dniu wykupu. Gdy brakuje wymaganego odczytu CPI, aplikacja pokazuje kapitał i oznacza odsetki jako niedostępne.
 
-## Prerequisites
+## Uruchomienie lokalne
 
-- Node.js v26.13.0 (as specified in `.nvmrc`)
-- npm (comes with Node.js)
-
-## Getting Started
-
-1. Clone the repository:
+Potrzebujesz Gita, Node.js z [`.nvmrc`](.nvmrc), npm zgodnego z polem `packageManager` w [package.json](package.json) i działającego Dockera. Poniższe polecenia zakładają dostęp do GitHuba przez SSH oraz zainstalowany nvm.
 
 ```bash
-git clone https://github.com/przeprogramowani/10x-astro-starter.git
-cd 10x-astro-starter
+git clone git@github.com:wstejka/asset-ledger.git
+cd asset-ledger
+nvm install
+npm ci
+npx supabase start
+npx supabase migration up --local
+cp .dev.vars.example .dev.vars
 ```
 
-2. Install dependencies:
-
-```bash
-npm install
-```
-
-3. Set up Supabase and configure environment variables — see [Supabase Configuration](#supabase-configuration) below.
-
-4. Create a `.dev.vars` file for local Cloudflare dev secrets:
-
-```bash
-cp .env.example .dev.vars
-```
-
-5. Run the development server:
+W pliku `.dev.vars` ustaw `SUPABASE_KEY` na lokalny klucz **publishable** lub **anon** z wyniku `npx supabase status`. Zachowaj pozostałe wartości z [szablonu](.dev.vars.example). Klucze uprzywilejowane, w tym `service_role`, są odrzucane przez aplikację. Plików z kluczami i hasłami nie dodawaj do repozytorium.
 
 ```bash
 npm run dev
 ```
 
-## Available Scripts
+[Utwórz konto lokalne](http://localhost:4321/auth/signup), [zaloguj się](http://localhost:4321/auth/signin) i otwórz [portfel](http://localhost:4321/dashboard). Lokalnie wystarczy e-mail i hasło. W chmurze logowanie odbywa się przez Google. Lokalna konsola [Supabase Studio](http://localhost:54323) pozwala sprawdzić dane. Po pracy zatrzymaj serwer przez Ctrl+C i uruchom `npx supabase stop`.
 
-- `npm run dev` - Start development server (Cloudflare workerd runtime)
-- `npm run build` - Build for production
-- `npm run preview` - Preview production build
-- `npm run lint` - Run ESLint with type-checked rules
-- `npm run lint:fix` - Auto-fix ESLint issues
-- `npm run format` - Run Prettier
-- `npm run smoke` - Smoke test the auth flow against a running server (`BASE_URL`, defaults to `http://localhost:4321`)
+## Przykładowy zakup
 
-## Project Structure
+W pustym portfelu wybierz **Dodaj nowe** i wpisz dane z [testu wyceny EDO1124](tests/e2e/portfolio-edo1124.spec.ts).
 
-```md
-.
-├── src/
-│ ├── layouts/ # Astro layouts
-│ ├── pages/ # Astro pages
-│ │ └── api/ # API endpoints
-│ ├── components/ # UI components (Astro & React)
-│ └── assets/ # Static assets
-├── public/ # Public assets
-├── wrangler.jsonc # Cloudflare Workers config
-```
+| Emisja  | Data zakupu | Liczba obligacji | Oprocentowanie w pierwszym roku | Marża |
+| ------- | ----------- | ---------------: | ------------------------------: | ----: |
+| EDO1124 | 15.11.2014  |                2 |                            6,5% | 1,25% |
 
-## Supabase Configuration
+Kliknij **Zapisz zakup** i odśwież stronę. Na liście powinien pozostać jeden zakup. Zarówno przy zakupie, jak i w podsumowaniu zobaczysz **200,00 zł kapitału** i **151,10 zł odsetek brutto**. Termin wykupu tej emisji już minął, więc wynik nie zależy od dzisiejszej daty.
 
-This project uses [Supabase](https://supabase.com/) for authentication. Environment variables are declared via Astro's `astro:env` schema and are treated as **server-only secrets** — they are never exposed to the client.
+Zmień liczbę obligacji na jedną i sprawdź, czy podsumowanie pokazuje 100,00 zł kapitału i 75,55 zł odsetek. Usuń przykładowy zakup, potwierdź operację i sprawdź, czy portfel jest pusty.
 
-### First-time setup (local, no cloud project needed)
+## Architektura
 
-Requires [Docker](https://www.docker.com/) and ~7 GB RAM.
+| Warstwa                                     | Odpowiedzialność                                                                                                                     |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [Astro i React](src/components/portfolio)   | Strony renderowane na serwerze oraz interaktywne formularze, filtry i lista zakupów. Interfejs korzysta z TypeScript i Tailwind CSS. |
+| [API zakupów](src/lib/purchase-api.ts)      | `GET` i `POST /api/purchases` oraz `PATCH` i `DELETE /api/purchases/:id`. Obsługa sesji, walidacji i konfliktów wersji.              |
+| [Silnik wyceny](src/lib/bonds/calculate.ts) | Obliczenia na ułamkach, kapitalizacja i zaokrąglenie wartości jednej obligacji do groszy przed przemnożeniem przez liczbę sztuk.     |
+| [Supabase](supabase/migrations)             | Uwierzytelnianie, PostgreSQL, polityki RLS, katalog emisji i historia CPI.                                                           |
+| [Cloudflare Workers](workers)               | Aplikacja działa w środowisku Workers. Oddzielne procesy obsługują zadania okresowe i aktualizacje katalogu.                         |
 
-1. Create your `.env` file:
+## Testy
 
-```bash
-cp .env.example .env
-```
+Po `npm ci` możesz uruchomić poniższe zestawy bez lokalnej bazy.
 
-2. Initialize the local Supabase project (creates a `supabase/` config folder):
+| Polecenie                    | Zakres                                                                                                                      |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `npm run test:vitest`        | Testy Vitest, w tym obliczenia oraz obsługa błędów usuwania i odczytu.                                                      |
+| `npm run test:release:quick` | Sześć zestawów obejmujących wycenę, zakupy, zadania okresowe, wydanie preview, interfejs portfela i konfigurację wdrożenia. |
+| `npm run verify:cloudflare`  | ESLint, diagnostyka Astro, konfiguracja środowisk i walidacja uwierzytelniania.                                             |
 
-```bash
-npx supabase init
-```
+### Testy przeglądarkowe
 
-3. Start the local stack (downloads Docker images on first run):
+[Plan testów, §5](context/foundation/test-plan.md#5-quality-gates) wskazuje ryzyko utraty zakupu lub rozbieżności kwot po odświeżeniu. [Test EDO1124](tests/e2e/portfolio-edo1124.spec.ts) sprawdza liczbę wpisów, kapitał i odsetki przed przeładowaniem i po nim. [Testy usuwania](tests/e2e/portfolio-delete.spec.ts) obejmują m.in. edycję w drugiej karcie i utratę odpowiedzi serwera.
+
+1. Uruchom lokalne Supabase i skonfiguruj `.dev.vars` według instrukcji powyżej.
+2. Przez lokalny formularz rejestracji utwórz osobne konto z pustym portfelem. W katalogu głównym projektu utwórz ignorowany przez Git plik `.env.e2e`. Wpisz w nim `E2E_USERNAME` (adres e-mail konta) i `E2E_PASSWORD` w formacie `NAZWA=wartość`, każdą zmienną w osobnym wierszu.
+3. Zainstaluj Chromium i uruchom Playwright.
 
 ```bash
-npx supabase start
+npx playwright install chromium
+npm run test:e2e
 ```
 
-4. Copy the credentials printed by the CLI into your `.env` and `.dev.vars`:
+[Skrypt E2E](scripts/test-e2e.mjs) buduje tymczasową kopię aplikacji na porcie 4323. Serwer deweloperski może nadal działać na 4321. Raport otworzysz poleceniem `npx playwright show-report`.
 
-```
-SUPABASE_URL=http://127.0.0.1:54321
-SUPABASE_KEY=<anon key from CLI output>
-```
+### Integracja i izolacja danych
 
-5. To stop the stack when done:
+Na lokalnej bazie testowej z zastosowanymi migracjami uruchom kolejno oba zestawy.
 
 ```bash
-npx supabase stop
+npm run test:purchases:local
+npm run test:rls:local
 ```
 
-The local Studio UI is available at `http://localhost:54323`.
+Pierwszy zestaw wymaga wolnego portu 4322 i sprawdza operacje zakupów przez HTTP oraz funkcje bazy. Drugi sprawdza uprawnienia dwóch użytkowników i klienta anonimowego. Skrypty zakładają i usuwają konta testowe.
 
-Apply the additive portfolio migration to local Supabase with `npx supabase migration up --local`. The `purchases` table has owner-only RLS; anonymous clients have no table grants. See `supabase/migrations/` and the deployment plan before applying migrations to a hosted project.
-
-### Using a cloud Supabase project instead
-
-If you prefer to use a hosted Supabase project, add these variables to your `.env` and `.dev.vars` files:
-
-| Variable       | Description                                                |
-| -------------- | ---------------------------------------------------------- |
-| `SUPABASE_URL` | Project URL from Supabase dashboard → Settings → API       |
-| `SUPABASE_KEY` | `anon` public key from Supabase dashboard → Settings → API |
-
-```
-SUPABASE_URL=https://<project-ref>.supabase.co
-SUPABASE_KEY=<anon-key>
-```
-
-### Email confirmation in local development
-
-By default Supabase requires email confirmation before a user can sign in. To skip this during local development:
-
-1. Open the Supabase dashboard for your project
-2. Go to **Authentication → Email → Confirm email**
-3. Toggle it **off**
-
-Users can then sign in immediately after sign-up without clicking a confirmation link.
-
-### Auth routes
-
-| Route                 | Description                                                             |
-| --------------------- | ----------------------------------------------------------------------- |
-| `/auth/signin`        | Google sign-in; password form only locally                              |
-| `/auth/signup`        | Local-only password sign-up form                                        |
-| `/auth/confirm-email` | Local-only post-signup page                                             |
-| `/dashboard`          | Example protected page (redirects to `/auth/signin` if unauthenticated) |
-
-Route protection is handled in `src/middleware.ts`. Add paths to the `PROTECTED_ROUTES` array there to require authentication.
+- `npm run smoke` sprawdza lokalny przepływ rejestracji, logowania i wylogowania na działającym serwerze z testową bazą.
+- `npm run test:session:local` wymaga wolnego portu 4321. Tymczasowo restartuje Supabase z czasem życia tokenu skróconym do 60 sekund. Po przerwaniu procesu sprawdź, czy `jwt_expiry` w [config.toml](supabase/config.toml) wynosi 3600. W razie potrzeby przywróć tę wartość i wykonaj `npx supabase stop`, a następnie `npx supabase start`.
+- `npm run test:rls:preview` wymaga dostępu do wydzielonego projektu preview przez Supabase CLI. Operacje na zakupach korzystają z sesji użytkowników testowych.
 
 ## Deployment
 
-This project deploys to [Cloudflare Workers](https://workers.cloudflare.com/).
+[GitHub Actions](.github/workflows/pr-checks.yml) sprawdza pull requesty. Po scaleniu do `master` Cloudflare Workers Builds wdraża wersję preview za Cloudflare Access. Publikacja produkcyjna wymaga osobnego zatwierdzenia sprawdzonego commitu.
 
-The application uses the default production target `asset-ledger` and the named `asset-ledger-preview` target behind Cloudflare Access. To validate a preview bundle locally, run `CLOUDFLARE_ENV=preview npm run build` and `npm run check:worker-build -- preview`. The target is fixed in the generated configuration at build time.
-
-Runtime app values are `APP_ENV`, `APP_ORIGIN`, `EXPECTED_SUPABASE_PROJECT_REF`, `SUPABASE_URL` and `SUPABASE_KEY`. Use `.dev.vars.example` for local development with disposable Supabase. The app rejects cross-environment project references, privileged keys and missing configuration with HTTP 503. See [configuration contracts](docs/reference/contract-surfaces.md) for exact identities.
-
-Daily jobs have a separate configuration in `workers/jobs/wrangler.jsonc`. Both targets ship with empty cron lists and calculations disabled. The deployment plan covers the separate steps for activating schedules. [Deployment plan](context/deployment/deploy-plan.md#phase-7-first-production-deployment)
-
-For a local production dry-run in a clean checkout with `CLOUDFLARE_ENV` unset:
+Pakiet preview możesz sprawdzić lokalnie bez publikacji.
 
 ```bash
-npm run build
-npm run check:worker-build -- production
-npx wrangler deploy --config dist/server/wrangler.json --dry-run
-npx wrangler deploy --config workers/jobs/wrangler.jsonc --env "" --dry-run
+CLOUDFLARE_ENV=preview npm run build
+npm run check:worker-build -- preview
 ```
 
-Store the app's `SUPABASE_URL` and publishable or anon `SUPABASE_KEY` as Worker runtime secrets, and manage Google client secrets in the Supabase provider settings. The release procedures cover hosted changes, schema verification and recovery. [Preview cutover](context/deployment/deploy-plan.md#preview-cutover-checklist)
+Konfigurację docelowego środowiska określa się podczas budowania. Przed wydaniem sprawdź [kontrakty konfiguracji](docs/reference/contract-surfaces.md), [procedurę preview](context/deployment/deploy-plan.md#preview-cutover-checklist) i [procedurę produkcyjną](context/deployment/deploy-plan.md#phase-7-first-production-deployment). Zadania okresowe mają [osobną konfigurację](workers/jobs/wrangler.jsonc).
 
-Run `npm run test:deployment` for the environment isolation checks, then lint, Astro diagnostics, build, dry-run and the local integration smoke before a release.
+## Dokumentacja
 
-## Smoke test
+- [Wymagania produktu](context/foundation/prd.md) i [roadmapa](context/foundation/roadmap.md)
+- [Stos technologiczny](context/foundation/tech-stack.md) i [infrastruktura](context/foundation/infrastructure.md)
+- [Plan testów](context/foundation/test-plan.md) i [narzędzia testowe](context/foundation/test-stack.md)
+- [Praca z GitHub Issues i pull requestami](docs/github-workflow.md)
+- [Archiwum zmian](context/archive) i przykład pracy z 10xWorkflow nad usuwaniem zakupów — [plan](context/archive/2026-12-30-delete-bond-purchase/plan.md) oraz [przegląd implementacji](context/archive/2026-12-30-delete-bond-purchase/reviews/impl-review.md)
 
-`scripts/smoke.mjs` is a dependency-free Node script that walks the whole auth flow (sign-up, sign-in, protected page, sign-out) over HTTP. Run it against the dev server or the production preview after dependency upgrades:
-
-```bash
-npm run dev            # or: npm run build && npm run preview
-BASE_URL=http://localhost:4321 npm run smoke
-```
-
-It needs disposable local Supabase with email confirmation disabled. The smoke script rejects non-loopback app URLs.
-
-> **Note:** this script exists primarily to guard the development of the starter itself — it is a fast sanity check that dependency upgrades did not break the build, the Cloudflare adapter or the Supabase auth flow. It is **not** a substitute for a real test suite. Once you build your own product on top of this starter, add proper tests (unit, integration, end-to-end) suited to your application.
-
-## Deployment automation
-
-After the coordinated cutover, Workers Builds sends `master` to the stable preview origin through one connection. It validates and applies pending preview Supabase migrations, deploys jobs then app from the same SHA, and records the active versions. Use the cutover checklist to confirm which connections are active. [Preview cutover](context/deployment/deploy-plan.md#preview-cutover-checklist)
-
-The owner runs `npm run --silent release:production -- <approval-comment-url>` from the accepted preview SHA. The command verifies the preview versions and prints the production dry-run, pending migrations and current Worker pair. Applying a reviewed preflight is a separate command. [Production release](context/deployment/deploy-plan.md#phase-7-first-production-deployment)
-
-## License
+## Licencja
 
 MIT
-
-Hosted authentication uses Google through `/api/auth/google` and the PKCE callback `/auth/callback`. Use the stable preview host for the OAuth flow. Run `npm run test:auth` for validation and `npm run smoke` with password fixtures against disposable local Supabase.
-
-## Session and RLS integration checks
-
-- `npm run test:rls:local` checks purchase CRUD as two synthetic users and an anonymous client after local migrations have been applied.
-- `npm run test:rls:preview` runs the same checks against the fixed isolated preview project. It obtains the existing setup credential through the authenticated CLI and uses it only to create/delete its own synthetic users. Purchase operations run with each user's session, never the admin key. The script cannot target production.
-- `npm run test:session:local` requires Docker and a free local app port 4321. It temporarily restarts local Supabase with 60-second access tokens, builds/starts workerd, waits for real JWT expiry and tests concurrent refresh, rotation, identity isolation, cookies/cache headers and failed refresh. It restores the original 3600-second configuration and stops its app in `finally`. No hosted auth settings are changed. If forcibly terminated, restore `jwt_expiry = 3600` in `supabase/config.toml`, then run `npx supabase stop` and `npx supabase start` without `--no-backup` or any database reset.
-
-Integration checks require local Docker or protected preview setup access and are separate from credential-free Cloudflare Builds checks. Fixture identities are named `security-test-<uuid>@example.com` and are removed after each run. If cleanup fails, inspect only those synthetic identities in the stated test project; do not delete the owner's account.
-
-During Cloudflare Builds bootstrap, production workers.dev and Version URLs remain disabled. A successful build deploys a Worker version without opening the public production URL. Public activation is tracked separately in the deployment plan.
