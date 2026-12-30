@@ -61,3 +61,32 @@ describe("DELETE purchase", () => {
     }
   });
 });
+
+it("reports only safe causes for DELETE and GET", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const secret = "Cookie: session=private; Bearer private";
+  try {
+    const transport = { code: "", message: secret };
+    await setup(null, transport).call({ expectedRevision });
+    await setup([{ id: secret }]).call({ expectedRevision });
+    const read = (code: string) =>
+      handler.GET({
+        request: new Request(origin + "/api/purchases", { headers: { cookie: secret } }),
+        locals: {
+          user: true,
+          supabase: { rpc: () => Promise.resolve({ data: null, error: { code, message: secret } }) },
+        },
+      });
+    expect((await read("23503")).status).toBe(500);
+    expect((await read(secret)).status).toBe(500);
+    expect((await read("PGRST301")).status).toBe(401);
+    expect(log.mock.calls).toEqual([
+      ["Purchase DELETE failed", "transport"],
+      ["Purchase DELETE failed", "invalid_result"],
+      ["Purchase GET failed", "23503"],
+      ["Purchase GET failed", "database"],
+    ]);
+  } finally {
+    log.mockRestore();
+  }
+});
