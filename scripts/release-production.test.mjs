@@ -233,3 +233,22 @@ test("a routing change with unchanged version IDs stops the release at each boun
     );
   }
 });
+
+test("production refresh jobs are scheduled daily and remain private", async () => {
+  const { unstable_readConfig } = await import("wrangler");
+  for (const [name, flag, cron] of [
+    ["jobs", "JOBS_ENABLED", "0 2 * * *"],
+    ["catalog", "CATALOG_ENABLED", "0 6 * * *"],
+  ]) {
+    const config = unstable_readConfig({ config: "workers/" + name + "/wrangler.jsonc", env: "" });
+    assert.equal(config.name, "asset-ledger-" + name);
+    assert.equal(config.vars.APP_ENV, "production");
+    assert.equal(config.vars.EXPECTED_SUPABASE_PROJECT_REF, deploymentTargets.production.projectRef);
+    assert.equal(config.vars[flag], "true");
+    assert.equal(config.workers_dev, false);
+    assert.equal(config.preview_urls, false);
+    assert.deepEqual(config.triggers.crons, [cron]);
+    assert.equal(config.route, undefined);
+    assert.equal(config.routes?.length ?? 0, 0);
+  }
+});

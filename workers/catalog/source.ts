@@ -289,16 +289,74 @@ export function parseEarlyOffers(html: string): MonthlyOffer[] {
   return [...result.values()];
 }
 
+function parseMonthlySections(html: string): MonthlyOffer[] {
+  const links = htmlAnchors(html).filter(({ text }) => /\blist emisyjny\b/iu.test(text));
+  const offers: MonthlyOffer[] = [];
+  for (const section of html.split(/<h3\b[^>]*>/iu).slice(1)) {
+    const title = htmlText(section.split(/<\/h3>/iu)[0]);
+    const heading = /^Oferta oszczędnościowych obligacji skarbowych [-–] (\p{L}+) (\d{4}) r\.$/iu.exec(title);
+    if (!heading) continue;
+    const month = monthOf(heading[1], heading[2], monthNames);
+    if (offers.some((o) => o.month === month) || offers.length >= 3 || links.length > 32)
+      throw new CatalogSourceError("format_changed");
+    const issues: AdvertisedIssue[] = [];
+    for (const block of section.split(/<h4\b[^>]*>/iu).slice(1)) {
+      const [label, details = ""] = block.split(/<\/h4>/iu);
+      const match = /^\d+-letnie .*\b((?:EDO|ROS|ROD)\d{4})$/u.exec(htmlText(label));
+      if (!match) continue;
+      const issue = match[1];
+      const text = htmlText(details);
+      const first = /Pierwszy roczny okres odsetkowy:\s*(\d{1,4}(?:,\d{1,6})?)\s*%/iu.exec(text);
+      const margin = /suma stałej marży (\d{1,4}(?:,\d{1,6})?)\s*% i inflacji/iu.exec(text);
+      if (!first || !margin) throw new CatalogSourceError("format_changed");
+      issues.push({
+        issue,
+        firstYearRate: normalizeOfferRate(first[1]),
+        margin: normalizeOfferRate(margin[1]),
+        letterLink: mfLetterLink(
+          links.filter((l) => uniqueCodes(l.text).includes(issue)),
+          month,
+        ),
+      });
+    }
+    checkCodes(
+      issues.map((i) => i.issue),
+      month,
+    );
+    offers.push({ month, issues });
+  }
+  return offers;
+}
+
 export async function currentOffers(request: Fetch) {
-  const html = await htmlAt(request, new URL(mfOffer));
-  return [parseMfOffer(html ?? "")];
+  const html = (await htmlAt(request, new URL(mfOffer))) ?? "";
+  const sections = parseMonthlySections(html);
+  return sections.length ? sections : [parseMfOffer(html)];
 }
 
 export async function earlyOffers(request: Fetch) {
-  const html = await htmlAt(request, new URL(newsHomepage));
-  return parseEarlyOffers(html ?? "");
+  const html = (await htmlAt(request, new URL(newsHomepage))) ?? "";
+  if (!html.includes("RecentNews-")) return parseEarlyOffers(html);
+  const links = htmlAnchors(html).filter((a) => /rozpoczyna się sprzedaż obligacji/iu.test(a.text));
+  if (links.length > 4) throw new CatalogSourceError("format_changed");
+  const offers: MonthlyOffer[] = [];
+  for (const { href, text } of links) {
+    if (!href || !/^\/aktualnosci\/[a-z0-9-]+\/?$/u.test(href)) throw new CatalogSourceError("format_changed");
+    const article = await htmlAt(request, new URL(href, newsHomepage));
+    const main = /<main\b[^>]*>([\s\S]+?)<\/main>/iu.exec(article ?? "");
+    const heading = /Z dniem (\d{1,2}) (\p{L}+) (\d{4}) r\. rozpoczyna się sprzedaż obligacji:/iu.exec(text);
+    if (!main || !heading) throw new CatalogSourceError("format_changed");
+    const body = htmlText(main[1]);
+    if (!body.includes(heading[0])) throw new CatalogSourceError("format_changed");
+    const month = monthOf(heading[2], heading[3], monthGenitives);
+    if (!isCalendarDate(month + "-" + heading[1].padStart(2, "0")) || offers.some((o) => o.month === month))
+      throw new CatalogSourceError("format_changed");
+    const codes = uniqueCodes(body.replace(/\b(EDO|ROS|ROD)\s+(\d{4})\b/gu, "$1$2"));
+    checkCodes(codes, month);
+    offers.push({ month, issues: codes.map((issue) => ({ issue })) });
+  }
+  return offers;
 }
-
 export async function issueLetterUrl(request: Fetch, issue: string) {
   if (!issuePattern.test(issue)) throw new CatalogSourceError("format_changed");
   const page = new URL(`/listy-emisyjne/?id=${issue.toLowerCase()}`, newsHomepage);
