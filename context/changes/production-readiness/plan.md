@@ -150,13 +150,13 @@ Zmiana nie wymaga migracji bazy. Zachować standardową kontrolę oczekujących 
 
 #### Automated
 
-- [x] 1.1 `npm run test:production-release` obejmuje oba przejścia, zmianę stanu w trakcie, zamknięty wynik i odmowę publicznych zadań.
-- [x] 1.2 `npm run test:preview-release`, `npm run test:deployment` oraz `npm run test:auth` przechodzą.
-- [x] 1.3 `npm run build` i `npm run check:worker-build -- production` potwierdzają docelową konfigurację aplikacji.
+- [x] 1.1 `npm run test:production-release` obejmuje oba przejścia, zmianę stanu w trakcie, zamknięty wynik i odmowę publicznych zadań. — da37949
+- [x] 1.2 `npm run test:preview-release`, `npm run test:deployment` oraz `npm run test:auth` przechodzą. — da37949
+- [x] 1.3 `npm run build` i `npm run check:worker-build -- production` potwierdzają docelową konfigurację aplikacji. — da37949
 
 #### Manual
 
-- [x] 1.4 Przegląd zmian potwierdza zachowanie ochrony preview, prywatności zadań i dotychczasowych metod Auth.
+- [x] 1.4 Przegląd zmian potwierdza zachowanie ochrony preview, prywatności zadań i dotychczasowych metod Auth. — da37949
 
 ### Phase 2: Sprawdzenie logowania
 
