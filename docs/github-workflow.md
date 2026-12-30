@@ -74,11 +74,19 @@ Milestone odpowiada etapowi opisującemu wynik produktu. Przypisuj do niego wszy
 
 Brak otwartych issues nie dowodzi ukończenia etapu, jeśli część zgłoszeń porzucono lub usunięto ich zakres. Przed zamknięciem porównaj wynik z PRD i warunkami etapu.
 
+## Ochrona gałęzi master
+
+Reguły [Protect master](https://github.com/wstejka/asset-ledger/settings/rules/30901608) obejmują również administratorów. GitHub blokuje bezpośredni push, force push i usunięcie gałęzi `master`.
+
+- Wypychaj commity na gałąź roboczą. Każda zmiana trafia do `master` przez pull request.
+- Do scalenia wymagany jest wynik joba `PR checks` z GitHub Actions. Testy mutacyjne Stryker i akceptacja drugiej osoby nie są wymagane.
+- Jeśli `master` zmieni się po udanej kontroli, sama ta zmiana nie wymusza aktualizacji gałęzi PR. Po każdym nowym commicie na gałęzi PR sprawdź wynik ponownie.
+
 ## Kontrole PR do master
 
 [Workflow CI](../.github/workflows/pr-checks.yml) uruchamia w GitHub Actions jeden job `PR checks` dla PR-ów do `master`. Obsługuje otwarcie (`opened`), ponowne otwarcie (`reopened`), aktualizację gałęzi źródłowej (`synchronize`) i oznaczenie PR jako gotowego do przeglądu (`ready_for_review`). Ostatnie zdarzenie wystarcza do uruchomienia kontroli bez nowego commita. Draft pomija job. PR do innej gałęzi oraz sam push na `master` nie uruchamiają tego workflow.
 
-Sprawdź wynik dla aktualnego SHA w zakładce Checks lub poleceniem `gh pr checks <numer> --repo wstejka/asset-ledger`. Wynik jest informacyjny i nie blokuje scalenia.
+Przed scaleniem sprawdź wynik `PR checks` dla najnowszego commita PR w zakładce Checks lub poleceniem `gh pr checks <numer> --repo wstejka/asset-ledger --required --watch`. Poczekaj na `success`. Jeśli job się nie pojawia, sprawdź, czy PR jest gotowy do przeglądu i czy wskazuje na `master`.
 
 | Wynik     | Znaczenie                                                                                                      |
 | --------- | -------------------------------------------------------------------------------------------------------------- |
