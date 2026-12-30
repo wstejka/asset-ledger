@@ -60,7 +60,7 @@ export async function loadPurchaseCalculationContext(
 
   const { data, error } = await database.rpc("get_portfolio_cpi");
   checkSessionError(error);
-  if (error) throw new Error("Approved CPI could not be loaded");
+  if (error) throw new Error("Approved CPI could not be loaded", { cause: error });
   const { dataset, status } = await parseApprovedCpi(data);
   return {
     ...purchaseCalculationContext(instant, createInflationResolver(dataset), dataset.datasetVersion),
@@ -142,7 +142,7 @@ function checkSessionError(error: { code?: string; message?: string } | null): v
 export async function loadPurchaseCatalog(database: PurchaseDatabase) {
   const { data, error } = await database.rpc("get_bond_catalog");
   checkSessionError(error);
-  if (error) throw new Error("Bond catalog could not be loaded");
+  if (error) throw new Error("Bond catalog could not be loaded", { cause: error });
   return parseBondCatalog(data);
 }
 
@@ -189,7 +189,7 @@ export async function getPurchases(
 ): Promise<PurchaseList> {
   const { data, error } = await database.rpc("get_own_purchases");
   checkSessionError(error);
-  if (error) throw new Error("Purchase read failed");
+  if (error) throw new Error("Purchase read failed", { cause: error });
   const stored = purchaseListSchema.parse(data);
   const issues = await loadPurchaseCatalog(database);
   const catalog = bondCatalogLookup(issues);
@@ -287,7 +287,6 @@ export async function deletePurchase(database: PurchaseDeleteDatabase, id: strin
     throw new Error("Purchase deletion failed", { cause: error });
   }
   if (Array.isArray(data) && data.length === 0) throw new PurchaseNotFound();
-  if (!z.tuple([z.object({ id: z.literal(id) })]).safeParse(data).success)
-    throw new Error("Unexpected purchase deletion result");
+  z.tuple([z.object({ id: z.literal(id) })]).parse(data);
   return { purchaseId: id };
 }

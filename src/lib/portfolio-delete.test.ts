@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { sendPurchaseDelete, deletionMessage } from "./portfolio-client.ts";
+import { createPortfolioReader, sendPurchaseDelete, deletionMessage } from "./portfolio-client.ts";
 
 const purchase = { id: crypto.randomUUID(), revision: crypto.randomUUID() };
 
@@ -45,4 +45,27 @@ it("does not mistake a failed read or concurrent edit for confirmed deletion", (
   );
   expect(deletionMessage("missing", purchase, [])).toContain("niedostępny");
   expect(deletionMessage("uncertain", purchase, [purchase])).toContain("nadal");
+});
+
+it("classifies read failures without logging private payloads or cancelled reads", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const secret = "Cookie: session=private; Bearer private";
+  try {
+    for (const response of [new Response(secret, { status: 503 }), new Response(secret), Response.json({ secret })]) {
+      expect(await createPortfolioReader(null, () => Promise.resolve(response)).read()).toEqual({ error: "read" });
+    }
+    const reader = createPortfolioReader(null, () => Promise.reject(new TypeError(secret)));
+    expect(await reader.read()).toEqual({ error: "read" });
+    const pending = reader.read();
+    reader.cancel();
+    expect(await pending).toBeNull();
+    expect(log.mock.calls).toEqual([
+      ["Portfolio GET failed", 503],
+      ["Portfolio GET failed", "invalid_json"],
+      ["Portfolio GET failed", "invalid_schema"],
+      ["Portfolio GET failed", "transport"],
+    ]);
+  } finally {
+    log.mockRestore();
+  }
 });

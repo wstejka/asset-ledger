@@ -32,13 +32,13 @@ export function purchaseValuationFixture(scenario, readInstant) {
         }
         if (file === purchaseService && !daily) {
           // The legacy purchase suite also runs before the S-07 catalog migration.
-          const loadCatalogError = 'if (error) throw new Error("Bond catalog could not be loaded");';
+          const loadCatalogError = 'if (error) throw new Error("Bond catalog could not be loaded", { cause: error });';
           if (!source.includes(loadCatalogError)) this.error("Could not inject the legacy purchase catalog fixture");
           source = source.replace(
             loadCatalogError,
             `if (error?.code === "PGRST202") return ${JSON.stringify(seedCatalog)};\n  ${loadCatalogError}`,
           );
-          const loadError = 'if (error) throw new Error("Approved CPI could not be loaded");';
+          const loadError = 'if (error) throw new Error("Approved CPI could not be loaded", { cause: error });';
           const resolver = "createInflationResolver(dataset)";
           if (!source.includes(loadError) || !source.includes(resolver)) {
             this.error("Could not inject purchase CPI fixture");

@@ -104,6 +104,11 @@ const portfolioListSchema = valuationMetadata.extend({
   ),
 });
 
+function readFailure(reason: number | "invalid_json" | "invalid_schema" | "stale" | "transport" | "unexpected") {
+  console.error("Portfolio GET failed", reason);
+  return { error: "read" } as const;
+}
+
 export function createPortfolioReader(initial: PurchaseList | null, request = fetch, now = Date.now) {
   let latest = initial;
   let active: AbortController | undefined;
@@ -119,21 +124,23 @@ export function createPortfolioReader(initial: PurchaseList | null, request = fe
         const response = await request("/api/purchases", { cache: "no-store", signal: controller.signal });
         if (cancelled()) return null;
         if (response.status === 401) return { error: "session" };
-        if (!response.ok) return { error: "read" };
+        if (!response.ok) return readFailure(response.status);
 
         const body: unknown = await response.json();
         if (cancelled()) return null;
         const parsed = portfolioListSchema.safeParse(body);
-        if (!parsed.success) return { error: "read" };
+        if (!parsed.success) return readFailure("invalid_schema");
         const list = parsed.data;
-        if (latest && list.valuationDate < latest.valuationDate) return { error: "read" };
+        if (latest && list.valuationDate < latest.valuationDate) return readFailure("stale");
         if (latest && Date.parse(list.serverInstantUtc) < Date.parse(latest.serverInstantUtc)) {
-          return { error: "read" };
+          return readFailure("stale");
         }
         latest = list;
         return { list, startedAt };
-      } catch {
-        return cancelled() ? null : { error: "read" };
+      } catch (error) {
+        if (cancelled()) return null;
+        if (error instanceof SyntaxError) return readFailure("invalid_json");
+        return readFailure(error instanceof TypeError ? "transport" : "unexpected");
       } finally {
         if (active === controller) active = undefined;
       }
@@ -374,7 +381,10 @@ export async function sendPurchaseDelete(
     }
     console.error("Unconfirmed purchase deletion", response.status);
   } catch (error) {
-    console.error("Purchase deletion request failed", error instanceof Error ? error.name : "UnknownError");
+    console.error(
+      "Purchase deletion request failed",
+      error instanceof TypeError ? "transport" : error instanceof SyntaxError ? "invalid_json" : "unexpected",
+    );
   }
   return "uncertain";
 }

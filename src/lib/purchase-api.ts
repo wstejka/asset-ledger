@@ -1,3 +1,4 @@
+import { ZodError } from "zod";
 import { bondCatalogLookup } from "./bonds/catalog.ts";
 import { selectValuationDate } from "./bonds/calendar.ts";
 import type { InflationResolver } from "../types.ts";
@@ -24,6 +25,21 @@ import {
   type PurchaseCalculationContext,
   type PurchaseDatabase,
 } from "./services/purchases.ts";
+
+// Only log controlled categories or database codes. Messages can include private row data.
+function reportPurchaseFailure(method: "GET" | "DELETE", error: unknown) {
+  const cause = error instanceof Error ? error.cause : undefined;
+  let reason = "unexpected";
+  if (error instanceof ZodError) reason = "invalid_result";
+  else if (cause && typeof cause === "object" && "code" in cause) {
+    const code = cause.code;
+    if (code === "") reason = "transport";
+    else
+      reason =
+        typeof code === "string" && /^(?:[A-Z0-9]{2}[A-Z0-9][0-9]{2}|PGRST[0-9]{3})$/.test(code) ? code : "database";
+  } else if (error instanceof TypeError) reason = "transport";
+  console.error(`Purchase ${method} failed`, reason);
+}
 
 interface PurchaseRequestContext<Database = PurchaseDatabase> {
   request: Request;
@@ -104,6 +120,7 @@ export function createPurchaseHandlers(options: PurchaseApiOptions) {
         return json(await getPurchases(context.locals.supabase, options.now?.(), options.resolveCpi));
       } catch (error) {
         if (error instanceof PurchaseSessionInvalid) return failure(401, "unauthorized", "Zaloguj się ponownie.");
+        reportPurchaseFailure("GET", error);
         return failure(500, "read_failed", "Nie udało się pobrać zakupów. Spróbuj ponownie.");
       }
     },
@@ -145,13 +162,7 @@ export function createPurchaseHandlers(options: PurchaseApiOptions) {
       } catch (error) {
         if (error instanceof PurchaseSessionInvalid) return failure(401, "unauthorized", "Zaloguj się ponownie.");
         if (error instanceof PurchaseNotFound) return failure(404, "purchase_not_found", "Zakup jest niedostępny.");
-        // Database messages and details can contain private row data.
-        const cause = error instanceof Error ? error.cause : undefined;
-        const code = cause && typeof cause === "object" && "code" in cause ? cause.code : undefined;
-        console.error("Purchase DELETE failed", {
-          type: error instanceof Error ? error.name : "UnknownError",
-          cause: typeof code === "string" && /^[A-Z0-9]{5,10}$/.test(code) ? code : "unconfirmed_result",
-        });
+        reportPurchaseFailure("DELETE", error);
         return failure(500, "write_uncertain", "Nie udało się potwierdzić usunięcia. Sprawdź aktualną listę.");
       }
     },
