@@ -2,7 +2,36 @@
 
 AssetLedger tracks purchases of Polish retail Treasury bonds in the EDO, ROS and ROD series. For each purchase, it shows the principal and gross interest accrued through the valuation date. You can filter the list by purchase date. The totals always cover your entire portfolio.
 
-[Local setup](#local-setup) · [Example purchase](#example-purchase) · [Tests](#tests) · [Documentation](#documentation)
+[Architecture](#architecture) · [Local setup](#local-setup) · [Example purchase](#example-purchase) · [Tests](#tests) · [Documentation](#documentation)
+
+## Architecture
+
+Astro renders the initial portfolio on Cloudflare Workers. React then sends edits to the purchases API. The app and the background job share one library for calculating interest.
+
+```mermaid
+flowchart TD
+    browser["Browser · React"] <-->|HTML and JSON| app["App Worker<br/>Astro SSR and API"]
+    gus["Statistics Poland · GUS"] -->|CPI readings| jobs["Valuation Worker"]
+    sources["Ministry of Finance and<br/>obligacjeskarbowe.pl"] -->|Issue documents| catalog["Catalog Worker"]
+
+    app <-->|Session| auth["Supabase Auth"]
+    auth <-->|OAuth| google["Google"]
+    app -.-> engine["Shared valuation library"]
+    jobs -.-> engine
+    app <-->|Purchases| db[("Supabase PostgreSQL")]
+    jobs <-->|CPI and valuations| db
+    catalog -->|Verified issues| db
+```
+
+Solid arrows show data flow. Dotted arrows show which Workers import the valuation library.
+
+| Component                                      | What it does                                                                                                                                                   |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Astro and React](src/components/portfolio)    | Astro renders pages on the server. React handles the forms, filters and purchase list. The UI uses TypeScript and Tailwind CSS.                                |
+| [Purchases API](src/lib/purchase-api.ts)       | Handles `GET` and `POST` at `/api/purchases` and `PATCH` and `DELETE` at `/api/purchases/:id`. Checks sessions, validates input and detects conflicting edits. |
+| [Valuation engine](src/lib/bonds/calculate.ts) | Uses fractions to calculate compound interest. It rounds the value of one bond to the nearest grosz before multiplying by the quantity.                        |
+| [Supabase](supabase/migrations)                | Provides authentication and stores purchases, the bond catalog and historical CPI readings in PostgreSQL. Row-level security protects each user's purchases.   |
+| [Cloudflare Workers](workers)                  | Hosts the app. Separate workers run scheduled jobs and update the bond catalog.                                                                                |
 
 ## How the portfolio works
 
@@ -49,16 +78,6 @@ Start with an empty portfolio. Click **Dodaj nowe** to add a purchase. Use the s
 The Polish form accepts `6,5` for the rate and `1,25` for the margin. Click **Zapisz zakup** to save, then reload the page. You should see one purchase. Both the purchase and the portfolio summary should show **PLN 200.00 in principal** and **PLN 151.10 in gross interest**.
 
 Change the quantity to one bond and save. The totals should drop to PLN 100.00 in principal and PLN 75.55 in gross interest. Delete the purchase and confirm. The portfolio should now be empty.
-
-## Architecture
-
-| Component                                      | What it does                                                                                                                                                   |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Astro and React](src/components/portfolio)    | Astro renders pages on the server. React handles the forms, filters and purchase list. The UI uses TypeScript and Tailwind CSS.                                |
-| [Purchases API](src/lib/purchase-api.ts)       | Handles `GET` and `POST` at `/api/purchases` and `PATCH` and `DELETE` at `/api/purchases/:id`. Checks sessions, validates input and detects conflicting edits. |
-| [Valuation engine](src/lib/bonds/calculate.ts) | Uses fractions to calculate compound interest. It rounds the value of one bond to the nearest grosz before multiplying by the quantity.                        |
-| [Supabase](supabase/migrations)                | Provides authentication and stores purchases, the bond catalog and historical CPI readings in PostgreSQL. Row-level security protects each user's purchases.   |
-| [Cloudflare Workers](workers)                  | Hosts the app. Separate workers run scheduled jobs and update the bond catalog.                                                                                |
 
 ## Tests
 
