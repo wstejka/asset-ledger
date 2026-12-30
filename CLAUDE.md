@@ -14,6 +14,8 @@ Start every new slice by creating a separate directory for its branch with `git 
 
 **One 10x change = one branch = one pull request.** Use the same branch for all implementation phases of a given `context/changes/<change-id>/` plan. Commit each completed phase separately. Open a single PR targeting `master` after all phases are complete.
 
+**Protected `master`**. Push only to the PR branch. Direct pushes, force pushes and deletion of `master` are blocked, including for administrators. Before merging, verify that GitHub Actions [PR checks](docs/github-workflow.md#kontrole-pr-do-master) passed for the latest PR commit. Mark drafts ready for review to run the job. Fix failures on the same branch and wait for the new result. No reviewer approval or mutation test is required to merge.
+
 When asked to clean up archived local branches, verify that their work is preserved and back up any unsaved changes first. Remove each associated worktree directory with `git worktree remove`, then delete the local branch. Leave remote branches and unrelated worktrees untouched. Verify both `git branch` and `git worktree list` before reporting completion.
 
 ## Key conventions
@@ -74,7 +76,7 @@ Full server-side rendering (`output: "server"` in astro.config.mjs). All pages a
 
 ## Deployment
 
-Cloudflare Workers Builds will run checks and deploy after pushes to `master`. Setup and verification are tracked in `context/deployment/deploy-plan.md`; do not assume the remote build connections already exist. Supabase migrations remain a separate reviewed release step. GitHub Actions runs advisory [PR checks](docs/github-workflow.md#kontrole-pr-do-master) for review-ready PRs targeting `master` without deployment credentials. The starter remains disabled in `.github/disabled-workflows/ci.yml`.
+Cloudflare Workers Builds will run checks and deploy after merges into `master`. Setup and verification are tracked in `context/deployment/deploy-plan.md`; do not assume the remote build connections already exist. Supabase migrations remain a separate reviewed release step. GitHub Actions runs required [PR checks](docs/github-workflow.md#kontrole-pr-do-master) for review-ready PRs targeting `master` without deployment credentials. The starter remains disabled in `.github/disabled-workflows/ci.yml`.
 
 The app uses root `wrangler.jsonc`; select preview at build time with `CLOUDFLARE_ENV=preview npm run build`. Jobs use the separate `workers/jobs/wrangler.jsonc` and Wrangler `--env preview`. Both job environments have empty crons and `JOBS_ENABLED=false`; their entrypoint is a disabled scaffold. Before remote publication, verify the generated app target and complete the remaining Access/secrets/release gates in the plan. See `docs/reference/contract-surfaces.md` for exact environment names and Supabase references.
 
