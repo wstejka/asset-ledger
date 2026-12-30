@@ -14,7 +14,7 @@ export function assertBuiltWorkerConfig(config, environment) {
   assert.equal(config.vars.APP_ORIGIN, target.origin, "Unexpected app origin.");
   assert.equal(config.vars.EXPECTED_SUPABASE_PROJECT_REF, target.projectRef, "Unexpected Supabase project reference.");
   assert.equal(config.preview_urls, false, "Unexpected Version URL setting.");
-  assert.equal(config.workers_dev, environment === "preview", "Unexpected workers.dev setting.");
+  assert.equal(config.workers_dev, true, "Unexpected workers.dev setting.");
   assert.equal(config.route, undefined, "The app must not have an alternate route during this release.");
   assert.equal(config.routes?.length ?? 0, 0, "The app must not have alternate routes during this release.");
   assert.equal(config.kv_namespaces?.length ?? 0, 0, "Unexpected KV provisioning.");

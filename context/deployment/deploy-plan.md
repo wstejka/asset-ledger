@@ -418,6 +418,17 @@ Copy the `PREVIEW_RELEASE_RECEIPT` JSON from the successful Workers Builds log. 
 }
 ```
 
+### Publish the production sign-in page
+
+This release opens only the application at `https://asset-ledger.wstejka-936.workers.dev`. Google sign-in and first-time registration are available to external users. Portfolio data still requires a session and may be stale until the separate S-06 rollout. Keep Cloudflare Access on `asset-ledger-preview.wstejka-936.workers.dev` and leave production jobs disabled.
+
+Before applying the release, check the following. Stop if any check fails.
+
+1. Confirm the production hostname is outside all Cloudflare Access policies, including wildcard matches. Do not remove protection from preview. Run `npm run test:rls:local` against local Supabase and confirm the preview login and cross-user checks with synthetic data.
+2. Verify that the production Google client allows external users beyond the test list. Its authorized redirect URI must be `https://kiruoobulahahucgdkgy.supabase.co/auth/v1/callback`.
+3. Check that the production Supabase project allows signup and Google sign-in, its Site URL is the production origin and the redirect allowlist includes the exact production URL ending in `/auth/callback`. Keep existing Auth methods and verify the app has the expected Supabase secret names.
+4. Confirm the owner approved publishing the accepted SHA. The application deployment enables the public hostname immediately.
+
 ### Review and apply the production preflight
 
 1. Check that both production Builds connections are paused, their queues are terminal and no other production release is underway. Pausing prevents new automatic builds and leaves existing builds in the queue. Recheck the queues just before applying the preflight. [Cloudflare Builds API](https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/)
@@ -431,14 +442,18 @@ npm run --silent release:production -- "$APPROVAL_URL" > "$asset_ledger_prefligh
 npm run --silent release:production -- "$APPROVAL_URL" --apply "$asset_ledger_preflight"
 ```
 
-The first command verifies the owner’s comment, preview version IDs and SHA tags, the candidate’s ancestry on GitHub `master` and the active production pair. It builds the production targets, runs both Wrangler dry-runs and reads the validated production Supabase migration plan. Apply repeats those checks and compares the resulting preflight with the reviewed JSON before writing. It applies the exact pending migrations, verifies the resulting schema and deploys jobs before app. Save the successful JSON with the SHA, active Worker version IDs and applied migration set. Both Workers have no public routes, Version URLs or scheduled invocations during this release. [Worker versions and deployments](https://developers.cloudflare.com/workers/versions-and-deployments/)
+The first command verifies the owner’s comment, preview version IDs and SHA tags, the candidate’s ancestry on GitHub `master` and the active production pair. It builds the production targets, runs both Wrangler dry-runs and reads the validated production Supabase migration plan. Apply repeats those checks and compares the resulting preflight with the reviewed JSON before writing. It applies the exact pending migrations, verifies the resulting schema and deploys jobs before app. Save the successful JSON with the SHA, active Worker version IDs and applied migration set. Review `appWorkersDevBefore` even if neither version ID changed. The app can start closed or open. Its address must stay in the reviewed state through the jobs deployment and must be enabled after app deployment. Neither Worker may have extra routes, custom domains, Version URLs or cron triggers. The jobs Worker must keep its workers.dev address disabled. [Worker versions and deployments](https://developers.cloudflare.com/workers/versions-and-deployments/)
 
-### Separate production activation in S-06
+### Verify Google sign-in and close the app on failure
 
-- [ ] Before opening ingress, check runtime secret names, hosted authentication, assets, protected routes and cross-user isolation using owner-approved test data.
+1. Without cookies or following redirects, request `/`, `/auth/signin`, `/dashboard`, `/api/purchases` and `/auth/callback` on both hosts. Preview must redirect to Cloudflare Access on every path. Production must never do so. Expect a working home page, HTTP 200 on sign-in, a dashboard redirect to `/auth/signin`, HTTP 401 on purchases and no session from the callback without a code.
+2. Use a fresh browser session and a new Google account outside the former test list. Check the return to the production dashboard, refresh, sign out, verify denied access and sign in again. Compare distinguishable synthetic data with a separate account to confirm isolation. Keep only the test outcomes, time, SHA and version IDs outside the checkout. Exclude identities, cookies, OAuth codes and portfolio values.
+3. On failure after publication, disable the workers.dev address of **asset-ledger** only in Cloudflare Workers settings under Domains & Routes. Verify the app is unreachable, Version URLs remain disabled and preview still redirects to Access. Keep automation paused. For partial deployments follow [production recovery](#production-acceptance-and-recovery). A new deployment reopens the hostname, so repeat preflight and approval before retrying.
+
+### Separate production job activation in S-06
 - [ ] Create the production `asset-ledger-catalog` Worker from `workers/catalog/wrangler.jsonc` with `CATALOG_ENABLED=false` and an empty `triggers.crons` list. Verify the deployed Worker has no cron triggers.
 - [ ] Enable the production catalog importer only after verifying that the S-07 migrations are applied to production Supabase and that both deployed production Workers, `asset-ledger` and `asset-ledger-jobs`, can read the catalog from that database. Then set `CATALOG_ENABLED=true`, configure the catalog cron and verify the deployed trigger.
-- [ ] After product and job acceptance, set the production job's `JOBS_ENABLED` true and `triggers.crons` to `["0 2 * * *"]` in the reviewed configuration. Preview stays disabled. Deploy the trigger change explicitly:
+- [ ] After product and job acceptance, set the production job's `JOBS_ENABLED` true and `triggers.crons` to `["0 2 * * *"]` in the reviewed configuration. Leave preview unchanged. Deploy the trigger change explicitly:
 
 ```sh
 npx wrangler deploy --config workers/jobs/wrangler.jsonc --env ""

@@ -16,7 +16,10 @@ const links = {
 };
 const files = ["20261121125308_seed.sql", "20261121153000_guard.sql"];
 const preview = { appVersionId: id(2), jobsVersionId: id(3) };
-const previous = { jobs: { id: id(4), sha: older }, app: { id: id(5), sha: older } };
+const previous = {
+  jobs: { id: id(4), sha: older, workersDev: false },
+  app: { id: id(5), sha: older, workersDev: false },
+};
 
 function makeComment({ author = "wstejka", acceptedSha = sha, after = preview, migrations = files } = {}) {
   const record = {
@@ -65,7 +68,7 @@ function fixture() {
     async deploy(worker, releaseSha, message) {
       events.push(worker);
       const versionId = worker === "jobs" ? id(6) : id(7);
-      active = { ...active, [worker]: { id: versionId, sha: releaseSha, message } };
+      active = { ...active, [worker]: { id: versionId, sha: releaseSha, message, workersDev: worker === "app" } };
       return versionId;
     },
   };
@@ -183,4 +186,50 @@ test("a migration failure stops Worker deployment and a partial Worker deploy st
     ["apply", "jobs"],
   );
   await assert.rejects(preflightProduction(input, services), /mixed or invalid tags/);
+});
+
+test("the reviewed route can start closed or open and must end open only for the app", async () => {
+  for (const workersDev of [false, true]) {
+    const { input, services, setActive } = fixture();
+    setActive({ ...previous, app: { ...previous.app, workersDev } });
+    const plan = await preflightProduction(input, services);
+    assert.equal(plan.appWorkersDevBefore, workersDev);
+    await releaseProduction(plan, plan, services);
+  }
+});
+
+test("production refuses public jobs and unknown app routing before any writes", async () => {
+  for (const pair of [
+    { ...previous, jobs: { ...previous.jobs, workersDev: true } },
+    { ...previous, app: { ...previous.app, workersDev: undefined } },
+  ]) {
+    const { input, services, events, setActive } = fixture();
+    setActive(pair);
+    await assert.rejects(preflightProduction(input, services), /workers\.dev/);
+    assert.deepEqual(events, ["preview", "builds"]);
+  }
+});
+
+test("a routing change with unchanged version IDs stops the release at each boundary", async () => {
+  for (const [step, expectedWrites] of [
+    [1, []],
+    [2, ["apply"]],
+    [3, ["apply", "jobs"]],
+    [4, ["apply", "jobs", "app"]],
+  ]) {
+    const { input, services, events } = fixture();
+    const plan = await preflightProduction(input, services);
+    const read = services.readProductionPair;
+    let reads = 0;
+    services.readProductionPair = async () => {
+      const pair = await read();
+      if (++reads !== step) return pair;
+      return { ...pair, app: { ...pair.app, workersDev: !pair.app.workersDev } };
+    };
+    await assert.rejects(releaseProduction(plan, plan, services), /workers\.dev/);
+    assert.deepEqual(
+      events.filter((event) => ["apply", "jobs", "app"].includes(event)),
+      expectedWrites,
+    );
+  }
 });

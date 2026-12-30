@@ -104,3 +104,25 @@ test("Wrangler keeps the Builds target guards for app and isolates job and app c
   assert.equal(previewWranglerEnvironment("jobs", tokens, false).CLOUDFLARE_API_TOKEN, undefined);
   assert.throws(() => previewWranglerEnvironment("jobs", ci, true), /PREVIEW_JOBS_CLOUDFLARE_API_TOKEN/);
 });
+
+test("the production app must expose only its own workers.dev hostname", () => {
+  const config = {
+    ...appConfig,
+    name: deploymentTargets.production.workerName,
+    vars: {
+      APP_ENV: "production",
+      APP_ORIGIN: deploymentTargets.production.origin,
+      EXPECTED_SUPABASE_PROJECT_REF: deploymentTargets.production.projectRef,
+    },
+  };
+  assert.doesNotThrow(() => assertBuiltWorkerConfig(config, "production"));
+  for (const override of [
+    { workers_dev: false },
+    { preview_urls: true },
+    { route: "example.com/*" },
+    { vars: { ...config.vars, APP_ORIGIN: deploymentTargets.preview.origin } },
+    { vars: { ...config.vars, EXPECTED_SUPABASE_PROJECT_REF: deploymentTargets.preview.projectRef } },
+  ]) {
+    assert.throws(() => assertBuiltWorkerConfig({ ...config, ...override }, "production"), assert.AssertionError);
+  }
+});
