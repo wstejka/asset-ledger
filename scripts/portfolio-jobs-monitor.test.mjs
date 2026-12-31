@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { URL } from "node:url";
 import { selectValuationDate } from "../src/lib/bonds/calendar.ts";
+import { GusUnavailable } from "../workers/jobs/gus.ts";
 import { createScheduledPortfolioHandler } from "../workers/jobs/index.ts";
 import { datasetVersion } from "./inflation-source.mjs";
 
@@ -46,8 +47,13 @@ function fixture(t, options = {}) {
   let attemptNumber = 0;
   let committed = false;
   let failPublications = options.failPublications ?? 0;
+  let sourceFailures = options.sourceFailures ?? 0;
   const handler = createScheduledPortfolioHandler(
     async (dataset, _day, gusRequest) => {
+      if (sourceFailures > 0) {
+        sourceFailures--;
+        throw new GusUnavailable("GUS unavailable");
+      }
       await gusRequest(new URL("https://stat.gov.pl/test-fixture"));
       return { dataset, content: null };
     },
@@ -222,4 +228,17 @@ test("completes without sending a heartbeat if its settings are disabled or inva
       assert.equal(logs().at(-1).heartbeat, !url && !fromUtc ? "disabled" : "misconfigured");
     });
   }
+});
+
+test("later slots recover a GUS outage and skip an already published Warsaw date", async (t) => {
+  const { handler, calls, logs } = fixture(t, { sourceFailures: 1 });
+  const run = (offset) => handler({ scheduledTime: scheduledTime + offset * 3_600_000, cron: "0 2,3,4 * * *" }, env);
+  await assert.rejects(run(0), /source_unavailable/);
+  await run(1);
+  await run(2);
+  assert.deepEqual(
+    logs().map(({ outcome }) => outcome),
+    ["failed", "completed", "unclaimed"],
+  );
+  assert.equal(calls.filter(({ name }) => name === "publish_portfolio_job").length, 1);
 });

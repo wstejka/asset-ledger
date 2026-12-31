@@ -215,7 +215,7 @@ function readWorker(worker, path, token) {
   return readCloudflare(`workers/scripts/${worker}/${path}`, token, `Cloudflare ${worker} ${path.split("/")[0]}`);
 }
 
-const dailyValuationCron = "0 2 * * *";
+const dailyValuationCron = "0 2,3,4 * * *";
 
 function verifyProductionBindings(worker, bindings) {
   assert.ok(Array.isArray(bindings), `Production ${worker} version has no binding list.`);

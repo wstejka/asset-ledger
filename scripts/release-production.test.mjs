@@ -237,7 +237,7 @@ test("a routing change with unchanged version IDs stops the release at each boun
 test("production refresh jobs are scheduled daily and remain private", async () => {
   const { unstable_readConfig } = await import("wrangler");
   for (const [name, flag, cron] of [
-    ["jobs", "JOBS_ENABLED", "0 2 * * *"],
+    ["jobs", "JOBS_ENABLED", "0 2,3,4 * * *"],
     ["catalog", "CATALOG_ENABLED", "0 6 * * *"],
   ]) {
     const config = unstable_readConfig({ config: "workers/" + name + "/wrangler.jsonc", env: "" });
